@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#03050b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="grant">
+<meta name="format-detection" content="telephone=no">
+<title>grant</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Poppins; font-weight: 300; font-display: swap; src: url("fonts/poppins-300.woff2") format("woff2"); }
+@font-face { font-family: "Julius Sans One"; font-display: swap; src: url("fonts/julius-sans-one.woff2") format("woff2"); }
+:root {
+  --bg: #03050b;
+  --bg2: #061018;
+  --ink: #e8e4dc;
+  --dim: #93a1a6;
+  --meta: #c9d3d6;
+  --mint: #55DAA1;
+  --look: #c4a36a;
+  --over: #e08a8a;
+  --line: rgba(232,228,220,.12);
+  --soft: rgba(232,228,220,.06);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 300 15px/1.4 Poppins, -apple-system, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+body { position: fixed; inset: 0; overflow: hidden; }
+/* ii ignores iPhone Reduce Motion — keep subtle motion even when the flag is on */
+.jul { font-family: "Julius Sans One", Poppins, sans-serif; font-weight: 400; letter-spacing: .16em; text-transform: lowercase; }
+#app {
+  position: fixed; left: 0; right: 0;
+  top: var(--app-t, 0px);
+  height: var(--app-h, 100dvh);
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #0a1822 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  overflow: hidden;
+}
+header.top {
+  flex: 0 0 auto;
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: calc(10px + var(--safe-t)) 16px 8px;
+  border-bottom: .5px solid var(--line);
+}
+header.top h1 { margin: 0; font: 300 17px/1 Poppins, -apple-system, sans-serif; letter-spacing: .12em; text-transform: lowercase; color: var(--ink); }
+header.top .due { font: 300 11px/1 Poppins, sans-serif; letter-spacing: .06em; color: var(--dim); }
+header.top .saved { font: 300 11px/1 Poppins, sans-serif; color: var(--dim); min-width: 3.5em; text-align: right; }
+header.top .saved.on { color: var(--mint); }
+.view { flex: 1; min-height: 0; display: none; flex-direction: column; }
+.view.on { display: flex; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px calc(16px + var(--safe-b)); }
+/* spine list */
+.sec {
+  display: flex; align-items: baseline; gap: 10px;
+  width: 100%; text-align: left;
+  background: none; border: 0; border-bottom: .5px solid var(--line);
+  padding: 14px 0; color: inherit; font: inherit; cursor: pointer;
+}
+.sec .name { flex: 1; font: 300 16px/1.25 Poppins, sans-serif; color: var(--ink); }
+.sec .count { font: 300 12px/1 Poppins, sans-serif; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.sec .mark { flex: 0 0 auto; font: 300 10px/1 Poppins, sans-serif; letter-spacing: .08em; text-transform: lowercase; }
+.sec .mark.look { color: var(--look); }
+.sec .mark.over { color: var(--over); }
+.sec .mark.ok { color: transparent; }
+.hint { margin: 14px 0 6px; font: 300 11px/1.4 Poppins, sans-serif; color: var(--dim); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+button.pill, a.pill {
+  appearance: none; background: var(--soft); border: .5px solid var(--line);
+  color: var(--ink); font: 300 13px/1 Poppins, sans-serif;
+  padding: 12px 14px; min-height: 44px; border-radius: 22px;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+}
+button.pill.quiet { color: var(--dim); }
+button.pill:active { background: rgba(232,228,220,.12); }
+.limit-note { margin: 18px 0 8px; font: 300 11px/1.45 Poppins, sans-serif; color: var(--dim); }
+/* editor */
+.ed-top { flex: 0 0 auto; padding: 0 0 0; }
+.backrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; }
+button.back, button.icon {
+  appearance: none; background: none; border: 0; color: var(--dim);
+  font: 300 15px/1 Poppins, sans-serif; min-height: 44px; min-width: 44px;
+  padding: 8px 10px; cursor: pointer;
+}
+.ed-title { flex: 1; font: 300 14px/1 Poppins, -apple-system, sans-serif; letter-spacing: .04em; text-transform: lowercase; color: var(--ink); }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  appearance: none; flex: 0 0 auto; background: transparent; border: .5px solid var(--line);
+  color: var(--dim); font: 300 11px/1 Poppins, sans-serif; letter-spacing: .04em;
+  padding: 8px 10px; min-height: 36px; border-radius: 16px; cursor: pointer;
+}
+.chip.on { color: var(--ink); border-color: rgba(232,228,220,.35); }
+.chip .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--look); margin-right: 5px; vertical-align: middle; }
+.prompt-funder { padding: 0 16px 8px; font: 300 12px/1.4 Poppins, sans-serif; color: var(--dim); }
+.lookbar { display: none; margin: 0 16px 8px; padding: 8px 10px; border-radius: 10px; background: rgba(196,163,106,.1); color: var(--look); font: 300 12px/1.35 Poppins, sans-serif; }
+.lookbar.on { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lookbar button { appearance: none; background: none; border: 0; color: var(--look); font: 300 12px/1 Poppins, sans-serif; min-height: 36px; cursor: pointer; }
+#editor-text, #free-text, #import-text, #act-notes {
+  width: 100%; flex: 1; min-height: 0; resize: none;
+  background: transparent; border: 0; outline: none;
+  color: var(--ink); font: 300 16.5px/1.5 Poppins, -apple-system, system-ui, sans-serif;
+  padding: 8px 16px 8px; caret-color: var(--mint);
+}
+#editor-text { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.ed-foot {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 12px calc(8px + var(--safe-b));
+  border-top: .5px solid var(--line);
+  background: rgba(3,5,11,.88);
+}
+.ed-foot .cnt { font: 300 12px/1 Poppins, sans-serif; font-variant-numeric: tabular-nums; color: var(--dim); }
+.ed-foot .cnt.over { color: var(--over); }
+.ed-foot .acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.ed-foot button {
+  appearance: none; background: none; border: 0; color: var(--dim);
+  font: 300 12px/1 Poppins, sans-serif; min-height: 40px; padding: 8px 8px; cursor: pointer;
+}
+.cards { display: none; flex: 0 0 auto; max-height: 38%; overflow-y: auto; padding: 8px 16px calc(8px + var(--safe-b)); border-top: .5px solid var(--line); }
+.cards.on { display: block; }
+.card { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.card .layer { font: 400 9px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .18em; text-transform: lowercase; color: var(--look); margin-bottom: 6px; }
+.card p { margin: 0; font: 300 14px/1.4 Poppins, sans-serif; color: var(--ink); }
+/* activities */
+.ticks { padding: 8px 16px; }
+.tick { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: .5px solid var(--line); }
+.tick input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--mint); }
+.tick label { flex: 1; font: 300 15px/1.35 Poppins, sans-serif; }
+.tick .sub { display: block; margin-top: 4px; font-size: 12px; color: var(--dim); }
+/* drift */
+.drift { width: 100%; text-align: left; background: none; border: 0; border-bottom: .5px solid var(--line);
+  padding: 12px 0; color: inherit; font: 300 14px/1.4 Poppins, sans-serif; cursor: pointer; }
+.drift .when { display: block; font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+.drift .prev { display: block; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drift-acts { display: flex; gap: 8px; margin-top: 6px; }
+.drift-acts button { appearance: none; background: none; border: 0; color: var(--dim); font: 300 12px/1 Poppins, sans-serif; min-height: 36px; cursor: pointer; }
+/* import / suggestions */
+#import-text { flex: 1; min-height: 160px; border: .5px solid var(--line); border-radius: 12px; margin: 8px 16px; padding: 12px; background: var(--soft); font-size: 14px; }
+.sug { margin: 0 0 14px; padding: 12px; border-radius: 12px; background: var(--soft); border: .5px solid var(--line); }
+.sug h3 { margin: 0 0 6px; font: 400 12px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .12em; text-transform: lowercase; }
+.sug .note { margin: 0 0 8px; font: 300 13px/1.4 Poppins, sans-serif; color: var(--look); }
+.sug pre { margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; font: 300 13px/1.4 Poppins, sans-serif; color: var(--ink); max-height: 160px; overflow: auto; }
+.sug .meta { font: 300 11px/1.3 Poppins, sans-serif; color: var(--dim); margin-bottom: 8px; }
+.toast {
+  position: absolute; left: 50%; bottom: calc(18px + var(--safe-b));
+  transform: translateX(-50%) translateY(12px);
+  background: rgba(6,16,24,.94); color: var(--ink);
+  border: .5px solid var(--line); border-radius: 16px;
+  padding: 8px 14px; font: 300 12px/1 Poppins, sans-serif;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.empty { color: var(--dim); font: 300 14px/1.4 Poppins, sans-serif; padding: 12px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>grant</h1>
+    <div class="due">Wed 25 · 8:59 PM Pacific</div>
+    <div class="saved" id="saved">saved</div>
+  </header>
+
+  <section id="view-list" class="view on" data-view="list">
+    <div class="scroll" id="spine"></div>
+  </section>
+
+  <section id="view-edit" class="view" data-view="edit">
+    <div class="ed-top">
+      <div class="backrow">
+        <button class="back" id="ed-back" type="button">‹ list</button>
+        <div class="ed-title" id="ed-title"></div>
+        <button class="icon" id="ed-copy" type="button">copy</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="prompt-funder" id="ed-funder"></div>
+      <div class="lookbar" id="lookbar"><span>this section was marked — it may need a look after another change</span><button type="button" id="look-clear">got it</button></div>
+    </div>
+    <textarea id="editor-text" spellcheck="true" autocapitalize="sentences" autocomplete="off" enterkeyhint="enter"></textarea>
+    <div class="ed-foot">
+      <div class="cnt" id="ed-count"></div>
+      <div class="acts">
+        <button type="button" id="btn-prompts">prompts</button>
+        <button type="button" id="btn-drop">from drift</button>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="view-act" class="view" data-view="act">
+    <div class="backrow">
+      <button class="back" id="act-back" type="button">‹ list</button>
+      <div class="ed-title">type of activities</div>
+    </div>
+    <div class="prompt-funder">Tick what this application covers. Knowing is still an open choice.</div>
+    <div class="ticks">
+      <div class="tick"><input type="checkbox" id="act-creating"><label for="act-creating">Creating<span class="sub">Research, making, and install of the place-work.</span></label></div>
+      <div class="tick"><input type="checkbox" id="act-sharing"><label for="act-sharing">Sharing<span class="sub">A public sharing that opens the space.</span></label></div>
+      <div class="tick"><input type="checkbox" id="act-knowing"><label for="act-knowing">Knowing<span class="sub">Only if you keep it in this application.</span></label></div>
+    </div>
+    <div class="scroll" style="flex:0 1 auto; padding-top:0;">
+      <div class="hint">A short note if you want one, in your words.</div>
+    </div>
+    <textarea id="act-notes" spellcheck="true" placeholder="optional note"></textarea>
+    <div class="ed-foot"><div class="cnt" id="act-count"></div><div></div></div>
+  </section>
+
+  <section id="view-free" class="view" data-view="free">
+    <div class="backrow">
+      <button class="back" id="free-back" type="button">‹ list</button>
+      <div class="ed-title">free write</div>
+      <button class="icon" id="free-save" type="button">save to drift</button>
+    </div>
+    <div class="prompt-funder">Write freely, in your words. Nothing is placed in a section until you drop it there.</div>
+    <textarea id="free-text" spellcheck="true" autocapitalize="sentences" placeholder="start anywhere"></textarea>
+    <div class="ed-foot"><div class="cnt" id="free-count"></div><div></div></div>
+  </section>
+
+  <section id="view-drift" class="view" data-view="drift">
+    <div class="backrow">
+      <button class="back" id="drift-back" type="button">‹ list</button>
+      <div class="ed-title">drift pile</div>
+    </div>
+    <div class="prompt-funder">Free writing you saved. Open a section first if you want to drop one in.</div>
+    <div class="scroll" id="drift-list"></div>
+  </section>
+
+  <section id="view-handoff" class="view" data-view="handoff">
+    <div class="backrow">
+      <button class="back" id="hand-back" type="button">‹ list</button>
+      <div class="ed-title">handoff</div>
+    </div>
+    <div class="scroll">
+      <p class="hint">No network from this room. Send a bundle through our chat, then paste back what I send you. Suggestions never overwrite your text until you accept them.</p>
+      <div class="row">
+        <button class="pill" type="button" id="btn-send">Send to agent</button>
+        <button class="pill quiet" type="button" id="btn-copyall">Copy all</button>
+        <button class="pill quiet" type="button" id="btn-export">Export .txt</button>
+      </div>
+      <p class="hint">Import a bundle</p>
+      <textarea id="import-text" spellcheck="false" autocapitalize="off" placeholder="paste a GRANT ROOM BUNDLE here"></textarea>
+      <div class="row">
+        <button class="pill" type="button" id="btn-import">Read bundle</button>
+      </div>
+      <div id="sug-box"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const SEED = {"title": "Permanent Impermanence", "summary": "One light in an underpass, and nobody stops. I turn the everyday structure of a public space into an artwork. It feels like it's always been there, but now people want to stay.", "describe": "I am Gill\nI am James\nI am an artist\na Cree voice rising\n\nI wrote those lines for my site and it's still where I start. Picture an underpass in Vancouver at dusk. One light, concrete, and nobody stops. Come back later. The same light falls on wood shaped by hand and on plants that belong here. Someone sits. Then someone else.\n\nIn my words: \"When we are done it should feel like it was always there, but be a space people want to spend time in. A hub, a gathering place. It can be activated or left to rest\"\n\nI make infrastructure as art, through an ethnobotanical lens. Seats, edges, light and plants, rooted in culture and made for people. The art has a job in the space, like the lighting does, and it's still art.\n\nI add “invisible” elements too. By invisible I mean light, framing and composition in 3D space, the things that affect how folks feel and pull on the subconscious.\n\nJoshua Ngenda and I wrote it into Spirit Eye: \"imagining essential infrastructure as art\" and the \"basic human need for light & nature\".\n\nIt's more than a stage. In my words, \"imagining and considering how both the seer and the seen are considered.\" The audience gets places to settle, at different heights.\n\nThe living part is art too. It can sit inside what's already growing, or become a new forest garden, made for what it will be in 100, 300 and 1,000 years. In my words, \"using existing public space that through my treatment become a space to be.\" The Host Nations and plant knowledge keepers guide what grows here. Learning from them is part of the work.\n\nI'm looking for an underused spot in Vancouver with good bones. Some light already there, natural levels, a place to sit and watch. I'll respect what's there and leave it improved, not overpowered. [GILL TO CONFIRM: any site or landowner already in talks.]\n\nThe form stays open. A bench, a frame, a carving. The site and the making decide. My vision, philosophy and guiding principles hold the whole way through.\n\nI wrote this on 9 November:\n\n\"Even set it up like a “stage” “set” elements to transform space but transferable. Understand? Permanent impermanence\"\n\nThe set can move. The living part stays and grows.\n\nI wrote: “We will be mounting a piece to open the \"space\" probably going to use alternate name for that music project. Run it like mounting a theatre run but with an album, live.” That opens the space, under [PROJECT NAME TBC].\n\nI'm Cree-Métis, a status member of Norway House Cree Nation, Two-Spirit (he/him), and I live in Vancouver.\n\nThe making:\n- Find the site and sort out permissions and insurance.\n- Study the light there, day and night.\n- Plan the planting with the right people. [GILL TO CONFIRM: who, and how much planting.]\n- Mill my own wood and make test pieces.\n- Build and install. A licensed electrician does any wiring. [GILL TO CONFIRM: power at the site.]\n- Document it all on my own camera.\n\nI have my tools and a workspace, and I may rent a studio for bigger builds. [GILL TO CONFIRM: studio rental.]\n\nSound and film projection are a separate Indigenous Screen Office application.", "why": "My grandfather, Jack Taylor, was taken from Norway House Cree Nation as a child. His family was made to set aside being Cree so they could pass as white, and that carried a deep shame. Jack found his way back to who he was through art. After he retired from the police force, he went to art school and became a fine artist. He worked in pencil and graphite, watercolour and collage, and made masks that looked almost like carved wood. He invented and built many of his own tools, and he often photographed a scene before he painted it.\n\nI was very close to him, and I spent a lot of time in his studio. That's where I learned that making things with your hands can be a way of holding on to who you are. Our family never went back to Norway House, and I won't claim a closeness to community I haven't earned. But I've always felt that something of it stayed with us, and I saw it in him: in the way he worked, and in how he made what he needed.\n\nSome of his work is still here. This project picks up a thread he left me. His masks reached toward carved wood, and I'm carving the wood itself, in yellow cedar. He worked from photographs, and I work through a camera. He made his own tools, and I design and make objects. This piece is how I carry his line forward, and how I take the step he never got to take: going back to Norway House, if I'm welcomed.\n\nAll my relations,\nin all my creations", "impact": "Fine art and music\nare rivers I swim, a daily drift\na lifelong hum\n\nI've worked in film, objects, space, light and sound most of my life. This is my first public artwork at full scale, and it draws on all of it. It moves my work from objects into places. It's not a picture on a wall.\n\nWhen it's done there's a finished, documented place-work, and a way of working I can bring to public art calls and commissions. It opens with a live album, run like a theatre run, under [PROJECT NAME TBC]. What stays behind, in my words: \"Human centred art as infracture, ecosytem where possible\" I've already started on this. My public art concept Spirit Eye of skwácháýs, co-created with Joshua Ngenda, was recognized with Best Public Art Concept and Council's Choice within the BIDC Public Art Intensive.\n\nIt's for whoever walks by, and for the Indigenous community here. [GILL TO CONFIRM: any community group or partner to name.] For me it's a way back toward Norway House through the work, the way Jack found his way back through art. Someone sits. Then someone else. [GILL TO CONFIRM: whether to name any Norway House step here, such as sending the documentation to the Nation if welcomed.]", "capacity": "I'm an artist. I'm hands on and I finish what I make. Years ago I wrote that I have \"an inate sense of story and an uncanny fluency in visual language,\" and that's still true, whether I'm working with light or wood.\n\n- Cinematography: a CSC Cinematography Award and the Leo Award for Best Cinematography in a Short Drama (2015), both for One With the Devil, and Leo cinematography nominations for Arc (2015) and Backward Fall (2014). I also produced Backward Fall.\n- Directing and producing: co-director with Jett Pace, cinematographer and producer on Old Man Canyon's \"Back to the Start\".\n- Public art: Spirit Eye of skwácháýs, co-created with Joshua Ngenda in the BIDC Public Art Intensive (June 2025), recognized with Best Public Art Concept and Council's Choice within the BIDC Public Art Intensive.\n- Objects and carving: I design and make carved wooden pieces, including hand-carved paddles, with my own gouges and power carving tools.\n- Material: I mill my own dimensional yellow cedar.\n- Land: trail stewardship keeps me outside working with my hands, in all weather. [GILL TO CONFIRM: wording.]\n- Sound: I make music as Mothers Moniker.\n- Education: film production at UBC (2014), and design and advertising at OCAD. [GILL TO CONFIRM: education wording.]\n\nMy work lives in light, framing and composition in 3D space, how they affect the way folks feel and pull on the subconscious. I carry that into wood, sound and the places I make. I make big ideas happen. I've run large, complex projects for over a decade, with crews, budgets and tight timelines. My principles come from years of building. Start simple and familiar. Keep it quiet, local and human. Respect the original. Make it feel like it was always there. I enjoy self directed creation, and this project is sized for one maker, with a helper for safety on heavy lifts.", "timeline": "1 Apr 2027 to 31 Jan 2028 (10 months).\n\nApr to Jun 2027: look at sites. Underused plazas, lit underpasses and park edges, with waterfront as a backup. Study the light, day and night. Mill wood, make test pieces, and start the planting plan with the right people.\n\nJul to Aug 2027: confirm the site and permissions. Make the pieces and line up the plants. Rent a studio if I need one.\n\nSep to Oct 2027: install. A helper on heavy days, and a licensed electrician for any wiring.\n\nNov 2027: the opening. A live album, run like a theatre run, under [PROJECT NAME TBC]. [GILL TO CONFIRM: exact site, dates, number of shows, whether the album is new, whether the run is ticketed or free, and whether this opening is the CKS public sharing.]\n\nDec 2027 to Jan 2028: finish the documentation and the final report. Hand care of the living part to the site partner. [GILL TO CONFIRM: who.]", "protocol": "This comes from my own practice and my own family. I'm not using traditional knowledge, ceremony or cultural forms I haven't been given the right to use. I'm a Cree-Métis guest on this coast, and I won't borrow the Host Nations' crests, forms or stories. Plants carry knowledge, so I'll ask first [GILL TO CONFIRM: which Host Nation contacts or Elders to approach first], pay honoraria, follow their lead, and name people only if they say yes. Any step toward Norway House follows the Nation's process.", "collaborators": "I'm making this on my own. I'll pay a helper for heavy lifting, for safety only, and a licensed electrician for any wiring. [GILL TO CONFIRM: whether the helper can be an Indigenous maker.] Plant knowledge keepers will be paid, and named only if they agree."};
+
+const STORAGE = "ii-grant-cks-v9";
+const STORAGE_PREV = String.fromCharCode(111, 122) + "-grant-cks-v9";
+const TZ_LABEL = "America/Los_Angeles";
+
+const SECTIONS = [
+  { id:"title", name:"Project title", funder:"Application name.", limit:80, limitKind:"reported", related:["summary","describe"] },
+  { id:"summary", name:"Summary", funder:"One-sentence summary.", limit:255, limitKind:"reported", related:["title","describe","impact"] },
+  { id:"activities", name:"Type of activities", funder:"Tick the types of activities this project covers.", limit:null, limitKind:"none", related:["describe","why","impact","timeline","budget","protocol"], special:"activities" },
+  { id:"describe", name:"Describe your project", funder:"Describe your project.", limit:4000, limitKind:"target", related:["summary","why","impact","timeline","budget","protocol","collaborators"] },
+  { id:"why", name:"Why this project, and why now", funder:"Why this project, and why now — the cultural and artistic rationale.", limit:2500, limitKind:"target", related:["describe","impact","protocol"] },
+  { id:"impact", name:"Impact", funder:"What this does for your practice and community.", limit:2000, limitKind:"target", related:["describe","why","timeline","collaborators"] },
+  { id:"capacity", name:"Capacity and experience", funder:"Capacity and experience.", limit:2500, limitKind:"target", related:["collaborators","timeline"] },
+  { id:"timeline", name:"Timeline", funder:"Timeline.", limit:null, limitKind:"none", related:["describe","impact","budget","collaborators"] },
+  { id:"protocol", name:"Traditional knowledge and cultural protocols", funder:"Traditional knowledge and cultural intellectual property.", limit:null, limitKind:"none", related:["why","collaborators","describe"] },
+  { id:"collaborators", name:"Collaborators", funder:"Collaborators.", limit:null, limitKind:"none", related:["capacity","timeline","protocol","budget"] },
+  { id:"budget", name:"Budget notes", funder:"Budget. Figures can live here as notes, in your words. Confirm totals in the portal.", limit:null, limitKind:"none", related:["timeline","describe","collaborators"] }
+];
+const BY_ID = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+
+const PROMPTS = {
+  title: [
+    ["core", "Is this still the name you want them to remember?"],
+    ["requirement", "Does this name fit in the application name box?"]
+  ],
+  summary: [
+    ["core", "If they only kept one picture from this line, would it be the right one?"],
+    ["requirement", "Does this say, in short, what the project is?"],
+    ["creative", "Is there a line here that should come back later in Describe or Impact?"]
+  ],
+  activities: [
+    ["requirement", "Are Creating and Sharing both true of this application?"],
+    ["direction", "Is Knowing part of this application? If you decide, what should change in Describe, Timeline, and Impact?"]
+  ],
+  describe: [
+    ["core", "Does this still say it should feel like it was always there, but now people want to stay?"],
+    ["requirement", "The exact site isn't named. Is the process for finding it and getting permissions clear enough?"],
+    ["creative", "Is the opening picture — the underpass, the light, someone sitting — still the one you want them to keep?"],
+    ["direction", "Sound and film stay in the other application. Is this section still only about the place-work?"],
+    ["imagination", "What's something you know about this work that isn't on the page yet?"]
+  ],
+  why: [
+    ["core", "Is this still the reason you have to make this, in your words?"],
+    ["requirement", "Does this give them the cultural and artistic rationale they asked for?"],
+    ["direction", "If a later choice changes who this is for, does this section still hold?"]
+  ],
+  impact: [
+    ["core", "When the work is done, what stays behind — for you, and for the people who walk by?"],
+    ["requirement", "Does this say what it does for your practice and for community?"],
+    ["creative", "Does the last picture they read stay with them?"],
+    ["direction", "If the opening is the public sharing, is that clear here?"]
+  ],
+  capacity: [
+    ["core", "Does this sound like you, and like work you have actually done?"],
+    ["requirement", "Does this show you can carry a project of this size?"],
+    ["direction", "Is anything here that belongs in the other application instead?"]
+  ],
+  timeline: [
+    ["requirement", "Are the months and the steps clear enough to follow?"],
+    ["direction", "If the opening is the public sharing, does this timeline say so?"],
+    ["imagination", "What step is still open, and do you want to leave it open on purpose?"]
+  ],
+  protocol: [
+    ["core", "Does this still say, plainly, what you will and won't use?"],
+    ["requirement", "Does this speak to traditional knowledge and cultural protocols?"],
+    ["direction", "Are you naming anyone only if they have said yes?"]
+  ],
+  collaborators: [
+    ["requirement", "Does this say who is making the work, and who is paid to help?"],
+    ["direction", "If partners or keepers are still unconfirmed, is that left open on purpose?"]
+  ],
+  budget: [
+    ["requirement", "What numbers do you still need to confirm?"],
+    ["direction", "If Knowing, planting, studio rental, or the opening changes, what in the budget moves?"]
+  ]
+};
+
+function nowLabel() {
+  const d = new Date();
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: TZ_LABEL, year:"numeric", month:"short", day:"numeric", hour:"numeric", minute:"2-digit", hour12:true }).format(d) + " Pacific";
+  } catch (e) { return d.toISOString(); }
+}
+function isoNow() { return new Date().toISOString(); }
+function countOf(t) { return (t || "").length; }
+function preview(t, n) { t = (t || "").replace(/\s+/g, " ").trim(); return t.length <= n ? t : t.slice(0, n).trim() + "…"; }
+function uid(p) { return (p || "d") + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+
+function defaultState() {
+  const sections = {};
+  SECTIONS.forEach(s => {
+    if (s.special === "activities") sections[s.id] = { text: "", updated: null };
+    else sections[s.id] = { text: (typeof SEED[s.id] === "string" ? SEED[s.id] : ""), updated: null };
+  });
+  return {
+    v: 1,
+    sections,
+    activities: { creating: true, sharing: true, knowing: false, notes: "" },
+    knowingSet: false,
+    drift: [],
+    ripple: {},
+    pending: []
+  };
+}
+
+let state = defaultState();
+let current = "describe";
+let lastSaved = "";
+let saveTimer = 0;
+let rippleTimer = 0;
+let openAtText = "";
+let dropMode = false;
+
+function load() {
+  try {
+    let raw = localStorage.getItem(STORAGE);
+    if (!raw) {
+      const prev = localStorage.getItem(STORAGE_PREV);
+      if (prev) {
+        raw = prev;
+        try { localStorage.setItem(STORAGE, prev); } catch (e) {}
+      }
+    }
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (!s || !s.sections) return;
+    const base = defaultState();
+    SECTIONS.forEach(sec => {
+      if (s.sections[sec.id] && typeof s.sections[sec.id].text === "string") base.sections[sec.id] = s.sections[sec.id];
+    });
+    if (s.activities) base.activities = Object.assign(base.activities, s.activities);
+    if (typeof s.knowingSet === "boolean") base.knowingSet = s.knowingSet;
+    if (Array.isArray(s.drift)) base.drift = s.drift;
+    if (s.ripple && typeof s.ripple === "object") base.ripple = s.ripple;
+    state = base;
+  } catch (e) {}
+}
+function persist() {
+  try {
+    const copy = Object.assign({}, state, { pending: [] });
+    localStorage.setItem(STORAGE, JSON.stringify(copy));
+    lastSaved = isoNow();
+    const el = document.getElementById("saved");
+    el.textContent = "saved";
+    el.classList.add("on");
+    setTimeout(() => el.classList.remove("on"), 900);
+  } catch (e) {
+    toast("couldn't save on this phone");
+  }
+}
+function scheduleSave() {
+  document.getElementById("saved").textContent = "saving";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 280);
+}
+
+function statusOf(id) {
+  if (id === "activities") {
+    if (state.ripple[id]) return "look";
+    return "ok";
+  }
+  const t = state.sections[id] ? state.sections[id].text : "";
+  const lim = BY_ID[id].limit;
+  if (lim && countOf(t) > lim) return "over";
+  if (state.ripple[id]) return "look";
+  if (!t) return "empty";
+  return "ok";
+}
+function countLabel(id) {
+  if (id === "activities") {
+    const a = state.activities;
+    const bits = [];
+    if (a.creating) bits.push("Creating");
+    if (a.sharing) bits.push("Sharing");
+    if (state.knowingSet && a.knowing) bits.push("Knowing");
+    else if (state.knowingSet && !a.knowing) bits.push("no Knowing");
+    else bits.push("Knowing open");
+    return bits.join(" · ");
+  }
+  const n = countOf(state.sections[id].text);
+  const lim = BY_ID[id].limit;
+  if (!lim) return String(n);
+  return n.toLocaleString("en-CA") + " / " + lim.toLocaleString("en-CA");
+}
+
+function markRelated(id) {
+  const rel = (BY_ID[id] && BY_ID[id].related) || [];
+  rel.forEach(r => { if (r !== id) state.ripple[r] = true; });
+}
+function maybeRipple(id, before, after) {
+  if (before === after) return;
+  markRelated(id);
+  scheduleSave();
+  renderSpine();
+  renderChips();
+}
+
+function show(view) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + view));
+  fitViewport();
+}
+
+function renderSpine() {
+  const box = document.getElementById("spine");
+  const parts = [];
+  parts.push('<p class="hint">CKS Short-Term Projects · Permanent Impermanence. Writing stays in your words. Saved on this phone.</p>');
+  SECTIONS.forEach(s => {
+    const st = statusOf(s.id);
+    parts.push(
+      '<button class="sec" type="button" data-open="'+s.id+'">' +
+        '<span class="name"></span>' +
+        '<span class="count"></span>' +
+        '<span class="mark '+st+'">'+(st==="look"?"look":st==="over"?"over":"")+'</span>' +
+      "</button>"
+    );
+  });
+  parts.push('<p class="hint">drift and handoff</p>');
+  parts.push('<div class="row"><button class="pill" type="button" data-go="free">Free write</button><button class="pill quiet" type="button" data-go="drift">Drift pile ('+state.drift.length+')</button><button class="pill quiet" type="button" data-go="handoff">Send / import</button></div>');
+  parts.push('<p class="limit-note">Counts are characters, including spaces. Limits are reported (title 80, summary 255) or cautious targets (Describe 4,000, Why 2,500, Impact 2,000, Capacity 2,500). Other boxes have no published limit. Confirm in the portal Preview before you paste.</p>');
+  box.innerHTML = parts.join("");
+  const buttons = box.querySelectorAll(".sec");
+  SECTIONS.forEach((s, i) => {
+    buttons[i].querySelector(".name").textContent = s.name;
+    buttons[i].querySelector(".count").textContent = countLabel(s.id);
+  });
+}
+
+function renderChips() {
+  const box = document.getElementById("chips");
+  if (!box) return;
+  box.innerHTML = SECTIONS.map(s => {
+    const st = statusOf(s.id);
+    const on = s.id === current ? " on" : "";
+    const dot = st === "look" || st === "over" ? '<span class="dot"></span>' : "";
+    return '<button class="chip'+on+'" type="button" data-open="'+s.id+'">'+dot+'</button>';
+  }).join("");
+  SECTIONS.forEach((s, i) => { box.children[i].appendChild(document.createTextNode(s.id === "activities" ? "activities" : s.name.split(" ")[0].toLowerCase())); });
+}
+
+function renderCards(id) {
+  const box = document.getElementById("cards");
+  const list = PROMPTS[id] || [];
+  box.innerHTML = list.map(([layer, q]) =>
+    '<div class="card"><div class="layer"></div><p></p></div>'
+  ).join("");
+  list.forEach((pair, i) => {
+    box.children[i].querySelector(".layer").textContent = pair[0];
+    box.children[i].querySelector("p").textContent = pair[1];
+  });
+}
+
+function openSection(id) {
+  current = id;
+  dropMode = false;
+  document.getElementById("cards").classList.remove("on");
+  if (id === "activities") {
+    show("act");
+    document.getElementById("act-creating").checked = !!state.activities.creating;
+    document.getElementById("act-sharing").checked = !!state.activities.sharing;
+    document.getElementById("act-knowing").checked = !!state.activities.knowing;
+    document.getElementById("act-notes").value = state.activities.notes || "";
+    document.getElementById("act-count").textContent = countOf(state.activities.notes) + " in the note";
+    return;
+  }
+  show("edit");
+  const s = BY_ID[id];
+  document.getElementById("ed-title").textContent = s.name.toLowerCase();
+  document.getElementById("ed-funder").textContent = s.funder;
+  const ta = document.getElementById("editor-text");
+  ta.value = state.sections[id].text || "";
+  openAtText = ta.value;
+  renderChips();
+  renderCards(id);
+  updateCount();
+  const lb = document.getElementById("lookbar");
+  lb.classList.toggle("on", !!state.ripple[id]);
+  requestAnimationFrame(() => { ta.scrollTop = 0; fitViewport(); });
+}
+
+function updateCount() {
+  const s = BY_ID[current];
+  if (!s || s.special === "activities") return;
+  const n = countOf(document.getElementById("editor-text").value);
+  const el = document.getElementById("ed-count");
+  if (!s.limit) el.textContent = n.toLocaleString("en-CA") + " characters";
+  else el.textContent = n.toLocaleString("en-CA") + " / " + s.limit.toLocaleString("en-CA") + " " + s.limitKind;
+  el.classList.toggle("over", !!(s.limit && n > s.limit));
+}
+
+function onEditorInput() {
+  if (!current || current === "activities") return;
+  const v = document.getElementById("editor-text").value;
+  state.sections[current].text = v;
+  state.sections[current].updated = isoNow();
+  updateCount();
+  scheduleSave();
+  clearTimeout(rippleTimer);
+  rippleTimer = setTimeout(() => maybeRipple(current, openAtText, v), 400);
+}
+
+function renderDrift(forDrop) {
+  const box = document.getElementById("drift-list");
+  if (!box) return;
+  if (!state.drift.length) { box.innerHTML = '<p class="empty">Nothing in the pile yet. Use Free write, then save to drift.</p>'; return; }
+  box.innerHTML = "";
+  state.drift.slice().reverse().forEach(item => {
+    const b = document.createElement("div");
+    b.className = "drift";
+    const when = document.createElement("span"); when.className = "when"; when.textContent = item.saved || "";
+    const prev = document.createElement("span"); prev.className = "prev"; prev.textContent = preview(item.text, 120);
+    const acts = document.createElement("div"); acts.className = "drift-acts";
+    if (forDrop && current && current !== "activities") {
+      const drop = document.createElement("button"); drop.type = "button"; drop.textContent = "drop into this section";
+      drop.onclick = (e) => { e.stopPropagation(); dropDrift(item.id); };
+      acts.appendChild(drop);
+    }
+    const del = document.createElement("button"); del.type = "button"; del.textContent = "remove";
+    del.onclick = (e) => { e.stopPropagation(); state.drift = state.drift.filter(d => d.id !== item.id); persist(); renderDrift(forDrop); renderSpine(); };
+    acts.appendChild(del);
+    b.appendChild(when); b.appendChild(prev); b.appendChild(acts);
+    box.appendChild(b);
+  });
+}
+
+function dropDrift(id) {
+  const item = state.drift.find(d => d.id === id);
+  if (!item || !current || current === "activities") return;
+  const ta = document.getElementById("editor-text");
+  const cur = ta.value || "";
+  const add = (cur && !cur.endsWith("\n\n") ? (cur.endsWith("\n") ? "\n" : "\n\n") : "") + item.text;
+  const next = cur + add;
+  ta.value = next;
+  state.sections[current].text = next;
+  state.sections[current].updated = isoNow();
+  updateCount();
+  maybeRipple(current, openAtText, next);
+  persist();
+  toast("dropped into the section — still your words");
+  show("edit");
+  ta.focus();
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), 1800);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      toast(okMsg || "copied");
+      return true;
+    }
+  } catch (e) {}
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed"; ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast(okMsg || "copied"); return true; }
+  catch (e) { toast("copy didn't work — select and copy"); return false; }
+  finally { document.body.removeChild(ta); }
+}
+
+function bundleOf(kind) {
+  const lines = [];
+  lines.push("GRANT ROOM BUNDLE");
+  lines.push("version: 1");
+  lines.push("kind: " + (kind || "state"));
+  lines.push("program: Canada Council CKS Short-Term Projects");
+  lines.push("title: Permanent Impermanence");
+  lines.push("saved: " + nowLabel());
+  lines.push("");
+  SECTIONS.forEach(s => {
+    if (s.id === "activities") return;
+    const text = state.sections[s.id].text || "";
+    const st = statusOf(s.id);
+    const lim = s.limit == null ? "none" : String(s.limit);
+    lines.push("=== SECTION " + s.id + " | " + s.name + " | status=" + st + " | chars=" + countOf(text) + " | limit=" + lim + " ===");
+    lines.push(text);
+    lines.push("=== END SECTION " + s.id + " ===");
+    lines.push("");
+  });
+  lines.push("=== ACTIVITIES ===");
+  lines.push("creating: " + (state.activities.creating ? "yes" : "no"));
+  lines.push("sharing: " + (state.activities.sharing ? "yes" : "no"));
+  lines.push("knowing: " + (state.knowingSet ? (state.activities.knowing ? "yes" : "no") : "open"));
+  if (state.activities.notes) {
+    lines.push("--- notes ---");
+    lines.push(state.activities.notes);
+  }
+  lines.push("=== END ACTIVITIES ===");
+  lines.push("");
+  state.drift.forEach(d => {
+    lines.push("=== DRIFT " + d.id + " | " + (d.saved || "") + " ===");
+    lines.push(d.text || "");
+    lines.push("=== END DRIFT " + d.id + " ===");
+    lines.push("");
+  });
+  lines.push("=== END BUNDLE ===");
+  return lines.join("\n");
+}
+
+function exportTxt() {
+  const parts = [];
+  parts.push("CKS Short-Term Projects: Permanent Impermanence");
+  parts.push("Deadline 25 November 2026, 11:59 p.m. Eastern (8:59 p.m. Pacific).");
+  parts.push("Exported " + nowLabel());
+  parts.push("");
+  SECTIONS.forEach(s => {
+    parts.push("## " + s.name);
+    if (s.id === "activities") {
+      parts.push("Creating: " + (state.activities.creating ? "yes" : "no"));
+      parts.push("Sharing: " + (state.activities.sharing ? "yes" : "no"));
+      parts.push("Knowing: " + (state.knowingSet ? (state.activities.knowing ? "yes" : "no") : "open"));
+      if (state.activities.notes) parts.push(state.activities.notes);
+    } else {
+      parts.push(state.sections[s.id].text || "");
+    }
+    parts.push("");
+  });
+  if (state.drift.length) {
+    parts.push("## Drift pile");
+    state.drift.forEach(d => { parts.push("— " + (d.saved || "")); parts.push(d.text); parts.push(""); });
+  }
+  const text = parts.join("\n");
+  const file = new Blob([text], { type: "text/plain" });
+  const name = "cks-grant.txt";
+  if (navigator.share && navigator.canShare) {
+    try {
+      const f = new File([file], name, { type: "text/plain" });
+      if (navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: "cks grant" }).catch(() => downloadBlob(file, name));
+        return;
+      }
+    } catch (e) {}
+  }
+  downloadBlob(file, name);
+}
+function downloadBlob(file, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast("export started");
+}
+
+function parseBundle(raw) {
+  const src = String(raw || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const start = src.indexOf("GRANT ROOM BUNDLE");
+  const endTok = "=== END BUNDLE ===";
+  const end = src.lastIndexOf(endTok);
+  if (start < 0) throw new Error("No GRANT ROOM BUNDLE header found.");
+  const body = end > start ? src.slice(start, end + endTok.length) : src.slice(start);
+  const sections = {};
+  const reSec = /=== SECTION (\S+) \| ?(.*?) \| status=(\S+) \| chars=(\d+) \| limit=(\S+) ===\n([\s\S]*?)\n=== END SECTION \1 ===/g;
+  let m;
+  while ((m = reSec.exec(body))) {
+    sections[m[1]] = { id: m[1], name: m[2], status: m[3], text: m[4] ? /* wait */ m[6] : m[6] };
+    sections[m[1]].text = m[6].replace(/^\n/, "").replace(/\n$/, "");
+    // The text group may include a trailing newline before END; keep inner text as captured (between newlines after header and before END line)
+  }
+  // Fix: regex captures between ===\n and \n=== END. That's correct if text doesn't need leading/trailing stripped too aggressively.
+  // Re-parse more carefully:
+  const sections2 = {};
+  const re2 = /=== SECTION (\S+) \|[^\n]*===\n([\s\S]*?)=== END SECTION \1 ===/g;
+  while ((m = re2.exec(body))) {
+    let text = m[2];
+    if (text.endsWith("\n")) text = text.slice(0, -1);
+    sections2[m[1]] = { id: m[1], text: text };
+  }
+  const activities = { creating: null, sharing: null, knowing: null, notes: "" };
+  const actM = body.match(/=== ACTIVITIES ===\n([\s\S]*?)=== END ACTIVITIES ===/);
+  if (actM) {
+    const a = actM[1];
+    const yn = (k) => {
+      const mm = a.match(new RegExp("^" + k + ":\\s*(yes|no|open)\\s*$", "mi"));
+      return mm ? mm[1].toLowerCase() : null;
+    };
+    activities.creating = yn("creating");
+    activities.sharing = yn("sharing");
+    activities.knowing = yn("knowing");
+    const nm = a.match(/--- notes ---\n([\s\S]*?)$/);
+    if (nm) activities.notes = nm[1].replace(/\n$/, "");
+  }
+  const drift = [];
+  const reD = /=== DRIFT (\S+) \| ?([^\n]*) ===\n([\s\S]*?)=== END DRIFT \1 ===/g;
+  while ((m = reD.exec(body))) {
+    let text = m[3];
+    if (text.endsWith("\n")) text = text.slice(0, -1);
+    drift.push({ id: m[1], saved: (m[2] || "").trim(), text });
+  }
+  const suggestions = [];
+  const reS = /=== SUGGESTION (\S+) \| ?([^\n]*) ===\n([\s\S]*?)=== END SUGGESTION \1 ===/g;
+  while ((m = reS.exec(body))) {
+    let text = m[3];
+    if (text.endsWith("\n")) text = text.slice(0, -1);
+    const note = (m[2] || "").replace(/^note:\s*/i, "").trim();
+    suggestions.push({ id: m[1], note, text });
+  }
+  let note = "";
+  const nM = body.match(/=== NOTE ===\n([\s\S]*?)=== END NOTE ===/);
+  if (nM) { note = nM[1]; if (note.endsWith("\n")) note = note.slice(0, -1); }
+  const kindM = body.match(/^kind:\s*(\S+)/m);
+  return { kind: kindM ? kindM[1] : "state", sections: sections2, activities, drift, suggestions, note };
+}
+
+function ynToBool(v) {
+  if (v === "yes") return true;
+  if (v === "no") return false;
+  return null;
+}
+
+function buildPending(parsed) {
+  const pending = [];
+  if (parsed.note) pending.push({ type: "note", note: parsed.note });
+  const sugBy = {};
+  (parsed.suggestions || []).forEach(s => { sugBy[s.id] = s; });
+  SECTIONS.forEach(sec => {
+    if (sec.id === "activities") return;
+    const incoming = sugBy[sec.id] || (parsed.sections[sec.id] ? { id: sec.id, text: parsed.sections[sec.id].text, note: sugBy[sec.id] ? sugBy[sec.id].note : "" } : null);
+    if (!incoming) return;
+    const mine = state.sections[sec.id].text || "";
+    if (incoming.text === mine) return;
+    const fromSug = !!sugBy[sec.id];
+    // For state bundles, only offer if text differs. For explicit SUGGESTION, always if differs.
+    pending.push({ type: "section", id: sec.id, name: sec.name, text: incoming.text, note: incoming.note || (fromSug ? "" : "differs from your current text"), from: fromSug ? "suggestion" : "bundle" });
+  });
+  if (parsed.activities && (parsed.activities.creating || parsed.activities.sharing || parsed.activities.knowing)) {
+    const a = parsed.activities;
+    const cur = state.activities;
+    const cC = ynToBool(a.creating);
+    const cS = ynToBool(a.sharing);
+    const cK = a.knowing === "open" ? "open" : ynToBool(a.knowing);
+    let changed = false;
+    if (cC !== null && cC !== !!cur.creating) changed = true;
+    if (cS !== null && cS !== !!cur.sharing) changed = true;
+    if (cK === "open" && state.knowingSet) changed = true;
+    if (cK === true || cK === false) {
+      if (!state.knowingSet || cK !== !!cur.knowing) changed = true;
+    }
+    if (typeof a.notes === "string" && a.notes && a.notes !== (cur.notes || "")) changed = true;
+    if (changed) pending.push({ type: "activities", activities: a, note: "proposed activity ticks" });
+  }
+  (parsed.drift || []).forEach(d => {
+    const exists = state.drift.some(x => x.id === d.id || x.text === d.text);
+    if (!exists && (d.text || "").trim()) pending.push({ type: "drift", item: d });
+  });
+  return pending;
+}
+
+function renderPending() {
+  const box = document.getElementById("sug-box");
+  const list = state.pending || [];
+  box.innerHTML = "";
+  if (!list.length) { box.innerHTML = '<p class="empty">No suggestions waiting.</p>'; return; }
+  const intro = document.createElement("p");
+  intro.className = "hint";
+  intro.textContent = "Suggestions — accept or skip each one. Nothing is changed until you accept it.";
+  box.appendChild(intro);
+  list.forEach((p, i) => {
+    const el = document.createElement("div");
+    el.className = "sug";
+    const h = document.createElement("h3");
+    const meta = document.createElement("div"); meta.className = "meta";
+    const note = document.createElement("div"); note.className = "note";
+    const pre = document.createElement("pre");
+    const row = document.createElement("div"); row.className = "row";
+    const acc = document.createElement("button"); acc.type="button"; acc.className="pill"; acc.textContent="Accept";
+    const sk = document.createElement("button"); sk.type="button"; sk.className="pill quiet"; sk.textContent="Skip";
+    acc.onclick = () => acceptPending(i);
+    sk.onclick = () => skipPending(i);
+    if (p.type === "note") {
+      h.textContent = "a note";
+      pre.textContent = p.note || "";
+      row.appendChild(sk);
+      sk.textContent = "Dismiss";
+    } else if (p.type === "section") {
+      h.textContent = p.name.toLowerCase();
+      const mine = state.sections[p.id].text || "";
+      meta.textContent = "yours: " + countOf(mine) + " characters → suggestion: " + countOf(p.text) + " characters";
+      if (p.note) note.textContent = p.note;
+      pre.textContent = p.text;
+    } else if (p.type === "activities") {
+      h.textContent = "type of activities";
+      const a = p.activities;
+      pre.textContent = "Creating: " + a.creating + "\nSharing: " + a.sharing + "\nKnowing: " + a.knowing + (a.notes ? "\n\n" + a.notes : "");
+    } else if (p.type === "drift") {
+      h.textContent = "add to drift pile";
+      pre.textContent = p.item.text || "";
+    }
+    el.appendChild(h);
+    if (meta.textContent) el.appendChild(meta);
+    if (note.textContent) el.appendChild(note);
+    el.appendChild(pre);
+    row.appendChild(acc);
+    row.appendChild(sk);
+    if (p.type !== "note") el.appendChild(row);
+    else el.appendChild(row);
+    box.appendChild(el);
+  });
+}
+
+function acceptPending(i) {
+  const p = state.pending[i];
+  if (!p) return;
+  if (p.type === "section" && BY_ID[p.id]) {
+    const before = state.sections[p.id].text || "";
+    state.sections[p.id].text = p.text;
+    state.sections[p.id].updated = isoNow();
+    delete state.ripple[p.id];
+    maybeRipple(p.id, before, p.text);
+  } else if (p.type === "activities") {
+    const a = p.activities;
+    const c = ynToBool(a.creating); if (c !== null) state.activities.creating = c;
+    const s = ynToBool(a.sharing); if (s !== null) state.activities.sharing = s;
+    if (a.knowing === "open") { state.knowingSet = false; state.activities.knowing = false; }
+    else if (a.knowing === "yes" || a.knowing === "no") { state.knowingSet = true; state.activities.knowing = a.knowing === "yes"; }
+    if (a.notes) state.activities.notes = a.notes;
+    markRelated("activities");
+  } else if (p.type === "drift") {
+    state.drift.push({ id: p.item.id || uid("d"), text: p.item.text, saved: p.item.saved || nowLabel() });
+  }
+  state.pending.splice(i, 1);
+  persist();
+  renderPending();
+  renderSpine();
+  toast("accepted");
+}
+function skipPending(i) {
+  state.pending.splice(i, 1);
+  renderPending();
+  toast("skipped");
+}
+
+function fitViewport() {
+  const vv = window.visualViewport;
+  const h = vv ? vv.height : window.innerHeight;
+  const t = vv ? vv.offsetTop : 0;
+  document.documentElement.style.setProperty("--app-h", h + "px");
+  document.documentElement.style.setProperty("--app-t", t + "px");
+}
+
+function onPointer() {
+  document.getElementById("spine").addEventListener("click", (e) => {
+    const open = e.target.closest("[data-open]");
+    if (open) { openSection(open.getAttribute("data-open")); return; }
+    const go = e.target.closest("[data-go]");
+    if (!go) return;
+    const v = go.getAttribute("data-go");
+    if (v === "free") { document.getElementById("free-text").value = ""; document.getElementById("free-count").textContent = "0"; show("free"); }
+    else if (v === "drift") { renderDrift(false); show("drift"); }
+    else if (v === "handoff") { renderPending(); show("handoff"); }
+  });
+  document.getElementById("chips").addEventListener("click", (e) => {
+    const open = e.target.closest("[data-open]");
+    if (open) {
+      const before = document.getElementById("editor-text").value;
+      if (current && current !== "activities") maybeRipple(current, openAtText, before);
+      openSection(open.getAttribute("data-open"));
+    }
+  });
+  document.getElementById("ed-back").onclick = () => { maybeRipple(current, openAtText, document.getElementById("editor-text").value); persist(); renderSpine(); show("list"); };
+  document.getElementById("act-back").onclick = () => { persist(); renderSpine(); show("list"); };
+  document.getElementById("free-back").onclick = () => { renderSpine(); show("list"); };
+  document.getElementById("drift-back").onclick = () => { renderSpine(); show("list"); };
+  document.getElementById("hand-back").onclick = () => { renderSpine(); show("list"); };
+  document.getElementById("editor-text").addEventListener("input", onEditorInput);
+  document.getElementById("look-clear").onclick = () => { delete state.ripple[current]; persist(); document.getElementById("lookbar").classList.remove("on"); renderSpine(); renderChips(); };
+  document.getElementById("ed-copy").onclick = () => copyText(document.getElementById("editor-text").value, "section copied");
+  document.getElementById("btn-prompts").onclick = () => {
+    const c = document.getElementById("cards");
+    c.classList.toggle("on");
+    document.getElementById("btn-prompts").textContent = c.classList.contains("on") ? "hide prompts" : "prompts";
+    fitViewport();
+  };
+  document.getElementById("btn-drop").onclick = () => { renderDrift(true); show("drift"); };
+  document.getElementById("free-text").addEventListener("input", () => {
+    document.getElementById("free-count").textContent = countOf(document.getElementById("free-text").value).toLocaleString("en-CA");
+  });
+  document.getElementById("free-save").onclick = () => {
+    const t = document.getElementById("free-text").value;
+    if (!t.trim()) { toast("write something first"); return; }
+    state.drift.push({ id: uid("d"), text: t, saved: nowLabel() });
+    persist();
+    document.getElementById("free-text").value = "";
+    document.getElementById("free-count").textContent = "0";
+    toast("saved to drift");
+    renderSpine();
+  };
+  ["creating","sharing","knowing"].forEach(k => {
+    document.getElementById("act-" + k).addEventListener("change", (e) => {
+      const before = JSON.stringify(state.activities);
+      state.activities[k] = e.target.checked;
+      if (k === "knowing") state.knowingSet = true;
+      maybeRipple("activities", before, JSON.stringify(state.activities));
+      persist();
+    });
+  });
+  document.getElementById("act-notes").addEventListener("input", (e) => {
+    state.activities.notes = e.target.value;
+    document.getElementById("act-count").textContent = countOf(e.target.value) + " in the note";
+    scheduleSave();
+  });
+  document.getElementById("btn-send").onclick = () => copyText(bundleOf("state"), "bundle copied — paste it into our chat");
+  document.getElementById("btn-copyall").onclick = () => {
+    const parts = SECTIONS.map(s => {
+      if (s.id === "activities") return "## " + s.name + "\n" + countLabel(s.id) + (state.activities.notes ? "\n" + state.activities.notes : "");
+      return "## " + s.name + "\n" + (state.sections[s.id].text || "");
+    });
+    copyText(parts.join("\n\n"), "all sections copied");
+  };
+  document.getElementById("btn-export").onclick = exportTxt;
+  document.getElementById("btn-import").onclick = () => {
+    try {
+      const parsed = parseBundle(document.getElementById("import-text").value);
+      state.pending = buildPending(parsed);
+      persist();
+      renderPending();
+      if (!state.pending.length) toast("bundle matches what you already have");
+      else toast(state.pending.length + " suggestion" + (state.pending.length===1?"":"s") + " to review");
+    } catch (err) {
+      toast(err.message || "couldn't read that bundle");
+    }
+  };
+}
+
+function bindViewport() {
+  fitViewport();
+  window.addEventListener("resize", fitViewport);
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", fitViewport);
+    visualViewport.addEventListener("scroll", fitViewport);
+  }
+  document.addEventListener("focusin", () => setTimeout(fitViewport, 50));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persist(); });
+  window.addEventListener("pagehide", persist);
+}
+
+load();
+bindViewport();
+onPointer();
+renderSpine();
+
+</script>
+</body>
+</html>
