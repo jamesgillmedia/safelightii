@@ -8,7 +8,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var app = $('app'), stage = $('stage'), layers = [].slice.call(stage.querySelectorAll('.layer')), slotEl = $('slot'),
-      tabsEl = $('tabs'), reelsEl = $('reels'), stripEl = $('strip'), capEl = document.querySelector('.cap'), capT = $('cap-t'), capS = $('cap-s'),
+      tabsEl = $('tabs'), roomNav = $('roomnav'), reelsEl = $('reels'), stripEl = $('strip'), capEl = document.querySelector('.cap'), capT = $('cap-t'), capS = $('cap-s'),
       rail = $('rail'), paceIn = $('pace'), paceL = $('pace-l'), playB = document.querySelector('[data-a="play"]'),
       trB = $('tr'), sndB = $('snd'), msg = $('msg'), zone = $('gzone'), dialSvg = $('gsvg'), dialLab = $('glab'), gdot = $('gdot'), root = document.documentElement;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +20,7 @@
   var groups = [], group = null, reels = [], reel = 0, frames = [];
   var pos = 0, top = 0, mode = 'watch', prevMode = 'watch', playing = false, acc = 0, lastT = 0, token = 0;
   var pace = { hold: 9, fps: 6 }, viewW = 0, viewH = 0, dpr = 1, noiseT = 0, noiseLive = false, capT0 = 0;
-  var T = [], TD = {}, treat = {}, forceT = null, curTr = null, stripItem = null;
+  var T = [], TD = {}, treat = {}, forceT = null, curTr = null, stripItem = null, roomF = 'all';
 
   /* ---------- manifest ---------- */
   function hex(h) { h = String(h).replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
@@ -42,7 +42,7 @@
     return srcs.map(function (s, i) { return { item: it, src: s, i: i, n: srcs.length, k: k, count: count }; });
   }
   function build() {
-    var items = M.items.filter(function (it) { return it.group === group.id; });
+    var items = M.items.filter(function (it) { return it.group === group.id && (roomF === 'all' || it.rooms.indexOf(roomF) >= 0); });
     reels = []; frames = [];
     if (group.view === 'reels') {
       reels = items.map(function (it, k) { return { item: it, frames: framesOf(it, k, items.length) }; });
@@ -300,11 +300,25 @@
     });
     syncReels();
   }
+  function drawRooms() {   // the group's environment rooms, as a filter
+    roomNav.innerHTML = ''; var have = {};
+    M.items.forEach(function (it) { if (it.group === group.id) it.rooms.forEach(function (r) { have[r] = 1; }); });
+    var list = (M.rooms || []).filter(function (r) { return have[r.id]; });
+    roomNav.hidden = group.filter === false || list.length < 2; if (roomNav.hidden) return;
+    [{ id: 'all', label: 'all' }].concat(list).forEach(function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.room = r.id; b.textContent = r.label;
+      b.setAttribute('aria-pressed', r.id === roomF ? 'true' : 'false'); b.addEventListener('click', function () { setRoom(r.id); }); roomNav.appendChild(b);
+    });
+  }
+  function setRoom(id) {
+    if (id === roomF) return; roomF = id; setPlaying(false); reel = 0; build(); drawRooms(); drawReels(); railSet(); stripItem = null; preload(1, 2);
+    show(0, 'slow'); setPlaying(group.view !== 'reels');
+  }
   function syncReels() { [].forEach.call(reelsEl.children, function (b, k) { b.setAttribute('aria-current', k === reel ? 'true' : 'false'); }); }
   function selectReel(k) { reel = k; frames = reels[k].frames; syncReels(); railSet(); preload(0, Math.min(frames.length, 12)); setPlaying(false); show(0, 'scrub'); }
   function railSet() { rail.max = Math.max(0, frames.length - 1); rail.disabled = frames.length < 2; }
-  function openGroup(id, at) {
-    var g = groups.filter(function (x) { return x.id === id; })[0] || groups[0]; group = g; reel = 0; build();
+  function openGroup(id, at, room) {
+    var g = groups.filter(function (x) { return x.id === id; })[0] || groups[0]; group = g; reel = 0; roomF = room || 'all'; build(); if (!frames.length) { roomF = 'all'; build(); } drawRooms();
     [].forEach.call(tabsEl.children, function (b) { b.setAttribute('aria-current', b.dataset.id === g.id ? 'true' : 'false'); });
     pace.hold = g.hold || pace.hold; pace.fps = g.fps || pace.fps; drawReels(); railSet(); stripItem = null;
     mode = g.mode === 'step' ? 'step' : 'watch'; document.body.classList.remove('present'); paceUI(); syncModes();
@@ -373,7 +387,7 @@
   function fail(text) { msg.hidden = false; msg.textContent = text; app.classList.add('ready'); }
   fetch('manifest.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) {
     M = m; if (m.palette) { ink = m.palette.ink || ink; paper = m.palette.paper || paper; inkRGB = hex(ink); paperRGB = hex(paper); }
-    M.items.forEach(function (it, k) { it._k = k; });
+    M.items.forEach(function (it, k) { it._k = k; it.rooms = it.rooms || (it.room ? [it.room] : []); });
     T = (m.treatments && m.treatments.length ? m.treatments : [{ id: 'original', label: 'original', kind: 'original' }]).map(prep); T.forEach(function (t) { TD[t.id] = t; });
     var q = params.get('t') || (params.get('tone') === 'two' ? 'twobit' : null); if (q && TD[q]) forceT = q;
     $('line').textContent = m.line || m.title || ''; document.title = (m.title || 'field rooms') + ' · concept preview';
@@ -382,7 +396,7 @@
     groups.forEach(function (g) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = g.id; b.textContent = g.title || g.id; b.addEventListener('click', function () { if (group !== g) { setPlaying(false); openGroup(g.id); } }); tabsEl.appendChild(b); });
     if (anyAudio()) sndB.hidden = false;
     size(); wire(); lastT = performance.now(); requestAnimationFrame(tick);
-    openGroup(params.get('g') || groups[0].id, +params.get('i') || 0);
+    openGroup(params.get('g') || groups[0].id, +params.get('i') || 0, params.get('room'));
     if (params.has('r') && group.view === 'reels') { selectReel(clamp(+params.get('r') || 0, 0, reels.length - 1)); show(clamp(+params.get('i') || 0, 0, frames.length - 1), 'scrub', true); }
     requestAnimationFrame(function () { app.classList.add('ready'); });
   }).catch(function () { fail('the manifest could not be read. serve this folder over http and reload.'); });

@@ -39,11 +39,16 @@ button:focus-visible, input:focus-visible { outline: 1px solid var(--faint); out
 .top-btns button[aria-pressed="true"] { color: var(--ink); background: var(--paper); border-color: var(--paper); }
 #tr { color: var(--paper); }
 
-.tabs { display: flex; justify-content: center; gap: 4px; padding: 2px 18px 6px; transition: opacity 1000ms var(--ease); }
+.tabs { display: flex; justify-content: center; flex: none; gap: 4px; padding: 2px 18px 6px; transition: opacity 1000ms var(--ease); }
 .tabs button { min-height: 40px; padding: 0 16px; font-size: 12px; letter-spacing: .22em; text-transform: lowercase; position: relative; }
 .tabs button::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 6px; height: 1px; background: var(--paper); transform: scaleX(0); transform-origin: 50% 50%; transition: transform 900ms var(--ease); }
 .tabs button[aria-current="true"] { color: var(--paper); }
 .tabs button[aria-current="true"]::after { transform: scaleX(1); }
+
+.roomnav { display: flex; justify-content: safe center; gap: 2px; overflow-x: auto; padding: 0 14px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; transition: opacity 1000ms var(--ease); }
+.roomnav::-webkit-scrollbar { display: none; }
+.roomnav button { flex: none; min-height: 32px; padding: 0 10px; font-size: 11px; letter-spacing: .14em; text-transform: lowercase; border-radius: 16px; border: 1px solid transparent; }
+.roomnav button[aria-pressed="true"] { color: var(--paper); border-color: var(--faint); }
 
 /* stage: the frame floats in a dark room; two layers cross-dissolve */
 .stage { position: relative; flex: 1 1 auto; min-height: 0; background: var(--ink); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
@@ -97,7 +102,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .msg { position: absolute; left: 24px; right: 24px; top: 40%; margin: 0; text-align: center; font-size: 13px; line-height: 1.8; letter-spacing: .1em; color: var(--dim); }
 
 /* present: nothing on screen but the frame */
-.present .top, .present .tabs, .present .panel { opacity: 0; pointer-events: none; }
+.present .top, .present .tabs, .present .roomnav, .present .panel { opacity: 0; pointer-events: none; }
 .present .stage { position: fixed; inset: 0; z-index: 5; max-width: none; margin: 0; -webkit-mask-image: none; mask-image: none; }
 
 

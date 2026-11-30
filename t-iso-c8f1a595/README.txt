@@ -6,18 +6,24 @@ Open index.html over http (any static server; nothing to build). Everything it s
 manifest.json
   title, line ..... the page title and the small line at the top
   treatments ...... the dial's steps, in order (see below)
+  rooms ........... the environment rooms used to filter the library: id and label
   palette ......... ink (dark ground) and paper (soft warm off-white). The two tones of the two-tone option.
-  groups .......... the three sets: id, title, view, mode, hold (seconds a frame holds in watch) or fps (step)
-                    view "set"   every item is one room / still, played one after another
-                    view "reels" every item is a clip made of frames, picked from a strip, scrubbed or animated
+  groups .......... the library's types, as tabs: id, title, view, mode, hold (seconds a frame holds in watch) or fps (step)
+                    rooms ... the environment rooms themselves, played one after another
+                    photos .. photographs and renders (view "set": one after another)
+                    films ... film stills, one reel per film (view "reels": picked from a strip, scrubbed or animated)
+                    clips ... video clips as extracted frames, plus placeholder slots (view "reels")
+                    "filter": false hides the room filter for a group
   items ........... one object per piece of material
 
   item fields
     group   which set it belongs to (a group id)
-    type    "room" | "still" | "sequence" | "film" | "placeholder"
+    type    "room" | "photo" | "still" | "sequence" | "film" | "clip" | "placeholder"
+    rooms   which environment rooms it belongs to (ids from rooms): forest, water, rain, wind, sky, night, moon,
+            land, light, noise, elsewhere. The chips under the tabs filter the current type by room.
     title   shown under the frame
     src     image path (relative to this folder). For a sequence: a pattern, e.g. media/archive/rim/{nn}.webp.
-            For a film: the clip itself (an mp4); it is linked from the caption as "clip", and its frames are in frames.
+            For a clip: the clip itself (an mp4); it is linked from the caption as "clip", and its frames are in frames.
             ({n} = 1, 2, 3 ...   {nn} = 01, 02, 03 ...   {nnn} = 001, 002, 003 ...)
     frames  sequence / film: a number (with a src pattern), a list of image paths, or an object
             { "src": "media/films/x/{nnn}.webp", "count": 56 } (extracted frames of a clip)
@@ -44,9 +50,10 @@ Treatments (the dial on the right edge of the frame, or the label at the top rig
     frame-scrub archive . the frame with its gate and number, plus a contact strip of the item's frames to scrub
   kind is "original", "dither" (first and last stop), "ramp" (all stops) or "archive".
 
-Films: the clips in media/films are small copies; their frames were taken from them (one every 2 s for the long one,
-6 to 8 a second for the short ones). To add a film, put the frames in media/films/<name>/ and add an item of type "film".
+Clips: the mp4 files in media/ are small silent copies; their frames were taken from them (one every 2 s for the long
+excerpt, 3 to 6 a second for the short ones). To add a clip, put the frames in media/clips/<name>/ and add an item of
+type "clip". To add a film's stills, put them in media/stills/<name>/ and add an item of type "film".
 
-Options by address: ?g=rooms|moon|archive  ?i=<frame number from 0>  ?r=<clip number from 0>  ?t=<treatment id>  ?pause=1
+Options by address: ?g=rooms|photos|films|clips  ?room=<room id>  ?i=<frame number from 0>  ?r=<clip number from 0>  ?t=<treatment id>  ?pause=1
 
 Keys: left / right step, up / down or t step the treatment, space plays or pauses, p present.
