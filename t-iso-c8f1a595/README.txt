@@ -5,6 +5,7 @@ Open index.html over http (any static server; nothing to build). Everything it s
 
 manifest.json
   title, line ..... the page title and the small line at the top
+  treatments ...... the dial's steps, in order (see below)
   palette ......... ink (dark ground) and paper (soft warm off-white). The two tones of the two-tone option.
   groups .......... the three sets: id, title, view, mode, hold (seconds a frame holds in watch) or fps (step)
                     view "set"   every item is one room / still, played one after another
@@ -13,11 +14,15 @@ manifest.json
 
   item fields
     group   which set it belongs to (a group id)
-    type    "room" | "still" | "sequence" | "placeholder"
+    type    "room" | "still" | "sequence" | "film" | "placeholder"
     title   shown under the frame
-    src     image path (relative to this folder). For a sequence: a pattern, e.g. media/archive/rim/{nn}.webp
+    src     image path (relative to this folder). For a sequence: a pattern, e.g. media/archive/rim/{nn}.webp.
+            For a film: the clip itself (an mp4); it is linked from the caption as "clip", and its frames are in frames.
             ({n} = 1, 2, 3 ...   {nn} = 01, 02, 03 ...   {nnn} = 001, 002, 003 ...)
-    frames  sequence only: a number (with a src pattern) or a list of image paths
+    frames  sequence / film: a number (with a src pattern), a list of image paths, or an object
+            { "src": "media/films/x/{nnn}.webp", "count": 56 } (extracted frames of a clip)
+    treatment   optional: the treatment this item opens in (an id from treatments)
+    treatments  optional: a list of ids, to limit which treatments the dial offers for this item
     rate    sequence only, optional: source frames per second, used for the timecode in the caption
     note    optional small text, e.g. "stand-in still"
     slot    optional label for material still to come, e.g. "field recording: forest — to come".
@@ -29,6 +34,19 @@ manifest.json
 To drop real material in: copy the file into media/, then change that item's src (and remove its note / slot),
 or turn a placeholder into a room, still or sequence by changing its type and adding src.
 
-Options by address: ?g=rooms|moon|archive  ?i=<frame number from 0>  ?r=<clip number from 0>  ?tone=two|colour  ?pause=1
+Treatments (the dial on the right edge of the frame, or the label at the top right, or the up / down keys)
+  Each item remembers its own. Slide the dial, or tap it / the label to step. A change dissolves slowly; the page's own
+  two tones follow it. Defined in manifest.json under "treatments": id, label, kind, stops (colours, dark to light), ui.
+    original ............ the frame as it is
+    1-bit two-tone ...... ordered dither into two tones only (ink and soft warm off-white)
+    moonlight ........... luminance through soft blue to off-white
+    safelight red ....... luminance through deep red
+    frame-scrub archive . the frame with its gate and number, plus a contact strip of the item's frames to scrub
+  kind is "original", "dither" (first and last stop), "ramp" (all stops) or "archive".
 
-Keys: left / right step, space plays or pauses, p present, t two-tone.
+Films: the clips in media/films are small copies; their frames were taken from them (one every 2 s for the long one,
+6 to 8 a second for the short ones). To add a film, put the frames in media/films/<name>/ and add an item of type "film".
+
+Options by address: ?g=rooms|moon|archive  ?i=<frame number from 0>  ?r=<clip number from 0>  ?t=<treatment id>  ?pause=1
+
+Keys: left / right step, up / down or t step the treatment, space plays or pauses, p present.

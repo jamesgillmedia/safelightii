@@ -1,5 +1,8 @@
 @font-face { font-family: "Poppins"; font-weight: 300; font-style: normal; font-display: swap; src: url("fonts/poppins-300.woff2") format("woff2"); }
 
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #0e0d0b; }
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #ebe3d1; }
+
 :root {
   --ink: #0e0d0b;
   --paper: #ebe3d1;
@@ -14,6 +17,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { transition: --ink 1400ms var(--ease), --paper 1400ms var(--ease); }
 html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper); overflow: hidden; overscroll-behavior: none; }
 body { font: 300 14px/1.45 "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; -webkit-font-smoothing: antialiased; }
 
@@ -32,6 +37,7 @@ button:focus-visible, input:focus-visible { outline: 1px solid var(--faint); out
 .top-btns { display: flex; gap: 6px; flex: none; }
 .top-btns button { min-height: 36px; padding: 0 12px; font-size: 11px; letter-spacing: .12em; border: 1px solid var(--hair); border-radius: 18px; }
 .top-btns button[aria-pressed="true"] { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+#tr { color: var(--paper); }
 
 .tabs { display: flex; justify-content: center; gap: 4px; padding: 2px 18px 6px; transition: opacity 1000ms var(--ease); }
 .tabs button { min-height: 40px; padding: 0 16px; font-size: 12px; letter-spacing: .22em; text-transform: lowercase; position: relative; }
@@ -94,10 +100,30 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .present .top, .present .tabs, .present .panel { opacity: 0; pointer-events: none; }
 .present .stage { position: fixed; inset: 0; z-index: 5; max-width: none; margin: 0; -webkit-mask-image: none; mask-image: none; }
 
-/* two-tone: the ink and the paper, nothing else */
-.two .layer { image-rendering: pixelated; }
-.two .top-btns button, .two .ctl .play { border-color: var(--paper); }
-.two .slot span { border-color: var(--paper); background: var(--ink); color: var(--paper); }
+
+/* the dial: a hairline and a dot on the right edge; touch it and the arc comes up */
+.gzone { position: absolute; right: 0; top: 50%; width: 150px; height: 150px; margin-top: -75px; z-index: 6; pointer-events: none; }
+.gz-grab { position: absolute; right: 0; top: -14px; bottom: -14px; width: 48px; pointer-events: auto; touch-action: none; cursor: ns-resize; }
+.gz-line { position: absolute; right: 6px; top: 22px; bottom: 22px; width: 1px; background: linear-gradient(180deg, transparent, var(--faint) 20%, var(--faint) 80%, transparent); }
+.gz-dot { position: absolute; right: 3.5px; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--paper); opacity: .6; transition: opacity 700ms var(--ease); }
+.gsvg { position: absolute; right: 0; top: 0; overflow: visible; opacity: 0; transition: opacity 720ms linear; fill: none; }
+.gz-lab { position: absolute; right: 104px; transform: translateY(-50%); font-weight: 300; font-size: 11px; letter-spacing: .16em; text-transform: lowercase; white-space: nowrap; color: var(--paper); opacity: 0; transition: opacity 720ms linear; text-shadow: 0 0 10px var(--ink), 0 0 6px var(--ink), 0 0 3px var(--ink); }
+.gzone.up .gsvg, .gzone.up .gz-lab { opacity: 1; transition: opacity 150ms linear; }
+.gzone.up .gz-dot { opacity: 0; }
+.gsvg .band { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 14; stroke-linecap: round; }
+.gsvg .arc { stroke: var(--faint); stroke-width: 1; }
+.gsvg .fill { stroke: var(--paper); stroke-width: 1.5; stroke-linecap: round; }
+.gsvg .tick { stroke: var(--dim); stroke-width: 1; }
+.gsvg .mark { fill: var(--paper); stroke: none; }
+.present .gzone { opacity: 0; pointer-events: none; }
+
+/* the archive strip: the item's own frames as a contact strip */
+.strip { display: flex; gap: 3px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.strip::-webkit-scrollbar { display: none; }
+.strip button { flex: none; width: 40px; height: 28px; border: 1px solid var(--hair); border-radius: 2px; overflow: hidden; opacity: .45; transition: opacity 600ms var(--ease), border-color 600ms var(--ease); }
+.strip button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.strip button[aria-current="true"] { opacity: 1; border-color: var(--paper); }
+.cap-s a { color: var(--dim); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 /* desktop */
 @media (min-width: 900px) {

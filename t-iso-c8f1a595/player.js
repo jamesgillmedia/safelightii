@@ -2,33 +2,38 @@
    The behaviour follows the site's archive player: one frame at a time, two layers that dissolve into each other,
    a rail that scrubs the whole set, a tap on the left or right edge to step and one in the middle to play or pause,
    watch (each frame holds, then the next fades in), step (stop-motion for a clip's frames) and present (nothing on
-   screen but the frame). Everything it shows comes from manifest.json. */
+   screen but the frame). The edge dial steps through treatments, per item. Everything shown comes from manifest.json. */
 (function () {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
   var app = $('app'), stage = $('stage'), layers = [].slice.call(stage.querySelectorAll('.layer')), slotEl = $('slot'),
-      tabsEl = $('tabs'), reelsEl = $('reels'), capEl = document.querySelector('.cap'), capT = $('cap-t'), capS = $('cap-s'),
+      tabsEl = $('tabs'), reelsEl = $('reels'), stripEl = $('strip'), capEl = document.querySelector('.cap'), capT = $('cap-t'), capS = $('cap-s'),
       rail = $('rail'), paceIn = $('pace'), paceL = $('pace-l'), playB = document.querySelector('[data-a="play"]'),
-      toneB = $('tone'), sndB = $('snd'), msg = $('msg');
+      trB = $('tr'), sndB = $('snd'), msg = $('msg'), zone = $('gzone'), dialSvg = $('gsvg'), dialLab = $('glab'), gdot = $('gdot'), root = document.documentElement;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var params = new URLSearchParams(location.search);
+  var NS = 'http://www.w3.org/2000/svg';
 
   var M, ink = '#0e0d0b', paper = '#ebe3d1', inkRGB = [14, 13, 11], paperRGB = [235, 227, 209];
   var groups = [], group = null, reels = [], reel = 0, frames = [];
-  var pos = 0, top = 0, mode = 'watch', prevMode = 'watch', playing = false, acc = 0, lastT = 0, tone = 'colour', token = 0;
+  var pos = 0, top = 0, mode = 'watch', prevMode = 'watch', playing = false, acc = 0, lastT = 0, token = 0;
   var pace = { hold: 9, fps: 6 }, viewW = 0, viewH = 0, dpr = 1, noiseT = 0, noiseLive = false, capT0 = 0;
+  var T = [], TD = {}, treat = {}, forceT = null, curTr = null, stripItem = null;
 
   /* ---------- manifest ---------- */
   function hex(h) { h = String(h).replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
-  function expand(it) {   // an item's frames: a src pattern with a count, or a list of srcs
-    var out = [], n;
-    if (Array.isArray(it.frames)) out = it.frames.slice();
-    else if (it.src && it.frames > 1) {
-      for (n = 1; n <= it.frames; n++) out.push(it.src.replace(/\{(n+)\}/, function (m, d) { var s = String(n); while (s.length < d.length) s = '0' + s; return s; }));
-    } else if (it.src) out = [it.src];
+  function pattern(src, n) { return src.replace(/\{(n+)\}/, function (m, d) { var s = String(n); while (s.length < d.length) s = '0' + s; return s; }); }
+  function isVideo(s) { return /\.(mp4|webm|mov|m4v)$/i.test(s || ''); }
+  function expand(it) {   // an item's frames: a list, a pattern with a count, or a single image. A clip's src is the clip itself, not a frame.
+    var fr = it.frames, out = [], n, src, count;
+    if (Array.isArray(fr)) return fr.slice();
+    if (fr && typeof fr === 'object') { src = fr.src; count = fr.count || 0; }
+    else if (it.src && fr > 1 && !isVideo(it.src)) { src = it.src; count = fr; }
+    else if (it.src && !isVideo(it.src)) return [it.src];
+    else return [];
+    for (n = 1; n <= count; n++) out.push(pattern(src, n));
     return out;
   }
   function framesOf(it, k, count) {   // one item -> the frames the player steps through
@@ -45,6 +50,25 @@
     } else {
       items.forEach(function (it, k) { frames = frames.concat(framesOf(it, k, items.length)); });
     }
+  }
+
+  /* ---------- treatments ---------- */
+  function prep(tr) {   // stops -> a 256-step ramp
+    if (tr._lut || !tr.stops) return tr;
+    var st = tr.stops.map(hex), n = st.length - 1, lut = new Uint8ClampedArray(256 * 3), i, c;
+    for (i = 0; i < 256; i++) { var u = i / 255 * n, a = Math.min(n - 1, Math.floor(u)), f = u - a; for (c = 0; c < 3; c++) lut[i * 3 + c] = st[a][c] + (st[a + 1][c] - st[a][c]) * f; }
+    tr._lut = lut; tr._lo = st[0]; tr._hi = st[n]; return tr;
+  }
+  function avail(it) { return it && it.treatments ? T.filter(function (t) { return it.treatments.indexOf(t.id) >= 0; }) : T; }
+  function defaultFor(it) {
+    var g = groups.filter(function (x) { return x.id === it.group; })[0], id = forceT || it.treatment || (g && g.treatment) || 'original', av = avail(it);
+    return TD[id] && av.indexOf(TD[id]) >= 0 ? TD[id] : av[0];
+  }
+  function trOf(it) { var t = TD[treat[it._k]]; if (!t || avail(it).indexOf(t) < 0) t = defaultFor(it); return t; }
+  function applyUI(tr) {   // the page's own two tones follow the treatment, eased by the stylesheet
+    var u = tr.ui || (tr.kind === 'dither' && tr.stops ? { ink: tr.stops[0], paper: tr.stops[tr.stops.length - 1] } : M.palette) || {};
+    root.style.setProperty('--ink', u.ink || ink); root.style.setProperty('--paper', u.paper || paper);
+    root.dataset.t = tr.id; var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = u.ink || ink;
   }
 
   /* ---------- images ---------- */
@@ -72,11 +96,12 @@
     while (n < 8) { var o = []; for (var y = 0; y < n * 2; y++) { o[y] = []; for (var x = 0; x < n * 2; x++) { var v = m[y % n][x % n] * 4; o[y][x] = v + [[0, 2], [3, 1]][Math.floor(y / n)][Math.floor(x / n)]; } } m = o; n *= 2; }
     return m;
   })();
-  var toneCache = {}, toneKeys = [];
+  var cache = {}, cacheKeys = [];
   function cellSize() { return Math.max(2, Math.round(dpr * 1.5)); }
-  function twoTone(im, r, cell, key) {   // two tones only: levels stretched, then an ordered dither into ink and paper
-    if (toneCache[key]) return toneCache[key];
-    var w = Math.max(1, Math.round(r.dw / cell)), h = Math.max(1, Math.round(r.dh / cell));
+  function remap(im, r, tr, cell, key) {   // dither: ordered, two tones only. ramp: luminance through the treatment's stops. Levels are stretched first.
+    if (cache[key]) return cache[key];
+    var dith = tr.kind === 'dither', sc = dith ? 1 / cell : Math.min(1, 720 / Math.max(r.dw, r.dh));
+    var w = Math.max(1, Math.round(r.dw * sc)), h = Math.max(1, Math.round(r.dh * sc));
     var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true });
     x.imageSmoothingQuality = 'high'; x.drawImage(im, r.sx, r.sy, r.sw, r.sh, 0, 0, w, h);
     var d = x.getImageData(0, 0, w, h), p = d.data, Y = new Float32Array(w * h), hist = new Uint32Array(256), i, j;
@@ -86,37 +111,49 @@
     a = 0; for (i = 255; i >= 0; i--) { a += hist[i]; if (a >= tot * .02) { hi = i; break; } }
     if (hi - lo < 24) { lo = Math.max(0, lo - 12); hi = Math.min(255, hi + 12); }
     for (j = 0, i = 0; j < Y.length; j++, i += 4) {
-      var px = j % w, py = (j / w) | 0, v = Math.pow(clamp((Y[j] - lo) / (hi - lo), 0, 1), .92), on = v > (BAYER[py & 7][px & 7] + .5) / 64, rgb = on ? paperRGB : inkRGB;
-      p[i] = rgb[0]; p[i + 1] = rgb[1]; p[i + 2] = rgb[2]; p[i + 3] = 255;
+      var v = Math.pow(clamp((Y[j] - lo) / (hi - lo), 0, 1), .92);
+      if (dith) { var px = j % w, py = (j / w) | 0, rgb = v > (BAYER[py & 7][px & 7] + .5) / 64 ? tr._hi : tr._lo; p[i] = rgb[0]; p[i + 1] = rgb[1]; p[i + 2] = rgb[2]; }
+      else { var k = Math.round(v * 255) * 3; p[i] = tr._lut[k]; p[i + 1] = tr._lut[k + 1]; p[i + 2] = tr._lut[k + 2]; }
+      p[i + 3] = 255;
     }
-    x.putImageData(d, 0, 0); toneCache[key] = c; toneKeys.push(key); if (toneKeys.length > 48) delete toneCache[toneKeys.shift()];
+    x.putImageData(d, 0, 0); cache[key] = c; cacheKeys.push(key); if (cacheKeys.length > 36) delete cache[cacheKeys.shift()];
     return c;
   }
   var grainC = null;
-  function grain(ctx, W, H, density, cell) {   // a field of single-cell specks: paper on ink, drawn small and scaled up unsmoothed
-    var cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), two = tone === 'two', i, k;
+  function grain(ctx, W, H, density, cell, tr) {   // single-cell specks, drawn small and scaled up unsmoothed
+    var cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), i, k, mapped = tr._lut && (tr.kind === 'dither' || tr.kind === 'ramp');
     if (!grainC) grainC = document.createElement('canvas');
     if (grainC.width !== cols || grainC.height !== rows) { grainC.width = cols; grainC.height = rows; }
-    var g = grainC.getContext('2d'), d = g.createImageData(cols, rows), p = d.data, a = two ? 1 : .55;
-    var sp = [Math.round(inkRGB[0] + (paperRGB[0] - inkRGB[0]) * a), Math.round(inkRGB[1] + (paperRGB[1] - inkRGB[1]) * a), Math.round(inkRGB[2] + (paperRGB[2] - inkRGB[2]) * a)];
-    for (i = 0, k = 0; k < cols * rows; k++, i += 4) { var on = Math.random() < density, c = on ? sp : inkRGB; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = 255; }
+    var g = grainC.getContext('2d'), d = g.createImageData(cols, rows), p = d.data, lo = mapped ? tr._lo : inkRGB, hi = mapped ? tr._hi : paperRGB, a = mapped ? 1 : .55;
+    var sp = [0, 1, 2].map(function (c) { return Math.round(lo[c] + (hi[c] - lo[c]) * a); });
+    for (i = 0, k = 0; k < cols * rows; k++, i += 4) { var c = Math.random() < density ? sp : lo; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = 255; }
     g.putImageData(d, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(grainC, 0, 0, cols, rows, 0, 0, cols * cell, rows * cell);
   }
-  function paint(canvas, f, im) {   // draws one frame into a layer; returns true if it is a live grain
-    var ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, cell = cellSize(), it = f.item;
-    ctx.clearRect(0, 0, W, H); ctx.imageSmoothingEnabled = true;
-    if (!im) {
-      var live = it.visual === 'grain';
-      grain(ctx, W, H, live ? .13 : .05, cell); return live;
+  function chrome(ctx, r, f) {   // the archive viewer's gate: a hairline edge and the frame's number
+    var u = dpr, pad = Math.round(7 * u), pr = paperRGB.join(','), fs = Math.round(10 * u);
+    ctx.save(); ctx.lineWidth = Math.max(1, Math.round(u)); ctx.strokeStyle = 'rgba(' + pr + ',.38)';
+    ctx.strokeRect(r.dx + pad + .5, r.dy + pad + .5, r.dw - pad * 2 - 1, r.dh - pad * 2 - 1);
+    if (f.n > 1) {
+      var t = 'fr ' + ('00' + (f.i + 1)).slice(-3) + ' / ' + ('00' + f.n).slice(-3) + tcOf(f);
+      ctx.font = '300 ' + fs + 'px ui-monospace, Menlo, Consolas, monospace'; var tw = ctx.measureText(t).width, bx = r.dx + pad * 2, by = r.dy + r.dh - pad * 2 - fs * 1.9;
+      ctx.fillStyle = 'rgba(' + inkRGB.join(',') + ',.6)'; ctx.fillRect(bx, by, tw + fs * 1.2, fs * 1.9);
+      ctx.fillStyle = 'rgba(' + pr + ',.92)'; ctx.textBaseline = 'middle'; ctx.fillText(t, bx + fs * .6, by + fs * .98);
     }
-    var fit = it.fit || (it.type === 'room' ? 'cover' : 'contain'), r = fitRect(im.naturalWidth, im.naturalHeight, W, H, fit);
-    if (tone === 'two') {
+    ctx.restore();
+  }
+  function paint(canvas, f, im, tr) {   // draws one frame into a layer under a treatment; returns true if it is a live grain
+    var ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, cell = cellSize(), it = f.item;
+    prep(tr); ctx.clearRect(0, 0, W, H); ctx.imageSmoothingEnabled = true;
+    if (!im) { var live = it.visual === 'grain'; grain(ctx, W, H, live ? .13 : .05, cell, tr); return live; }
+    var fit = it.fit || (it.type === 'room' ? 'cover' : 'contain'), r = fitRect(im.naturalWidth, im.naturalHeight, W, H, fit), done = false;
+    if ((tr.kind === 'dither' || tr.kind === 'ramp') && tr._lut) {
       try {
-        var c = twoTone(im, r, cell, f.src + '|' + W + 'x' + H + '|' + fit + '|' + paper + ink + '|' + cell);
-        ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0, c.width, c.height, r.dx, r.dy, r.dw, r.dh); return false;
+        var c = remap(im, r, tr, cell, f.src + '|' + tr.id + '|' + W + 'x' + H + '|' + fit + '|' + cell);
+        ctx.imageSmoothingEnabled = tr.kind === 'ramp'; ctx.drawImage(c, 0, 0, c.width, c.height, r.dx, r.dy, r.dw, r.dh); done = true;
       } catch (e) { ctx.imageSmoothingEnabled = true; }
     }
-    ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
+    if (!done) ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
+    if (tr.kind === 'archive') chrome(ctx, r, f);
     return false;
   }
   function size() {
@@ -126,39 +163,57 @@
   }
 
   /* ---------- showing a frame ---------- */
-  function fadeFor(kind) { return reduced ? 300 : kind === 'slow' ? 2200 : kind === 'step' ? Math.min(220, 700 / pace.fps) : 260; }
+  function fadeFor(kind) { return reduced ? 300 : kind === 'slow' ? 2200 : kind === 'treat' ? 1400 : kind === 'drag' ? 520 : kind === 'step' ? Math.min(220, 700 / pace.fps) : 260; }
   function show(k, kind, first) {
     pos = clamp(k, 0, frames.length - 1); var f = frames[pos], my = ++token; if (!f) return;
     kind = kind || 'scrub'; acc = 0;
-    var fade = first ? 1600 : fadeFor(kind); document.documentElement.style.setProperty('--fade', fade + 'ms');
+    var fade = first ? 1600 : fadeFor(kind), tr = trOf(f.item); root.style.setProperty('--fade', fade + 'ms');
     load(f.src).then(function (im) {
       if (my !== token) return;
       if (viewW !== Math.round(stage.getBoundingClientRect().width * dpr)) size();
       var front = layers[top], back = layers[1 - top];
       back.classList.add('reset'); back.classList.remove('drift'); void back.offsetWidth;
-      noiseLive = paint(back, f, im);
+      noiseLive = paint(back, f, im, tr);
       back.classList.remove('reset'); void back.offsetWidth;
-      var live = f.item.type === 'room' && im && !reduced; back.classList.toggle('drift', live);
+      back.classList.toggle('drift', f.item.type === 'room' && !!im && !reduced);
       back.classList.add('on'); front.classList.remove('on'); top = 1 - top;
-      var isSlot = !im; slotEl.classList.toggle('on', isSlot);
-      if (isSlot) slotEl.firstElementChild.textContent = f.item.slot || (f.src ? 'missing: ' + f.src : 'to come');
-      caption(f, kind);
-      rail.value = pos;
-      sound(f.item);
+      slotEl.classList.toggle('on', !im);
+      if (!im) slotEl.firstElementChild.textContent = f.item.slot || (f.src ? 'missing: ' + f.src : 'to come');
+      curTr = tr; applyUI(tr); trB.textContent = tr.label; syncDial(); syncStrip(f);
+      caption(f, kind); rail.value = pos; sound(f.item);
     });
     preload(pos + 1, group.view === 'reels' ? 4 : 1);
   }
-  function tc(f) { var r = f.item.rate; if (!r) return ''; var s = Math.floor(f.i / r); return ' · ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function tcOf(f) { var r = f.item.rate; if (!r) return ''; var s = Math.floor(f.i / r); return ' · ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function caption(f, kind) {
     var it = f.item, sub = [];
-    if (group.view === 'reels') { if (f.n > 1) sub.push('frame ' + (f.i + 1) + ' / ' + f.n + tc(f)); else sub.push(it.type === 'placeholder' ? 'placeholder' : 'still'); }
+    if (group.view === 'reels') { if (f.n > 1) sub.push('frame ' + (f.i + 1) + ' / ' + f.n + tcOf(f)); else sub.push(it.type === 'placeholder' ? 'placeholder' : 'still'); }
     else sub.push((f.k + 1) + ' / ' + f.count);
     if (f.n > 1 && group.view !== 'reels') sub.push('frame ' + (f.i + 1) + ' / ' + f.n);
     if (it.note) sub.push(it.note);
     if (it.slot && group.view !== 'reels') sub.push(it.slot);
-    var apply = function () { capT.textContent = it.title || ''; capS.textContent = sub.join(' · '); capEl.classList.remove('out'); };
-    var same = capT.textContent === (it.title || '');
+    var apply = function () {
+      capT.textContent = it.title || ''; capS.textContent = sub.join(' · ');
+      if (isVideo(it.src)) { capS.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = it.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'clip ↗'; capS.appendChild(a); }
+      capEl.classList.remove('out');
+    };
+    var same = capT.dataset.k === String(it._k); capT.dataset.k = it._k;
     if (kind === 'slow' && !same) { capEl.classList.add('out'); clearTimeout(capT0); capT0 = setTimeout(apply, 700); } else { clearTimeout(capT0); apply(); }
+  }
+
+  /* ---------- archive strip: the item's own frames, as a contact strip ---------- */
+  function syncStrip(f) {
+    var on = curTr && curTr.kind === 'archive' && f.n > 1;
+    stripEl.hidden = !on; if (!on) { stripItem = null; return; }
+    if (stripItem !== f.item) {
+      stripItem = f.item; stripEl.innerHTML = '';
+      frames.forEach(function (g, idx) {
+        if (g.item !== f.item) return; var b = document.createElement('button'), im = document.createElement('img');
+        b.type = 'button'; b.dataset.idx = idx; b.setAttribute('aria-label', 'frame ' + (g.i + 1)); im.src = g.src; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; b.appendChild(im);
+        b.addEventListener('click', function () { setPlaying(false); show(idx, 'scrub'); }); stripEl.appendChild(b);
+      });
+    }
+    [].forEach.call(stripEl.children, function (b) { var on2 = +b.dataset.idx === pos; b.setAttribute('aria-current', on2 ? 'true' : 'false'); if (on2) { var l = b.offsetLeft - stripEl.clientWidth / 2 + b.offsetWidth / 2; stripEl.scrollTo({ left: l, behavior: reduced ? 'auto' : 'smooth' }); } });
   }
 
   /* ---------- sound: only if the manifest gives an item an audio src ---------- */
@@ -175,6 +230,53 @@
   }
   function anyAudio() { return M.items.some(function (it) { return it.audio; }); }
 
+  /* ---------- the dial: an arc on the right edge that steps through treatments, per item ---------- */
+  var R = 60, SPAN = 110, A0 = 180 - SPAN / 2, CX = 118, CY = 75;
+  var dv = 0, dvT = 0, dragging = null, dialHide = 0, lastApply = 0;
+  var ang = function (v, n) { return (A0 + (n > 1 ? v / (n - 1) : 0) * SPAN) * Math.PI / 180; };
+  var ptAt = function (r, a) { return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+  function cur() { var f = frames[pos]; return f ? f.item : null; }
+  function idxOf(it) { return Math.max(0, avail(it).indexOf(trOf(it))); }
+  function mk(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function drawDial() {
+    var it = cur(); if (!it) return; var av = avail(it), n = av.length; while (dialSvg.firstChild) dialSvg.removeChild(dialSvg.firstChild);
+    var p0 = ptAt(R, ang(0, n)), p1 = ptAt(R, ang(n - 1, n)), pv = ptAt(R, ang(dv, n));
+    var dd = 'M' + p0[0] + ' ' + p0[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + p1[0] + ' ' + p1[1];
+    dialSvg.appendChild(mk('path', { d: dd, class: 'band' })); dialSvg.appendChild(mk('path', { d: dd, class: 'arc' }));
+    if (dv > .02) dialSvg.appendChild(mk('path', { d: 'M' + p0[0] + ' ' + p0[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + pv[0] + ' ' + pv[1], class: 'fill' }));
+    for (var i = 0; i < n; i++) { var a = ang(i, n), s = ptAt(R - 4, a), e = ptAt(R + 4, a); dialSvg.appendChild(mk('line', { x1: s[0], y1: s[1], x2: e[0], y2: e[1], class: 'tick' })); }
+    dialSvg.appendChild(mk('circle', { cx: pv[0], cy: pv[1], r: 3.6, class: 'mark' }));
+    gdot.style.top = (p0[1] + (p1[1] - p0[1]) * (n > 1 ? dv / (n - 1) : 0)) + 'px';
+    dialLab.style.top = pv[1] + 'px'; dialLab.textContent = av[clamp(Math.round(dv), 0, n - 1)].label;
+  }
+  function syncDial() { var it = cur(); if (!it) return; var av = avail(it); zone.hidden = av.length < 2; if (zone.hidden) return; if (!dragging) { dvT = idxOf(it); if (Math.abs(dv - dvT) > 3) dv = dvT; } drawDial(); }
+  function raiseDial(ms) { zone.classList.add('up'); clearTimeout(dialHide); if (!dragging) dialHide = setTimeout(function () { zone.classList.remove('up'); }, ms || 1800); }
+  function setTreatment(id, kind) {
+    var it = cur(); if (!it || !TD[id] || trOf(it) === TD[id]) return;
+    treat[it._k] = id; lastApply = performance.now(); show(pos, kind || 'treat');
+  }
+  function stepTreatment(d) {
+    var it = cur(); if (!it) return; var av = avail(it); if (av.length < 2) return; var i = (idxOf(it) + d + av.length) % av.length;
+    dvT = i; raiseDial(2200); setTreatment(av[i].id, 'treat');
+  }
+  function dragTo(y) {
+    var it = cur(), av = avail(it), n = av.length, r = zone.getBoundingClientRect(), y0 = r.top + ptAt(R, ang(0, n))[1], y1 = r.top + ptAt(R, ang(n - 1, n))[1];
+    var v = clamp((y - y0) / (y1 - y0) * (n - 1), 0, n - 1); dvT = v; var i = Math.round(v);
+    if (i !== idxOf(it) && performance.now() - lastApply > 240) setTreatment(av[i].id, 'drag');
+  }
+  function wireDial() {
+    zone.addEventListener('pointerdown', function (e) { e.stopPropagation(); zone.setPointerCapture(e.pointerId); dragging = { y: e.clientY, moved: false }; raiseDial(); });
+    zone.addEventListener('pointermove', function (e) { if (!dragging) return; if (Math.abs(e.clientY - dragging.y) > 6) dragging.moved = true; if (dragging.moved) dragTo(e.clientY); });
+    var up = function (e) {
+      if (!dragging) return; var d = dragging; dragging = null; e.stopPropagation(); var it = cur(), av = avail(it);
+      if (!d.moved) { stepTreatment(1); return; }
+      var i = Math.round(dvT); dvT = i; if (av[i]) setTreatment(av[i].id, 'treat'); raiseDial(1600);
+    };
+    zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
+    zone.addEventListener('click', function (e) { e.stopPropagation(); });
+    trB.addEventListener('click', function () { stepTreatment(1); });
+  }
+
   /* ---------- controls ---------- */
   function setPlaying(v) { playing = !!v; acc = 0; lastT = performance.now(); playB.textContent = playing ? 'pause' : 'play'; }
   function step(d, kind) { if (!frames.length) return; var n = pos + d; if (n < 0 || n >= frames.length) { if (group.view === 'reels') n = (n + frames.length) % frames.length; else n = clamp(n, 0, frames.length - 1); } show(n, kind || 'scrub'); }
@@ -186,13 +288,9 @@
   function setMode(m) {
     if (m === 'present') { prevMode = mode === 'present' ? prevMode : mode; document.body.classList.add('present'); mode = 'present'; setPlaying(true); try { var e = document.documentElement; if (e.requestFullscreen) e.requestFullscreen().catch(function () {}); } catch (x) {} syncModes(); return; }
     document.body.classList.remove('present'); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {}
-    mode = m; if (m !== 'present') setPlaying(true); paceUI(); syncModes();
+    mode = m; setPlaying(true); paceUI(); syncModes();
   }
   function syncModes() { [].forEach.call(document.querySelectorAll('[data-m]'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === mode ? 'true' : 'false'); }); }
-  function setTone(t) {
-    tone = t; document.body.classList.toggle('two', t === 'two'); toneB.setAttribute('aria-pressed', t === 'two' ? 'true' : 'false'); store.set('iso-tone', t);
-    if (frames.length) show(pos, 'scrub');
-  }
   function drawReels() {
     reelsEl.innerHTML = ''; reelsEl.hidden = group.view !== 'reels'; if (reelsEl.hidden) return;
     reels.forEach(function (r, k) {
@@ -203,12 +301,12 @@
     syncReels();
   }
   function syncReels() { [].forEach.call(reelsEl.children, function (b, k) { b.setAttribute('aria-current', k === reel ? 'true' : 'false'); }); }
-  function selectReel(k) { reel = k; frames = reels[k].frames; syncReels(); railSet(); preload(0, frames.length); setPlaying(false); show(0, 'scrub'); }
+  function selectReel(k) { reel = k; frames = reels[k].frames; syncReels(); railSet(); preload(0, Math.min(frames.length, 12)); setPlaying(false); show(0, 'scrub'); }
   function railSet() { rail.max = Math.max(0, frames.length - 1); rail.disabled = frames.length < 2; }
   function openGroup(id, at) {
     var g = groups.filter(function (x) { return x.id === id; })[0] || groups[0]; group = g; reel = 0; build();
     [].forEach.call(tabsEl.children, function (b) { b.setAttribute('aria-current', b.dataset.id === g.id ? 'true' : 'false'); });
-    pace.hold = g.hold || pace.hold; pace.fps = g.fps || pace.fps; drawReels(); railSet();
+    pace.hold = g.hold || pace.hold; pace.fps = g.fps || pace.fps; drawReels(); railSet(); stripItem = null;
     mode = g.mode === 'step' ? 'step' : 'watch'; document.body.classList.remove('present'); paceUI(); syncModes();
     show(clamp(at || 0, 0, frames.length - 1), 'slow', true);
     setPlaying(group.view !== 'reels' && !params.has('pause'));
@@ -228,9 +326,8 @@
         } else show(pos + 1, mode === 'step' ? 'step' : 'slow');
       }
     }
-    if (noiseLive && t - noiseT > 120) {   // a live grain drifts slowly, redrawn in place
-      noiseT = t; var l = layers[top]; paint(l, frames[pos], null);
-    }
+    if (noiseLive && t - noiseT > 120) { noiseT = t; paint(layers[top], frames[pos], null, curTr || trOf(frames[pos].item)); }
+    if (Math.abs(dv - dvT) > .003) { dv += (dvT - dv) * (1 - Math.pow(.0008, dt)); if (Math.abs(dv - dvT) <= .003) dv = dvT; if (!zone.hidden) drawDial(); }
   }
 
   /* ---------- wiring ---------- */
@@ -242,13 +339,13 @@
       else if (b.dataset.a === 'play') { if (!playing && pos >= frames.length - 1 && group.view !== 'reels') show(0, 'slow'); setPlaying(!playing); }
       else if (b.dataset.m) { if (b.dataset.m === mode) return; setMode(b.dataset.m); }
     });
-    toneB.addEventListener('click', function () { setTone(tone === 'two' ? 'colour' : 'two'); });
     sndB.addEventListener('click', function () { soundOn = !soundOn; sndB.setAttribute('aria-pressed', soundOn); sndB.textContent = soundOn ? 'sound on' : 'sound off'; audSrc = null; sound(frames[pos].item); });
     rail.addEventListener('input', function () { setPlaying(false); var k = +rail.value; if (k !== pos) show(k, 'scrub'); });
     paceIn.addEventListener('input', function () { if (mode === 'step') pace.fps = +paceIn.value; else pace.hold = +paceIn.value; paceUI(); acc = 0; });
+    wireDial();
 
     var down = null;   // the stage: edge taps step, a middle tap plays or pauses, a sideways swipe steps
-    stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
     stage.addEventListener('pointerup', function (e) {
       if (!down) return; var dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
       if (mode === 'present') { setMode(prevMode); return; }
@@ -263,8 +360,9 @@
       if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
       var k = e.key;
       if (k === 'ArrowRight') { setPlaying(false); step(1); } else if (k === 'ArrowLeft') { setPlaying(false); step(-1); }
+      else if (k === 'ArrowUp') { e.preventDefault(); stepTreatment(1); } else if (k === 'ArrowDown') { e.preventDefault(); stepTreatment(-1); }
       else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlaying(!playing); }
-      else if (k === 'p') setMode(mode === 'present' ? prevMode : 'present'); else if (k === 't') setTone(tone === 'two' ? 'colour' : 'two');
+      else if (k === 'p') setMode(mode === 'present' ? prevMode : 'present'); else if (k === 't') stepTreatment(1);
       else if (k === 'Escape' && mode === 'present') setMode(prevMode);
     });
     var rz = 0, rw = 0, rh = 0; new ResizeObserver(function (es) { var r = es[0].contentRect; if (Math.abs(r.width - rw) < 1 && Math.abs(r.height - rh) < 1) return; var first = !rw; rw = r.width; rh = r.height; if (first) return; clearTimeout(rz); rz = setTimeout(function () { size(); show(pos, 'scrub'); }, 120); }).observe(stage);
@@ -274,17 +372,18 @@
   /* ---------- start ---------- */
   function fail(text) { msg.hidden = false; msg.textContent = text; app.classList.add('ready'); }
   fetch('manifest.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) {
-    M = m; if (m.palette) { ink = m.palette.ink || ink; paper = m.palette.paper || paper; inkRGB = hex(ink); paperRGB = hex(paper); document.documentElement.style.setProperty('--ink', ink); document.documentElement.style.setProperty('--paper', paper); }
+    M = m; if (m.palette) { ink = m.palette.ink || ink; paper = m.palette.paper || paper; inkRGB = hex(ink); paperRGB = hex(paper); }
+    M.items.forEach(function (it, k) { it._k = k; });
+    T = (m.treatments && m.treatments.length ? m.treatments : [{ id: 'original', label: 'original', kind: 'original' }]).map(prep); T.forEach(function (t) { TD[t.id] = t; });
+    var q = params.get('t') || (params.get('tone') === 'two' ? 'twobit' : null); if (q && TD[q]) forceT = q;
     $('line').textContent = m.line || m.title || ''; document.title = (m.title || 'field rooms') + ' · concept preview';
     groups = (m.groups || []).filter(function (g) { return m.items.some(function (it) { return it.group === g.id; }); });
     if (!groups.length) throw 0;
     groups.forEach(function (g) { var b = document.createElement('button'); b.type = 'button'; b.dataset.id = g.id; b.textContent = g.title || g.id; b.addEventListener('click', function () { if (group !== g) { setPlaying(false); openGroup(g.id); } }); tabsEl.appendChild(b); });
     if (anyAudio()) sndB.hidden = false;
-    tone = params.get('tone') === 'two' || (!params.has('tone') && store.get('iso-tone') === 'two') ? 'two' : 'colour';
-    document.body.classList.toggle('two', tone === 'two'); toneB.setAttribute('aria-pressed', tone === 'two' ? 'true' : 'false');
     size(); wire(); lastT = performance.now(); requestAnimationFrame(tick);
     openGroup(params.get('g') || groups[0].id, +params.get('i') || 0);
-    if (params.has('r') && group.view === 'reels') selectReel(clamp(+params.get('r') || 0, 0, reels.length - 1)), show(clamp(+params.get('i') || 0, 0, frames.length - 1), 'scrub', true);
+    if (params.has('r') && group.view === 'reels') { selectReel(clamp(+params.get('r') || 0, 0, reels.length - 1)); show(clamp(+params.get('i') || 0, 0, frames.length - 1), 'scrub', true); }
     requestAnimationFrame(function () { app.classList.add('ready'); });
   }).catch(function () { fail('the manifest could not be read. serve this folder over http and reload.'); });
 })();
