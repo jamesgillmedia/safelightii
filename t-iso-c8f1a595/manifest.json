@@ -1,0 +1,1008 @@
+{
+ "title": "field rooms",
+ "line": "interactive & immersive",
+ "palette": {
+  "ink": "#0e0d0b",
+  "paper": "#ebe3d1"
+ },
+ "treatments": [
+  {
+   "id": "original",
+   "label": "original",
+   "kind": "original"
+  },
+  {
+   "id": "twobit",
+   "label": "1-bit two-tone",
+   "kind": "dither",
+   "stops": [
+    "#0e0d0b",
+    "#ebe3d1"
+   ]
+  },
+  {
+   "id": "moonlight",
+   "label": "moonlight",
+   "kind": "ramp",
+   "stops": [
+    "#070b12",
+    "#22344b",
+    "#8aa3bf",
+    "#e8e4d8"
+   ],
+   "ui": {
+    "ink": "#070b12",
+    "paper": "#d6dde5"
+   }
+  },
+  {
+   "id": "safelight",
+   "label": "safelight red",
+   "kind": "ramp",
+   "stops": [
+    "#090203",
+    "#2f0708",
+    "#7d1b20",
+    "#cc5f59"
+   ],
+   "ui": {
+    "ink": "#090203",
+    "paper": "#d9625b"
+   }
+  },
+  {
+   "id": "archive",
+   "label": "frame-scrub archive",
+   "kind": "archive"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "forest",
+   "label": "forest"
+  },
+  {
+   "id": "water",
+   "label": "water"
+  },
+  {
+   "id": "rain",
+   "label": "rain"
+  },
+  {
+   "id": "wind",
+   "label": "wind"
+  },
+  {
+   "id": "sky",
+   "label": "sky"
+  },
+  {
+   "id": "night",
+   "label": "night sky"
+  },
+  {
+   "id": "moon",
+   "label": "moon"
+  },
+  {
+   "id": "land",
+   "label": "land"
+  },
+  {
+   "id": "light",
+   "label": "light"
+  },
+  {
+   "id": "noise",
+   "label": "white noise"
+  },
+  {
+   "id": "elsewhere",
+   "label": "elsewhere"
+  }
+ ],
+ "groups": [
+  {
+   "id": "rooms",
+   "title": "rooms",
+   "view": "set",
+   "mode": "watch",
+   "hold": 9,
+   "treatment": "original",
+   "filter": false
+  },
+  {
+   "id": "photos",
+   "title": "photos",
+   "view": "set",
+   "mode": "watch",
+   "hold": 8,
+   "treatment": "original"
+  },
+  {
+   "id": "films",
+   "title": "films",
+   "view": "reels",
+   "mode": "step",
+   "fps": 6,
+   "treatment": "archive"
+  },
+  {
+   "id": "clips",
+   "title": "clips",
+   "view": "reels",
+   "mode": "step",
+   "fps": 6,
+   "treatment": "archive"
+  }
+ ],
+ "items": [
+  {
+   "group": "rooms",
+   "type": "depth",
+   "title": "water",
+   "rooms": [
+    "water",
+    "moon",
+    "night"
+   ],
+   "hold": 60,
+   "depth": 0,
+   "note": "drag up or down for depth",
+   "sounds": [
+    {
+     "label": "surface field recording",
+     "slot": "field recording: water surface — to come",
+     "fade": [
+      0.38,
+      0.72
+     ],
+     "dir": "out"
+    },
+    {
+     "label": "hydrophone underwater",
+     "slot": "hydrophone: underwater — to come",
+     "fade": [
+      0.38,
+      0.72
+     ],
+     "dir": "in"
+    }
+   ]
+  },
+  {
+   "group": "rooms",
+   "type": "room",
+   "title": "forest",
+   "src": "media/rooms/forest.webp",
+   "note": "stand-in still",
+   "slot": "field recording: forest — to come",
+   "rooms": [
+    "forest"
+   ]
+  },
+  {
+   "group": "rooms",
+   "type": "placeholder",
+   "title": "rain",
+   "slot": "field recording: rain — to come",
+   "rooms": [
+    "rain"
+   ]
+  },
+  {
+   "group": "rooms",
+   "type": "room",
+   "title": "wind",
+   "src": "media/rooms/wind.webp",
+   "note": "stand-in still",
+   "slot": "field recording: wind — to come",
+   "rooms": [
+    "wind",
+    "sky"
+   ]
+  },
+  {
+   "group": "rooms",
+   "type": "room",
+   "title": "night sky",
+   "src": "media/rooms/night-sky.webp",
+   "note": "stand-in still",
+   "slot": "field recording: night sky — to come",
+   "rooms": [
+    "night",
+    "sky"
+   ]
+  },
+  {
+   "group": "rooms",
+   "type": "placeholder",
+   "title": "white noise",
+   "slot": "field recording: white noise — to come",
+   "visual": "grain",
+   "rooms": [
+    "noise"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "forest canopy, mist",
+   "src": "media/rooms/forest.webp",
+   "rooms": [
+    "forest"
+   ],
+   "note": "stand-in still"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "forest in mist",
+   "src": "media/photos/forest-mist-dark.webp",
+   "rooms": [
+    "forest"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "a path in the forest",
+   "src": "media/photos/forest-path-mist.webp",
+   "rooms": [
+    "forest"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "forest floor",
+   "src": "media/photos/forest-floor.webp",
+   "rooms": [
+    "forest"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "forest path, low sun",
+   "src": "media/photos/forest-path-light.webp",
+   "rooms": [
+    "forest",
+    "light"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "mist over the river",
+   "src": "media/rooms/water.webp",
+   "rooms": [
+    "water"
+   ],
+   "note": "stand-in still"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "water",
+   "src": "media/photos/water-grey.webp",
+   "rooms": [
+    "water"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "water, wide",
+   "src": "media/photos/water-grey-wide.webp",
+   "rooms": [
+    "water"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "a horse form at the stream",
+   "src": "media/photos/bird-at-the-stream.webp",
+   "rooms": [
+    "water",
+    "land"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "water platform",
+   "src": "media/photos/water-platform-render.webp",
+   "rooms": [
+    "water"
+   ],
+   "note": "render"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "clouds",
+   "src": "media/rooms/wind.webp",
+   "rooms": [
+    "sky",
+    "wind"
+   ],
+   "note": "stand-in still"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "colour field, dusk",
+   "src": "media/photos/colour-field-dusk.webp",
+   "rooms": [
+    "sky"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "aurora",
+   "src": "media/rooms/night-sky.webp",
+   "rooms": [
+    "night",
+    "sky"
+   ],
+   "note": "stand-in still"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "moon-water light, I",
+   "src": "media/moon/water-light-disc.webp",
+   "rooms": [
+    "moon",
+    "water",
+    "night"
+   ],
+   "note": "render"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "moon-water light, II",
+   "src": "media/moon/water-light-beam.webp",
+   "rooms": [
+    "moon",
+    "water",
+    "light"
+   ],
+   "note": "render"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "crescent moon",
+   "src": "media/moon/crescent.webp",
+   "rooms": [
+    "moon"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "crescents, a field",
+   "src": "media/moon/crescent-field.webp",
+   "rooms": [
+    "moon"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "the rim of a bowl",
+   "src": "media/photos/bowl-rim-crescent.webp",
+   "rooms": [
+    "moon"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "sequence",
+   "title": "a crescent of light",
+   "rooms": [
+    "moon",
+    "light"
+   ],
+   "frames": [
+    "media/archive/light-01.webp",
+    "media/archive/light-02.webp",
+    "media/archive/light-03.webp",
+    "media/archive/light-04.webp",
+    "media/archive/light-05.webp",
+    "media/archive/light-06.webp"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "sun through a stone arch",
+   "src": "media/photos/sun-through-a-stone-arch.webp",
+   "rooms": [
+    "light",
+    "sky"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "four candles",
+   "src": "media/photos/four-candles.webp",
+   "rooms": [
+    "light",
+    "night"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "fire",
+   "src": "media/photos/fire.webp",
+   "rooms": [
+    "light"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "sunlight on a wall",
+   "src": "media/photos/sunlight-on-a-wall.webp",
+   "rooms": [
+    "light"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "light through slats",
+   "src": "media/photos/light-through-slats.webp",
+   "rooms": [
+    "light"
+   ]
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "sun arriving",
+   "src": "media/photos/sun-arrival-render.webp",
+   "rooms": [
+    "light",
+    "sky"
+   ],
+   "note": "render"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "sun over a ring",
+   "src": "media/photos/sun-over-ring-render.webp",
+   "rooms": [
+    "light",
+    "sky"
+   ],
+   "note": "render"
+  },
+  {
+   "group": "photos",
+   "type": "photo",
+   "title": "light in a lens",
+   "src": "media/photos/light-in-lens-render.webp",
+   "rooms": [
+    "light"
+   ],
+   "note": "render"
+  },
+  {
+   "group": "photos",
+   "type": "placeholder",
+   "title": "rain",
+   "rooms": [
+    "rain"
+   ],
+   "slot": "photograph: rain — to come"
+  },
+  {
+   "group": "photos",
+   "type": "placeholder",
+   "title": "wind",
+   "rooms": [
+    "wind"
+   ],
+   "slot": "photograph: wind — to come"
+  },
+  {
+   "group": "photos",
+   "type": "placeholder",
+   "title": "moon on water",
+   "rooms": [
+    "moon",
+    "water"
+   ],
+   "slot": "moon on water: footage — to come"
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "one with the devil",
+   "rooms": [
+    "forest",
+    "land"
+   ],
+   "frames": {
+    "src": "media/stills/one-with-the-devil/{nn}.webp",
+    "count": 24
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "stay gold",
+   "rooms": [
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/stay-gold/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "legends",
+   "rooms": [
+    "light",
+    "night"
+   ],
+   "frames": {
+    "src": "media/stills/legends/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "drift",
+   "rooms": [
+    "sky",
+    "land"
+   ],
+   "frames": {
+    "src": "media/stills/drift/{nn}.webp",
+    "count": 16
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "golden moment, director's cut",
+   "rooms": [
+    "light",
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/golden-moment-directors-cut/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "brew bar, coffee teaser",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/brew-bar-coffee-teaser/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "sun kissed",
+   "rooms": [
+    "water",
+    "land",
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/sun-kissed/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "sleepwalker",
+   "rooms": [
+    "land",
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/sleepwalker/{nn}.webp",
+    "count": 20
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "repeat",
+   "rooms": [
+    "night",
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/repeat-feat-jessie-reyez/{nn}.webp",
+    "count": 16
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "backward fall",
+   "rooms": [
+    "land",
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/backward-fall/{nn}.webp",
+    "count": 23
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "back to the start",
+   "rooms": [
+    "night",
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/back-to-the-start/{nn}.webp",
+    "count": 20
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "let's grow good together",
+   "rooms": [
+    "land"
+   ],
+   "frames": {
+    "src": "media/stills/lets-grow-good-together/{nn}.webp",
+    "count": 20
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "verona's obsession",
+   "rooms": [
+    "night",
+    "land"
+   ],
+   "frames": {
+    "src": "media/stills/veronas-obsession/{nn}.webp",
+    "count": 21
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "obedience gets you nowhere",
+   "rooms": [
+    "light",
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/obedience-gets-you-nowhere/{nn}.webp",
+    "count": 16
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "fire",
+   "rooms": [
+    "water",
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/fire/{nn}.webp",
+    "count": 12
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "modern man",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/modern-man/{nn}.webp",
+    "count": 16
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "phantoms and friends",
+   "rooms": [
+    "land",
+    "sky",
+    "water"
+   ],
+   "frames": {
+    "src": "media/stills/phantoms-and-friends/{nn}.webp",
+    "count": 20
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "summer is here",
+   "rooms": [
+    "sky",
+    "land"
+   ],
+   "frames": {
+    "src": "media/stills/summer-is-here/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "eat well",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/eat-well/{nn}.webp",
+    "count": 14
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "canoe",
+   "rooms": [
+    "water",
+    "forest"
+   ],
+   "frames": {
+    "src": "media/stills/canoe/{nn}.webp",
+    "count": 12
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "ltl dstryr",
+   "rooms": [
+    "night",
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/ltl-dstryr/{nn}.webp",
+    "count": 15
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "journeys",
+   "rooms": [
+    "land",
+    "light"
+   ],
+   "frames": {
+    "src": "media/stills/journeys-x-todd/{nn}.webp",
+    "count": 18
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "the smell needs to go",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/the-smell-needs-to-go/{nn}.webp",
+    "count": 3
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "explorers",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/explorers/{nn}.webp",
+    "count": 1
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "weird kid",
+   "rooms": [
+    "forest",
+    "land"
+   ],
+   "frames": {
+    "src": "media/stills/weird-kid/{nn}.webp",
+    "count": 3
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "buddy time",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/buddy-time-grandpas-story/{nn}.webp",
+    "count": 5
+   }
+  },
+  {
+   "group": "films",
+   "type": "film",
+   "title": "mandie",
+   "rooms": [
+    "elsewhere"
+   ],
+   "frames": {
+    "src": "media/stills/mandie/{nn}.webp",
+    "count": 9
+   }
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "one with the devil, excerpt",
+   "src": "media/films/devil-clip.mp4",
+   "frames": {
+    "src": "media/films/devil/clip/{nnn}.webp",
+    "count": 56
+   },
+   "rate": 0.5,
+   "rooms": [
+    "forest",
+    "land"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "lantern fire, loop",
+   "src": "media/films/fire-loop.mp4",
+   "frames": {
+    "src": "media/films/fire/{nnn}.webp",
+    "count": 35
+   },
+   "rate": 6,
+   "rooms": [
+    "light"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "crescent rim, rolling",
+   "src": "media/clips/crescent-rim.mp4",
+   "frames": {
+    "src": "media/archive/rim/{nn}.webp",
+    "count": 25
+   },
+   "rate": 3,
+   "rooms": [
+    "moon"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "crescents, moving",
+   "src": "media/clips/crescents-moving.mp4",
+   "frames": {
+    "src": "media/clips/crescents-moving/{nnn}.webp",
+    "count": 32
+   },
+   "rate": 4,
+   "rooms": [
+    "moon"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "colour field, dusk",
+   "src": "media/clips/colour-dusk.mp4",
+   "frames": {
+    "src": "media/clips/colour-dusk/{nnn}.webp",
+    "count": 32
+   },
+   "rate": 4,
+   "rooms": [
+    "sky"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "colour field, wide",
+   "src": "media/clips/colour-wide.mp4",
+   "frames": {
+    "src": "media/clips/colour-wide/{nnn}.webp",
+    "count": 32
+   },
+   "rate": 4,
+   "rooms": [
+    "sky"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "glow rings",
+   "src": "media/clips/glow-rings.mp4",
+   "frames": {
+    "src": "media/clips/glow-rings/{nnn}.webp",
+    "count": 25
+   },
+   "rate": 5,
+   "rooms": [
+    "light"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "clip",
+   "title": "a rose in light",
+   "src": "media/clips/rose-in-light.mp4",
+   "frames": {
+    "src": "media/clips/rose-in-light/{nnn}.webp",
+    "count": 25
+   },
+   "rate": 5,
+   "rooms": [
+    "light",
+    "land"
+   ]
+  },
+  {
+   "group": "clips",
+   "type": "placeholder",
+   "title": "rain on water",
+   "rooms": [
+    "rain",
+    "water"
+   ],
+   "slot": "archive clip: rain on water — to come"
+  },
+  {
+   "group": "clips",
+   "type": "placeholder",
+   "title": "wind in the trees",
+   "rooms": [
+    "wind",
+    "forest"
+   ],
+   "slot": "archive clip: wind in the trees — to come"
+  }
+ ]
+}
