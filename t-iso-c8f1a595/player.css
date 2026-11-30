@@ -51,7 +51,7 @@ button:focus-visible, input:focus-visible { outline: 1px solid var(--faint); out
 .roomnav button[aria-pressed="true"] { color: var(--paper); border-color: var(--faint); }
 
 /* stage: the frame floats in a dark room; two layers cross-dissolve */
-.stage { position: relative; flex: 1 1 auto; min-height: 0; background: var(--ink); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+.stage { position: relative; flex: 1 1 auto; min-height: 0; background: var(--ink); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 1; display: block;
@@ -121,6 +121,21 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .gsvg .tick { stroke: var(--dim); stroke-width: 1; }
 .gsvg .mark { fill: var(--paper); stroke: none; }
 .present .gzone { opacity: 0; pointer-events: none; }
+
+/* the depth line (water): a hairline on the left edge, from the surface down to the deep */
+.dzone { position: absolute; left: 0; top: 12%; bottom: 22%; width: 150px; z-index: 6; pointer-events: none; }
+.dz-grab { position: absolute; left: 0; top: -14px; bottom: -14px; width: 44px; pointer-events: auto; touch-action: none; cursor: ns-resize; }
+.dz-line { position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, transparent, var(--faint) 12%, var(--faint) 88%, transparent); }
+.dz-dot { position: absolute; left: 4px; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 10px color-mix(in srgb, var(--paper) 55%, transparent); }
+.dz-t { position: absolute; left: 14px; transform: translateY(-50%); pointer-events: auto; padding: 6px 4px; font-size: 10px; letter-spacing: .16em; text-transform: lowercase; white-space: nowrap; color: var(--dim); opacity: .55; text-shadow: 0 0 8px var(--ink), 0 0 3px var(--ink); transition: opacity 900ms var(--ease), color 900ms var(--ease); }
+.dz-t[aria-current="true"] { opacity: 1; color: var(--paper); }
+.dz-t::before { content: ""; position: absolute; left: -9px; top: 50%; width: 5px; height: 1px; background: var(--dim); }
+.slots { position: absolute; left: 18px; right: 62px; bottom: 28px; z-index: 5; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 300px; }
+.slots p { margin: 0; font-size: 10px; letter-spacing: .14em; text-transform: lowercase; color: var(--dim); text-shadow: 0 0 8px var(--ink), 0 0 3px var(--ink); }
+.slots p span { display: block; margin-bottom: 4px; }
+.slots p i { display: block; height: 1px; background: var(--paper); transform-origin: 0 50%; opacity: .8; }
+.slots p b { font-weight: 300; color: var(--faint); }
+.present .dzone, .present .slots { opacity: 0; pointer-events: none; }
 
 /* the archive strip: the item's own frames as a contact strip */
 .strip { display: flex; gap: 3px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }

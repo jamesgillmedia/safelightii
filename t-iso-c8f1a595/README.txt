@@ -18,7 +18,7 @@ manifest.json
 
   item fields
     group   which set it belongs to (a group id)
-    type    "room" | "photo" | "still" | "sequence" | "film" | "clip" | "placeholder"
+    type    "room" | "depth" | "photo" | "still" | "sequence" | "film" | "clip" | "placeholder"
     rooms   which environment rooms it belongs to (ids from rooms): forest, water, rain, wind, sky, night, moon,
             land, light, noise, elsewhere. The chips under the tabs filter the current type by room.
     title   shown under the frame
@@ -40,6 +40,15 @@ manifest.json
 To drop real material in: copy the file into media/, then change that item's src (and remove its note / slot),
 or turn a placeholder into a room, still or sequence by changing its type and adding src.
 
+Water (type "depth"): a made scene, no media needed. A depth line on the left edge, the stage (drag up or down), the
+mouse wheel, [ and ] keys, or the four labels (surface, surface line, underwater, deep) set how deep you are; the depth
+eases there slowly. At the surface: a crescent moon, its path on dark water and slow rings. Through the surface line.
+Under it: muted light and soft caustics. It follows the treatments like any other item.
+  depth   starting depth, 0 (surface) to 1 (deep)         hold   seconds it stays in watch (a number)
+  sounds  a list of sound slots that crossfade with depth, each: label, slot, src (optional), fade [from, to], dir "out" or "in"
+          Without a src the slot is shown as "to come". With a src it plays (once sound is on) and crossfades as you go down.
+          The water room has "surface field recording" (out) and "hydrophone underwater" (in).
+
 Treatments (the dial on the right edge of the frame, or the label at the top right, or the up / down keys)
   Each item remembers its own. Slide the dial, or tap it / the label to step. A change dissolves slowly; the page's own
   two tones follow it. Defined in manifest.json under "treatments": id, label, kind, stops (colours, dark to light), ui.
@@ -56,4 +65,4 @@ type "clip". To add a film's stills, put them in media/stills/<name>/ and add an
 
 Options by address: ?g=rooms|photos|films|clips  ?room=<room id>  ?i=<frame number from 0>  ?r=<clip number from 0>  ?t=<treatment id>  ?pause=1
 
-Keys: left / right step, up / down or t step the treatment, space plays or pauses, p present.
+Keys: left / right step, up / down or t step the treatment, [ and ] depth in water, space plays or pauses, p present.

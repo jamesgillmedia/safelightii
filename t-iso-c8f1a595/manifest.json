@@ -140,6 +140,39 @@
  "items": [
   {
    "group": "rooms",
+   "type": "depth",
+   "title": "water",
+   "rooms": [
+    "water",
+    "moon",
+    "night"
+   ],
+   "hold": 60,
+   "depth": 0,
+   "note": "drag up or down for depth",
+   "sounds": [
+    {
+     "label": "surface field recording",
+     "slot": "field recording: water surface — to come",
+     "fade": [
+      0.38,
+      0.72
+     ],
+     "dir": "out"
+    },
+    {
+     "label": "hydrophone underwater",
+     "slot": "hydrophone: underwater — to come",
+     "fade": [
+      0.38,
+      0.72
+     ],
+     "dir": "in"
+    }
+   ]
+  },
+  {
+   "group": "rooms",
    "type": "room",
    "title": "forest",
    "src": "media/rooms/forest.webp",
@@ -147,17 +180,6 @@
    "slot": "field recording: forest — to come",
    "rooms": [
     "forest"
-   ]
-  },
-  {
-   "group": "rooms",
-   "type": "room",
-   "title": "water",
-   "src": "media/rooms/water.webp",
-   "note": "stand-in still",
-   "slot": "field recording: water — to come",
-   "rooms": [
-    "water"
    ]
   },
   {

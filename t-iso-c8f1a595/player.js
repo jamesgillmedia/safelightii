@@ -10,7 +10,7 @@
   var app = $('app'), stage = $('stage'), layers = [].slice.call(stage.querySelectorAll('.layer')), slotEl = $('slot'),
       tabsEl = $('tabs'), roomNav = $('roomnav'), reelsEl = $('reels'), stripEl = $('strip'), capEl = document.querySelector('.cap'), capT = $('cap-t'), capS = $('cap-s'),
       rail = $('rail'), paceIn = $('pace'), paceL = $('pace-l'), playB = document.querySelector('[data-a="play"]'),
-      trB = $('tr'), sndB = $('snd'), msg = $('msg'), zone = $('gzone'), dialSvg = $('gsvg'), dialLab = $('glab'), gdot = $('gdot'), root = document.documentElement;
+      trB = $('tr'), sndB = $('snd'), msg = $('msg'), zone = $('gzone'), dzone = $('dzone'), ddot = $('ddot'), dgrab = $('dgrab'), slotsEl = $('slots'), dialSvg = $('gsvg'), dialLab = $('glab'), gdot = $('gdot'), root = document.documentElement;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var params = new URLSearchParams(location.search);
@@ -20,6 +20,7 @@
   var groups = [], group = null, reels = [], reel = 0, frames = [];
   var pos = 0, top = 0, mode = 'watch', prevMode = 'watch', playing = false, acc = 0, lastT = 0, token = 0;
   var pace = { hold: 9, fps: 6 }, viewW = 0, viewH = 0, dpr = 1, noiseT = 0, noiseLive = false, capT0 = 0;
+  var paceTouched = false, depth = 0, depthT = 0, dAud = [], dTicks = [], dBuilt = null;
   var T = [], TD = {}, treat = {}, forceT = null, curTr = null, stripItem = null, roomF = 'all';
 
   /* ---------- manifest ---------- */
@@ -144,6 +145,7 @@
   function paint(canvas, f, im, tr) {   // draws one frame into a layer under a treatment; returns true if it is a live grain
     var ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, cell = cellSize(), it = f.item;
     prep(tr); ctx.clearRect(0, 0, W, H); ctx.imageSmoothingEnabled = true;
+    if (it.type === 'depth') { renderDepth(ctx, W, H, tr); if (tr.kind === 'archive') chrome(ctx, { dx: 0, dy: 0, dw: W, dh: H }, f); return 'depth'; }
     if (!im) { var live = it.visual === 'grain'; grain(ctx, W, H, live ? .13 : .05, cell, tr); return live; }
     var fit = it.fit || (it.type === 'room' ? 'cover' : 'contain'), r = fitRect(im.naturalWidth, im.naturalHeight, W, H, fit), done = false;
     if ((tr.kind === 'dither' || tr.kind === 'ramp') && tr._lut) {
@@ -177,9 +179,9 @@
       back.classList.remove('reset'); void back.offsetWidth;
       back.classList.toggle('drift', f.item.type === 'room' && !!im && !reduced);
       back.classList.add('on'); front.classList.remove('on'); top = 1 - top;
-      slotEl.classList.toggle('on', !im);
-      if (!im) slotEl.firstElementChild.textContent = f.item.slot || (f.src ? 'missing: ' + f.src : 'to come');
-      curTr = tr; applyUI(tr); trB.textContent = tr.label; syncDial(); syncStrip(f);
+      slotEl.classList.toggle('on', !im && f.item.type !== 'depth');
+      if (!im && f.item.type !== 'depth') slotEl.firstElementChild.textContent = f.item.slot || (f.src ? 'missing: ' + f.src : 'to come');
+      curTr = tr; applyUI(tr); trB.textContent = tr.label; syncDial(); syncStrip(f); syncDepthUI(f.item); paceUI();
       caption(f, kind); rail.value = pos; sound(f.item);
     });
     preload(pos + 1, group.view === 'reels' ? 4 : 1);
@@ -223,12 +225,129 @@
     (function step(t) { var k = clamp((t - t0) / ms, 0, 1), e = k * k * (3 - 2 * k); a.volume = from + (to - from) * e; if (k < 1) requestAnimationFrame(step); else if (done) done(); })(t0);
   }
   function sound(it) {
+    soundDepth(it);
     var want = soundOn && it.audio ? it.audio : null; if (want === audSrc) return; audSrc = want;
     var old = aud; aud = null;
     if (old) ramp(old, 0, 2500, function () { old.pause(); });
     if (want) { var a = new Audio(want); a.loop = true; a.volume = 0; aud = a; a.play().then(function () { ramp(a, .8, 3000); }).catch(function () {}); }
   }
-  function anyAudio() { return M.items.some(function (it) { return it.audio; }); }
+  function anyAudio() { return M.items.some(function (it) { return it.audio || (it.sounds && it.sounds.some(function (s) { return s.src; })); }); }
+
+  /* ---------- water: a depth line from the moon on the surface, through the surface line, to light under it ---------- */
+  var STOPS = [{ d: 0, l: 'surface' }, { d: .5, l: 'surface line' }, { d: .74, l: 'underwater' }, { d: 1, l: 'deep' }];
+  var sm = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  var sm5 = function (x) { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
+  var hash = function (i, j) { var h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  var DC = null, dcol = null, drow = null, dwob = null, dcx = null;
+  function renderDepth(ctx, W, H, tr) {
+    prep(tr);
+    var dith = tr.kind === 'dither' && tr._lut, ramp = tr.kind === 'ramp' && tr._lut, g = dith ? 4 : Math.max(5, Math.round(dpr * 3));
+    var cols = Math.max(8, Math.round(W / g)), rows = Math.max(8, Math.round(H / g)), t = performance.now() / 1000, d = depth, ar = W / H;
+    if (!DC) DC = document.createElement('canvas');
+    if (DC.width !== cols || DC.height !== rows) { DC.width = cols; DC.height = rows; }
+    var dc = DC.getContext('2d'), img = dc.createImageData(cols, rows), px = img.data, i, j, k = 0;
+    if (!dcol || dcol.length !== cols) { dcol = new Float32Array(cols); dwob = new Float32Array(cols); dcx = new Float32Array(cols * 3); }
+    for (i = 0; i < cols; i++) {
+      var x = i / (cols - 1); dcol[i] = x; dwob[i] = Math.sin(x * 9 + t * .45) * .004 + Math.sin(x * 23 - t * .7) * .0022;
+      dcx[i * 3] = x * 11; dcx[i * 3 + 1] = x * 17; dcx[i * 3 + 2] = x * 7;
+    }
+    var u = sm(.42, .58, d), vlBase = .44 - .62 * sm5(d), mx = .7, deepFade = 1 - .4 * sm(.78, 1, d), ts = Math.floor(t * 1.2);
+    var capAmp = Math.pow(1 - clamp((d - .5) * 2, 0, 1), 1.4) * .9 + .07, shaftAmp = 1 - clamp((d - .5) * 1.6, 0, 1);
+    var lineGain = (.35 + .65 * sm(.3, .5, d)) * (1 - .3 * sm(.8, 1, d));
+    var bayer = BAYER, lo = tr._lo || inkRGB, hi = tr._hi || paperRGB, lut = tr._lut;
+    for (j = 0; j < rows; j++) {
+      var v = j / (rows - 1), R1 = Math.sin(v * 9 + t * .35) * 1.6 + t * .5, R2 = Math.sin(v * 6 - t * .28) * 1.3 - t * .4, R3 = Math.sin(v * 13 + t * .22) * 1.1 + t * .3;
+      for (i = 0; i < cols; i++, k += 4) {
+        var x2 = dcol[i], vl = vlBase + dwob[i], rel = v - vl, r = 0, gg = 0, b = 0, sr = 0, sg = 0, sb = 0, ur = 0, ug = 0, ub = 0, n;
+        if (u < 1) {
+          if (rel < 0) {   // sky: stars and a crescent, a little of the light that falls toward the line
+            var kk = v / Math.max(vl, .02); sr = 5 + kk * kk * 16; sg = 10 + kk * kk * 30; sb = 20 + kk * kk * 46;
+            var hh = hash(i, j); if (hh > .988) { var s = (hh - .988) / .012, tw = .5 + .5 * Math.sin(t * .6 + hh * 60), a = (30 + 150 * s) * tw * (1 - kk * .85); sr += a; sg += a; sb += a * .95; }
+            var mr = .062, my = Math.max(vl, .1) * .38 + .02, dx = (x2 - mx) * ar, dy = v - my, dd = Math.sqrt(dx * dx + dy * dy);
+            var dx2 = dx + mr * .5, dy2 = dy - mr * .2, d2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            var cres = (1 - sm(mr - .004, mr + .004, dd)) * sm(mr * .92 - .004, mr * .92 + .004, d2), glow = Math.exp(-dd * 7) * .2;
+            sr += cres * 232 + glow * 70; sg += cres * 228 + glow * 74; sb += cres * 214 + glow * 80;
+          } else {   // the surface seen from above: a path of moon on dark water, with slow rings
+            var t0 = rel / (1 - vl + .001), z = 1 / (t0 * 2.6 + .1), wx = (x2 - .5) * ar * z, near = 1 - t0;
+            sr = 6 + 10 * near; sg = 14 + 18 * near; sb = 26 + 30 * near;
+            var kx = (x2 - mx) * ar, spread = .05 + t0 * .13, refl = Math.exp(-(kx * kx) / (spread * spread)) * .75 * (1 - .5 * t0);
+            var st = .5 + .5 * Math.sin(z * 5.5 - t * .7 + Math.sin(wx * 2.2 + t * .3) * 1.4);
+            var r1 = Math.sqrt((wx - .35) * (wx - .35) + (z - 2.3) * (z - 2.3)), r2 = Math.sqrt((wx + .7) * (wx + .7) + (z - 3.6) * (z - 3.6)), r3 = Math.sqrt((wx - 1.1) * (wx - 1.1) + (z - 4.4) * (z - 4.4));
+            var ring = Math.sin(r1 * 7 - t * .9) * Math.exp(-r1 * .55) + Math.sin(r2 * 6 - t * .75 + 1) * Math.exp(-r2 * .5) * .8 + Math.sin(r3 * 8 - t * 1.0 + 2) * Math.exp(-r3 * .6) * .7;
+            var mm = refl * (.22 + .78 * st * st) + Math.max(0, ring) * .16 * Math.exp(-(kx * kx) / .3);
+            sr += mm * 190 + ring * 7; sg += mm * 190 + ring * 9; sb += mm * 182 + ring * 12;
+          }
+        }
+        if (u > 0) {   // from below: muted light, soft caustics, the line as a bright, wavering lid
+          var fall = clamp(rel * 1.15 + (d - .5) * 1.1, 0, 1), fw = Math.pow(1 - fall, .8);
+          ur = 6 + 44 * fw; ug = 14 + 68 * fw; ub = 18 + 76 * fw;
+          if (rel < 0) { var gl = Math.exp(rel * 9); ur += 24 * gl; ug += 40 * gl; ub += 56 * gl; }
+          else {
+            var amp = capAmp * Math.exp(-rel * 1.6);
+            var a1 = Math.sin(dcx[i * 3] + R1), a2 = Math.sin(dcx[i * 3 + 1] - R2), a3 = Math.sin(dcx[i * 3 + 2] * 1.3 - R3), a4 = Math.sin(dcx[i * 3 + 1] * .7 + R2 * 1.3);
+            var cc = Math.pow(Math.max(0, 1 - Math.abs(a1 + a2 * .7) * .55), 3.2) * .7 + Math.pow(Math.max(0, 1 - Math.abs(a3 - a4) * .6), 4) * .4;
+            ur += 150 * cc * amp * .42; ug += 200 * cc * amp * .42; ub += 205 * cc * amp * .42;
+            var sh = Math.pow(.5 + .5 * Math.sin(x2 * 6.5 + Math.sin(t * .21) * 2 + v * 1.2), 3) * Math.exp(-rel * 1.4) * shaftAmp * .18;
+            ur += 90 * sh; ug += 140 * sh; ub += 150 * sh;
+            if (hash(i, (j + ts) % rows) > .993) { ur += 30; ug += 42; ub += 44; }
+          }
+        }
+        r = sr + (ur - sr) * u; gg = sg + (ug - sg) * u; b = sb + (ub - sb) * u;
+        n = Math.exp(-(rel / .0045) * (rel / .0045)) * .62 + Math.exp(-Math.abs(rel) * 38) * .12; n *= lineGain;
+        r += 232 * n; gg += 228 * n; b += 214 * n;
+        r *= deepFade; gg *= deepFade; b *= deepFade;
+        if (dith) { var Y = (.2126 * r + .7152 * gg + .0722 * b) / 255 * .95, c2 = Y > (bayer[j & 7][i & 7] + .5) / 64 ? hi : lo; r = c2[0]; gg = c2[1]; b = c2[2]; }
+        else if (ramp) { var q = Math.round(clamp((.2126 * r + .7152 * gg + .0722 * b) / 255 * 1.35, 0, 1) * 255) * 3; r = lut[q]; gg = lut[q + 1]; b = lut[q + 2]; }
+        px[k] = r > 234 ? 234 : r; px[k + 1] = gg > 229 ? 229 : gg; px[k + 2] = b > 216 ? 216 : b; px[k + 3] = 255;
+      }
+    }
+    dc.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = !dith; ctx.drawImage(DC, 0, 0, cols, rows, 0, 0, W, H);
+  }
+  function soundGain(s, d) { var k = sm(s.fade[0], s.fade[1], d); if (s.dir === 'in') return Math.sin(k * Math.PI / 2); return Math.cos(k * Math.PI / 2); }
+  function buildDepthUI(it) {
+    if (dBuilt === it) return; dBuilt = it;
+    dTicks.forEach(function (b) { b.remove(); }); dTicks = [];
+    STOPS.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dz-t'; b.textContent = s.l; b.style.top = (s.d * 100) + '%'; b.dataset.d = s.d;
+      b.addEventListener('click', function (e) { e.stopPropagation(); depthT = s.d; }); dzone.appendChild(b); dTicks.push(b);
+    });
+    slotsEl.innerHTML = '';
+    (it.sounds || []).forEach(function (s) {
+      var p = document.createElement('p'), a = document.createElement('span'), bar = document.createElement('i');
+      a.textContent = s.label + (s.src ? '' : ' · '); if (!s.src) { var tc2 = document.createElement('b'); tc2.textContent = 'to come'; a.appendChild(tc2); }
+      p.appendChild(a); p.appendChild(bar); slotsEl.appendChild(p);
+    });
+  }
+  function syncDepthUI(it) {
+    var on = it.type === 'depth'; dzone.hidden = !on; slotsEl.hidden = !on || !(it.sounds || []).length; if (!on) return;
+    buildDepthUI(it); if (!it._dinit) { it._dinit = true; var q = params.get('d'); depth = depthT = clamp(q !== null ? +q : it.depth || 0, 0, 1); }
+    updateDepthUI();
+  }
+  function updateDepthUI() {
+    var it = cur(); if (!it || it.type !== 'depth') return; ddot.style.top = (depth * 100) + '%';
+    var near = 0, bd = 9; STOPS.forEach(function (s, i) { if (Math.abs(s.d - depth) < bd) { bd = Math.abs(s.d - depth); near = i; } });
+    dTicks.forEach(function (b, i) { b.setAttribute('aria-current', i === near ? 'true' : 'false'); });
+    [].forEach.call(slotsEl.children, function (p, i) { var s = (it.sounds || [])[i]; if (s) p.lastChild.style.transform = 'scaleX(' + soundGain(s, depth).toFixed(3) + ')'; });
+    if (dAud.length) dAud.forEach(function (a, i) { if (a) a.volume = clamp(soundGain(it.sounds[i], depth) * .8, 0, 1); });
+  }
+  function soundDepth(it) {
+    var has = soundOn && it.sounds && it.sounds.some(function (s) { return s.src; });
+    if (has && !dAud.length) dAud = it.sounds.map(function (s) { if (!s.src) return null; var a = new Audio(s.src); a.loop = true; a.volume = 0; a.play().catch(function () {}); return a; });
+    else if (!has && dAud.length) { dAud.forEach(function (a) { if (a) ramp(a, 0, 2000, function () { a.pause(); }); }); dAud = []; }
+  }
+  function wireDepth() {
+    var drag = null;
+    ['pointerdown', 'pointerup'].forEach(function (ev) { dzone.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    var setFrom = function (y) { var r = dzone.getBoundingClientRect(); depthT = clamp((y - r.top) / r.height, 0, 1); };
+    dgrab.addEventListener('pointerdown', function (e) { e.stopPropagation(); dgrab.setPointerCapture(e.pointerId); drag = true; setFrom(e.clientY); });
+    dgrab.addEventListener('pointermove', function (e) { if (drag) setFrom(e.clientY); });
+    var up = function (e) { drag = null; e.stopPropagation(); }; dgrab.addEventListener('pointerup', up); dgrab.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', function (e) { var it = cur(); if (!it || it.type !== 'depth') return; e.preventDefault(); depthT = clamp(depthT + e.deltaY * .0009, 0, 1); }, { passive: false });
+  }
+  function stepDepth(d) {
+    var it = cur(); if (!it || it.type !== 'depth') return false; var i = 0; STOPS.forEach(function (s, k) { if (depthT >= s.d - .02) i = k; });
+    depthT = STOPS[clamp(i + d, 0, STOPS.length - 1)].d; return true;
+  }
 
   /* ---------- the dial: an arc on the right edge that steps through treatments, per item ---------- */
   var R = 60, SPAN = 110, A0 = 180 - SPAN / 2, CX = 118, CY = 75;
@@ -283,7 +402,8 @@
   function paceUI() {
     var w = mode === 'step';
     paceIn.min = w ? 1 : 3; paceIn.max = w ? 12 : 20; paceIn.step = 1; paceIn.value = w ? pace.fps : pace.hold;
-    paceL.textContent = w ? pace.fps + ' frames a second' : pace.hold + ' s a frame';
+    var ih = cur() && !paceTouched && cur().hold;
+    paceL.textContent = w ? pace.fps + ' frames a second' : ih ? ih + ' s in this room' : pace.hold + ' s a frame';
   }
   function setMode(m) {
     if (m === 'present') { prevMode = mode === 'present' ? prevMode : mode; document.body.classList.add('present'); mode = 'present'; setPlaying(true); try { var e = document.documentElement; if (e.requestFullscreen) e.requestFullscreen().catch(function () {}); } catch (x) {} syncModes(); return; }
@@ -332,7 +452,7 @@
     requestAnimationFrame(tick); var dt = Math.min(.25, (t - lastT) / 1000); lastT = t;
     if (document.hidden) return;
     if (playing && frames.length > 1) {
-      acc += dt; var per = mode === 'step' ? 1 / pace.fps : pace.hold;
+      acc += dt; var per = mode === 'step' ? 1 / pace.fps : ((!paceTouched && frames[pos].item.hold) || pace.hold);
       if (acc >= per) {
         if (pos >= frames.length - 1) {
           if (mode === 'step' || group.view === 'reels') show(0, 'step');
@@ -340,7 +460,9 @@
         } else show(pos + 1, mode === 'step' ? 'step' : 'slow');
       }
     }
-    if (noiseLive && t - noiseT > 120) { noiseT = t; paint(layers[top], frames[pos], null, curTr || trOf(frames[pos].item)); }
+    var ci = frames[pos] && frames[pos].item;
+    if (ci && ci.type === 'depth' && Math.abs(depthT - depth) > 1e-4) { var dd = depthT - depth, stp = clamp(dd * (1 - Math.pow(.22, dt)), -.3 * dt, .3 * dt); depth += stp; updateDepthUI(); }
+    if (noiseLive && t - noiseT > (noiseLive === 'depth' ? 42 : 120)) { noiseT = t; paint(layers[top], frames[pos], null, curTr || trOf(frames[pos].item)); }
     if (Math.abs(dv - dvT) > .003) { dv += (dvT - dv) * (1 - Math.pow(.0008, dt)); if (Math.abs(dv - dvT) <= .003) dv = dvT; if (!zone.hidden) drawDial(); }
   }
 
@@ -355,13 +477,18 @@
     });
     sndB.addEventListener('click', function () { soundOn = !soundOn; sndB.setAttribute('aria-pressed', soundOn); sndB.textContent = soundOn ? 'sound on' : 'sound off'; audSrc = null; sound(frames[pos].item); });
     rail.addEventListener('input', function () { setPlaying(false); var k = +rail.value; if (k !== pos) show(k, 'scrub'); });
-    paceIn.addEventListener('input', function () { if (mode === 'step') pace.fps = +paceIn.value; else pace.hold = +paceIn.value; paceUI(); acc = 0; });
-    wireDial();
+    paceIn.addEventListener('input', function () { paceTouched = true; if (mode === 'step') pace.fps = +paceIn.value; else pace.hold = +paceIn.value; paceUI(); acc = 0; });
+    wireDial(); wireDepth();
 
     var down = null;   // the stage: edge taps step, a middle tap plays or pauses, a sideways swipe steps
-    stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+    stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, ly: e.clientY, v: false }; });
+    stage.addEventListener('pointermove', function (e) {
+      var it = cur(); if (!down || !it || it.type !== 'depth') return; var dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.v && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) down.v = true;
+      if (down.v) { depthT = clamp(depthT + (e.clientY - down.ly) / (stage.getBoundingClientRect().height * .7), 0, 1); down.ly = e.clientY; }
+    });
     stage.addEventListener('pointerup', function (e) {
-      if (!down) return; var dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+      if (!down) return; var dx = e.clientX - down.x, dy = e.clientY - down.y, vert = down.v; down = null; if (vert) return;
       if (mode === 'present') { setMode(prevMode); return; }
       if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) { setPlaying(false); step(dx < 0 ? 1 : -1); return; }
       if (Math.abs(dx) > 8 || Math.abs(dy) > 8) return;
@@ -376,6 +503,7 @@
       if (k === 'ArrowRight') { setPlaying(false); step(1); } else if (k === 'ArrowLeft') { setPlaying(false); step(-1); }
       else if (k === 'ArrowUp') { e.preventDefault(); stepTreatment(1); } else if (k === 'ArrowDown') { e.preventDefault(); stepTreatment(-1); }
       else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlaying(!playing); }
+      else if (k === '[' ) stepDepth(-1); else if (k === ']') stepDepth(1);
       else if (k === 'p') setMode(mode === 'present' ? prevMode : 'present'); else if (k === 't') stepTreatment(1);
       else if (k === 'Escape' && mode === 'present') setMode(prevMode);
     });
