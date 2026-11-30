@@ -51,7 +51,7 @@
   var imgs = {};
   function load(src) {
     if (!src) return Promise.resolve(null);
-    if (!imgs[src]) imgs[src] = new Promise(function (res) { var im = new Image(); im.decoding = 'async'; im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; });
+    if (!imgs[src]) imgs[src] = new Promise(function (res) { var im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; });
     return imgs[src];
   }
   function preload(from, n) { for (var i = 0; i < n; i++) { var f = frames[from + i]; if (f && f.src) load(f.src); } }
@@ -111,9 +111,12 @@
     }
     var fit = it.fit || (it.type === 'room' ? 'cover' : 'contain'), r = fitRect(im.naturalWidth, im.naturalHeight, W, H, fit);
     if (tone === 'two') {
-      var c = twoTone(im, r, cell, f.src + '|' + W + 'x' + H + '|' + fit + '|' + paper + ink + '|' + cell);
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0, c.width, c.height, r.dx, r.dy, r.dw, r.dh);
-    } else ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
+      try {
+        var c = twoTone(im, r, cell, f.src + '|' + W + 'x' + H + '|' + fit + '|' + paper + ink + '|' + cell);
+        ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0, c.width, c.height, r.dx, r.dy, r.dw, r.dh); return false;
+      } catch (e) { ctx.imageSmoothingEnabled = true; }
+    }
+    ctx.drawImage(im, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
     return false;
   }
   function size() {
