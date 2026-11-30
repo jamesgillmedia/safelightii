@@ -1,0 +1,87 @@
+{
+  "title": "field rooms",
+  "line": "interactive & immersive · concept preview",
+  "palette": { "ink": "#0e0d0b", "paper": "#ebe3d1" },
+  "groups": [
+    { "id": "rooms", "title": "rooms", "view": "set", "mode": "watch", "hold": 9 },
+    { "id": "moon", "title": "moon", "view": "set", "mode": "watch", "hold": 8 },
+    { "id": "archive", "title": "archive", "view": "reels", "mode": "step", "fps": 6 }
+  ],
+  "items": [
+    {
+      "group": "rooms", "type": "room", "title": "forest",
+      "src": "media/rooms/forest.webp",
+      "note": "stand-in still", "slot": "field recording: forest — to come"
+    },
+    {
+      "group": "rooms", "type": "room", "title": "water",
+      "src": "media/rooms/water.webp",
+      "note": "stand-in still", "slot": "field recording: water — to come"
+    },
+    {
+      "group": "rooms", "type": "placeholder", "title": "rain",
+      "slot": "field recording: rain — to come"
+    },
+    {
+      "group": "rooms", "type": "room", "title": "wind",
+      "src": "media/rooms/wind.webp",
+      "note": "stand-in still", "slot": "field recording: wind — to come"
+    },
+    {
+      "group": "rooms", "type": "room", "title": "night sky",
+      "src": "media/rooms/night-sky.webp",
+      "note": "stand-in still", "slot": "field recording: night sky — to come"
+    },
+    {
+      "group": "rooms", "type": "placeholder", "title": "white noise",
+      "slot": "field recording: white noise — to come", "visual": "grain"
+    },
+
+    {
+      "group": "moon", "type": "still", "title": "crescent moon",
+      "src": "media/moon/crescent.webp", "fit": "contain"
+    },
+    {
+      "group": "moon", "type": "still", "title": "crescents, a field",
+      "src": "media/moon/crescent-field.webp", "fit": "contain"
+    },
+    {
+      "group": "moon", "type": "still", "title": "moon-water light, I",
+      "src": "media/moon/water-light-disc.webp",
+      "note": "stand-in still", "fit": "contain"
+    },
+    {
+      "group": "moon", "type": "still", "title": "moon-water light, II",
+      "src": "media/moon/water-light-beam.webp",
+      "note": "stand-in still", "fit": "contain"
+    },
+    {
+      "group": "moon", "type": "placeholder", "title": "moon on water",
+      "slot": "moon on water: footage — to come"
+    },
+
+    {
+      "group": "archive", "type": "sequence", "title": "crescent rim, rolling",
+      "src": "media/archive/rim/{nn}.webp", "frames": 25, "rate": 3
+    },
+    {
+      "group": "archive", "type": "sequence", "title": "a crescent of light",
+      "frames": [
+        "media/archive/light-01.webp",
+        "media/archive/light-02.webp",
+        "media/archive/light-03.webp",
+        "media/archive/light-04.webp",
+        "media/archive/light-05.webp",
+        "media/archive/light-06.webp"
+      ]
+    },
+    {
+      "group": "archive", "type": "placeholder", "title": "rain on water",
+      "slot": "archive clip: rain on water — to come"
+    },
+    {
+      "group": "archive", "type": "placeholder", "title": "wind in the trees",
+      "slot": "archive clip: wind in the trees — to come"
+    }
+  ]
+}

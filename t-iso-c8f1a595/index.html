@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#0e0d0b;color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="data:,">
+<title>field rooms · concept preview</title>
+<style>
+  html, body { margin: 0; background: #0e0d0b; }
+  body { min-height: 100vh; }
+</style>
+<link rel="preload" href="fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<main id="app" aria-label="field rooms player">
+  <header class="top">
+    <p class="line"><span class="mark" aria-hidden="true"></span><span id="line"></span></p>
+    <div class="top-btns">
+      <button id="snd" type="button" hidden aria-pressed="false">sound off</button>
+      <button id="tone" type="button" aria-pressed="false">two-tone</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="sets"></nav>
+
+  <section class="stage" id="stage" aria-label="frame">
+    <canvas class="layer"></canvas>
+    <canvas class="layer"></canvas>
+    <div class="slot" id="slot" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section class="panel" id="panel">
+    <div class="reels" id="reels" role="group" aria-label="clips" hidden></div>
+    <div class="cap" aria-live="polite">
+      <p class="cap-t" id="cap-t"></p>
+      <p class="cap-s" id="cap-s"></p>
+    </div>
+    <input class="rail" id="rail" type="range" min="0" max="0" step="1" value="0" aria-label="scrub">
+    <div class="row">
+      <div class="ctl">
+        <button type="button" data-a="prev" aria-label="previous">‹</button>
+        <button type="button" data-a="play" class="play">play</button>
+        <button type="button" data-a="next" aria-label="next">›</button>
+      </div>
+      <div class="modes" role="group" aria-label="mode">
+        <button type="button" data-m="watch">watch</button>
+        <button type="button" data-m="step">step</button>
+        <button type="button" data-m="present">present</button>
+      </div>
+    </div>
+    <label class="pace"><span id="pace-l"></span><input id="pace" type="range" aria-label="pace"></label>
+  </section>
+  <p class="msg" id="msg" hidden></p>
+</main>
+<noscript><p style="color:#ebe3d1;font:300 14px sans-serif;padding:24px">this preview needs scripts on.</p></noscript>
+<script src="player.js"></script>
+</body>
+</html>
