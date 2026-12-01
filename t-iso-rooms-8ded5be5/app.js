@@ -39,13 +39,13 @@
 
   /* Gill's presets. First load, and every arrival, starts here. */
   var PRE = [
-    { id: '01', name: 'misty forest', when: 'first light', sun: -4, rain: .08, cloud: .62, haze: .9, dust: .12, fog: .78, wind: .12, fg: .95, water: .12, bed: 1.05, warm: .58, level: .4, layer: 'mist' },
-    { id: '02', name: 'rain on the window', when: 'morning grey', sun: 9, rain: .92, cloud: .98, haze: .45, dust: .04, fog: .3, wind: .18, fg: .85, water: .02, bed: 1.35, warm: .42, level: .46, layer: 'glass' },
-    { id: '03', name: 'wind', when: 'late morning', sun: 24, rain: 0, cloud: .5, haze: .16, dust: .62, fog: .04, wind: .92, fg: .8, water: 0, bed: .65, warm: .22, level: .38, layer: 'wind' },
-    { id: '04', name: 'shoreline', when: 'midday', sun: 46, rain: 0, cloud: .28, haze: .14, dust: .18, fog: .06, wind: .32, fg: .55, water: .9, bed: .85, warm: .28, level: .4, layer: 'lap' },
-    { id: '05', name: 'water', when: 'surface to under', sun: 34, rain: 0, cloud: .34, haze: .2, dust: .08, fog: .1, wind: .16, fg: .25, water: 1, bed: 1, warm: .34, level: .42, layer: 'lap' },
-    { id: '06', name: 'night sky', when: 'moon on the water', sun: -26, rain: .12, cloud: .32, haze: .18, dust: .4, fog: .1, wind: .1, fg: .4, water: 1, bed: 1.15, warm: .5, level: .34, layer: 'night' },
-    { id: '07', name: 'white noise', when: 'the rooms fall away', sun: -16, rain: 0, cloud: .06, haze: .1, dust: .06, fog: .04, wind: 0, fg: 0, water: 0, bed: 1, warm: .35, level: .5, layer: 'bed' }
+    { id: '01', name: 'misty forest', when: 'first light', sun: -4, rain: .08, cloud: .62, haze: .9, dust: .12, fog: .78, wind: .12, fg: .92, soft: .78, tall: .86, deep: .82, water: .12, bed: 1.05, warm: .58, level: .4, layer: 'mist' },
+    { id: '02', name: 'rain on the window', when: 'morning grey', sun: 9, rain: .92, cloud: .98, haze: .45, dust: .04, fog: .3, wind: .18, fg: .8, soft: .42, tall: .7, deep: .28, water: .02, bed: 1.35, warm: .42, level: .46, layer: 'glass' },
+    { id: '03', name: 'wind', when: 'late morning', sun: 24, rain: 0, cloud: .5, haze: .16, dust: .62, fog: .04, wind: .92, fg: .76, soft: .7, tall: .78, deep: .48, water: 0, bed: .65, warm: .22, level: .38, layer: 'wind' },
+    { id: '04', name: 'shoreline', when: 'midday', sun: 46, rain: 0, cloud: .28, haze: .14, dust: .18, fog: .06, wind: .32, fg: .6, soft: .64, tall: .62, deep: .55, water: .9, bed: .85, warm: .28, level: .4, layer: 'lap' },
+    { id: '05', name: 'water', when: 'surface to under', sun: 34, rain: 0, cloud: .34, haze: .2, dust: .08, fog: .1, wind: .16, fg: .2, soft: .5, tall: .18, deep: .4, water: 1, bed: 1, warm: .34, level: .42, layer: 'lap' },
+    { id: '06', name: 'night sky', when: 'moon on the water', sun: -26, rain: .12, cloud: .32, haze: .18, dust: .4, fog: .1, wind: .1, fg: .22, soft: .55, tall: .12, deep: .5, water: 1, bed: 1.15, warm: .5, level: .34, layer: 'night' },
+    { id: '07', name: 'white noise', when: 'the rooms fall away', sun: -16, rain: 0, cloud: .06, haze: .1, dust: .06, fog: .04, wind: 0, fg: 0, soft: .4, tall: 0, deep: .2, water: 0, bed: 1, warm: .35, level: .5, layer: 'bed' }
   ];
   /* Field recordings, later. Named slots only: nothing is fetched, so a missing file cannot 404.
      Pass a decoded buffer to ISO.loadField(id, audioBuffer) when a recording exists. */
@@ -74,6 +74,11 @@
   if (q.get('owner') === '1') owner = true;
   if (q.get('room')) { var ri = Math.max(0, Math.min(6, (parseInt(q.get('room'), 10) || 1) - 1)); dayT = dayX = ri; }
   if (q.get('reduce') === '1') reduced = true;
+  var scene = { fg: 0, soft: 0, tall: 0, deep: 0 };
+  (function () {
+    var p = PRE[Math.round(mod7(dayT)) % 7];
+    scene.fg = p.fg; scene.soft = p.soft; scene.tall = p.tall; scene.deep = p.deep;
+  })();
 
   function family() { return look === 'red' || look === 'rose' || look === 'full'; }
   function paintLook() {
@@ -117,12 +122,16 @@
       i: i, f: f, id: nr === i || f < .5 ? a.id : b.id, name: (f < .5 ? a : b).name, when: (f < .5 ? a : b).when,
       layer: (f < .5 ? a : b).layer, sun: L('sun'), rain: L('rain'), cloud: L('cloud'), haze: L('haze'),
       dust: L('dust'), fog: L('fog'), wind: L('wind'), fg: L('fg'), water: L('water'),
+      soft: L('soft'), tall: L('tall'), deep: L('deep'),
       bed: L('bed'), warm: L('warm'), level: L('level'), sink: sinkX * Math.max(0, 1 - dist)
     };
     if (o.sink > .55) o.layer = 'under';
     ['rain', 'cloud', 'haze', 'dust', 'fog', 'fg'].forEach(function (k) {
       if (over && over.room === nr && over[k] != null) o[k] = over[k];
       else o[k] *= (toggles[k] === false ? 0 : 1) * atmo;
+    });
+    ['soft', 'tall', 'deep'].forEach(function (k) {
+      if (over && over.room === nr && over[k] != null) o[k] = over[k];
     });
     if (owner && over && over.room === nr) {
       ['sun', 'wind', 'warm', 'level', 'bed'].forEach(function (k) { if (over[k] != null) o[k] = over[k]; });
@@ -313,8 +322,8 @@
     var r = rndf(7), i;
     for (i = 0; i < 900; i++) FIELDSTARS.push({ u: r() * 2.6 - 1.3, v: r() * 2.2 - 1.15, z: .18 + Math.pow(r(), 1.6) * .7, b: r() < .06 ? .9 + r() * .5 : .25 + r() * .5, ph: r() * 6.28, w: r() < .16 });
     for (i = 0; i < 36; i++) DUST.push({ u: r() * 1.6 - .8, v: r() * 1.4 - .7, z: 1.7 + r() * 1.6, rad: 8 + r() * 22, a: .04 + r() * .06 });
-    for (i = 0; i < 28; i++) REEDS.push({ x: r(), h: .08 + r() * .16, lean: r() });
-    for (i = 0; i < 18; i++) TREES.push({ x: r(), h: .12 + r() * .22, w: .012 + r() * .02, d: r() });
+    for (i = 0; i < 28; i++) REEDS.push({ x: r(), h: .08 + r() * .16, lean: r(), seed: r() });
+    for (i = 0; i < 18; i++) TREES.push({ x: r(), h: .12 + r() * .22, w: .012 + r() * .02, d: r(), seed: r() });
   })();
   var DROPS = null, drops = [], nextDrop = 0;
 
@@ -444,7 +453,7 @@
   function drawReflection(e) {
     if (e.water < .25 || e.sink > .9) return;
     var hy = horizonY(e);
-    var shore = e.room === 3 ? Math.min(H * .22, 180) : 0;
+    var shore = shoreRise();
     var bot = shore ? Math.min(H - shore, hy + H * (.34 + .2 * e.water)) : H;
     if (bot - hy < 8) return;
     var gg = cx.createLinearGradient(0, hy, 0, bot);
@@ -500,56 +509,167 @@
     cx.globalAlpha = 1;
   }
 
-  function drawForeground(e) {
-    var a = e.fg; if (a < .02) return;
-    var hy = horizonY(e);
-    if (e.room === 0 || (e.i === 0 && e.f < .7)) {
-      TREES.forEach(function (t) {
-        var par = 8 + t.d * 22, x = t.x * W - lookX * par * .2;
-        var base = hy + H * (.04 + t.d * .1), h = t.h * H * (.7 + t.d * .55), half = Math.max(8, t.w * W * 7);
-        cx.fillStyle = col([4, 8, 12], a * (.4 + t.d * .45));
-        cx.beginPath(); cx.moveTo(x, base - h); cx.lineTo(x + half * .7, base - h * .28); cx.lineTo(x - half * .7, base - h * .28); cx.closePath(); cx.fill();
-        cx.beginPath(); cx.moveTo(x, base - h * .55); cx.lineTo(x + half, base); cx.lineTo(x - half, base); cx.closePath(); cx.fill();
-      });
-      var fog = cx.createLinearGradient(0, hy - H * .08, 0, hy + H * .28);
-      fog.addColorStop(0, col([150, 160, 170], 0));
-      fog.addColorStop(.45, col([150, 162, 172], .22 * a));
-      fog.addColorStop(1, col([120, 128, 136], .08 * a));
-      cx.fillStyle = fog; cx.fillRect(0, hy - H * .08, W, H * .4);
+  function roomW(i) {
+    var d = mod7(dayX), dist = Math.min(Math.abs(d - i), 7 - Math.abs(d - i));
+    return 1 - smooth(.18, .62, dist);
+  }
+  function shoreRise() {
+    var w = roomW(3);
+    if (w < .02 || scene.fg < .04) return 0;
+    return Math.min(H * .22, 180) * (.4 + scene.tall * .75) * w;
+  }
+  function kept(seed) { return seed < .2 + scene.tall * .8; }
+  var scC = null, scx = null;
+  function clearScenery() {
+    if (!scC) { scC = document.createElement('canvas'); scx = scC.getContext('2d'); }
+    var w = Math.max(1, Math.round(W)), h = Math.max(1, Math.round(H));
+    if (scC.width !== w || scC.height !== h) { scC.width = w; scC.height = h; }
+    scx.setTransform(1, 0, 0, 1, 0, 0);
+    scx.clearRect(0, 0, w, h);
+    scx.shadowBlur = 0;
+    return scx;
+  }
+  function blitScenery(blur) {
+    cx.save();
+    cx.filter = blur > .6 ? ('blur(' + blur.toFixed(1) + 'px)') : 'none';
+    cx.drawImage(scC, 0, 0, W, H);
+    cx.restore();
+  }
+  function mistPx(px) { return px * (.7 + M / 780); }
+  function fir(g, x, base, h, half, rgb, alpha) {
+    var grd = g.createLinearGradient(x, base - h, x, base);
+    grd.addColorStop(0, col(rgb, 0));
+    grd.addColorStop(.34, col(rgb, alpha * .5));
+    grd.addColorStop(1, col(rgb, alpha));
+    g.fillStyle = grd;
+    g.beginPath();
+    g.moveTo(x, base - h);
+    g.quadraticCurveTo(x + half * .5, base - h * .62, x + half * .62, base - h * .3);
+    g.quadraticCurveTo(x + half * .15, base - h * .2, x - half * .62, base - h * .3);
+    g.quadraticCurveTo(x - half * .5, base - h * .62, x, base - h);
+    g.fill();
+    g.beginPath();
+    g.moveTo(x, base - h * .5);
+    g.quadraticCurveTo(x + half * .9, base - h * .16, x + half * .82, base);
+    g.quadraticCurveTo(x, base - h * .06, x - half * .82, base);
+    g.quadraticCurveTo(x - half * .9, base - h * .16, x, base - h * .5);
+    g.fill();
+  }
+  function drawTrees(g, e, far) {
+    var a = scene.fg * roomW(0); if (a < .02) return;
+    var hy = horizonY(e), sky = washAt(e.sun)[1], scale = .4 + scene.tall * .9;
+    TREES.forEach(function (t) {
+      if (!kept(t.seed)) return;
+      var near = t.d >= .5;
+      if (far === near) return;
+      var fade = far ? (1 - scene.deep * (1 - t.d) * .85) : (1 - scene.deep * .12);
+      var rgb = mix([6, 10, 16], sky, far ? scene.deep * (1 - t.d) * .8 : scene.deep * .12);
+      var par = 8 + t.d * 22, x = t.x * W - lookX * par * .2;
+      var base = hy + H * (.04 + t.d * .1);
+      var h = t.h * H * scale * (.75 + t.d * .7);
+      var half = Math.max(8, t.w * W * 7) * (.85 + scene.soft * .2);
+      fir(g, x, base, h, half, rgb, a * (.45 + t.d * .5) * fade);
+    });
+  }
+  function drawReeds(g, e, farPass) {
+    var a = scene.fg * roomW(2); if (a < .02) return;
+    var scale = .35 + scene.tall * .9;
+    REEDS.forEach(function (rd) {
+      if (!kept(rd.seed)) return;
+      var far = 1 - rd.h / .24;
+      if (farPass ? far < .45 : far >= .45) return;
+      var x = rd.x * W - lookX * (10 + far * 14), y = H * (.72 + far * .08) + lookY * 6;
+      var h = rd.h * H * scale;
+      var lean = (rd.lean - .5) * 24 + Math.sin(tAcc * (.6 + rd.lean) + rd.x * 8) * (8 + e.wind * 26);
+      var rgb = mix([10, 16, 18], washAt(e.sun)[2], scene.deep * far * .7);
+      g.strokeStyle = col(rgb, a * (.35 + (1 - far) * .4) * (1 - scene.deep * far * .55));
+      g.lineWidth = 1 + scene.soft * (1.2 + far * 2.4);
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y + h); g.quadraticCurveTo(x + lean * .4, y + h * .45, x + lean, y); g.stroke();
+    });
+    g.lineWidth = 1;
+  }
+  function drawMullions(g, e) {
+    var a = scene.fg * roomW(1); if (a < .02) return;
+    var n = 1 + Math.round(scene.tall * 2);
+    var reach = .35 + scene.tall * .65;
+    g.strokeStyle = col([12, 16, 24], a * (.22 + (1 - scene.soft) * .25));
+    g.lineWidth = 1 + scene.soft * 7;
+    g.lineCap = 'round';
+    for (var i = 1; i <= n; i++) {
+      var x = W * i / (n + 1) + lookX * 4;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H * reach); g.stroke();
     }
-    if (e.room === 1 || e.rain > .55) {
-      cx.strokeStyle = col([12, 16, 24], .28 * a);
-      cx.lineWidth = 1;
-      for (var i = 1; i < 4; i++) { var x = W * i / 4 + lookX * 4; cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
-      cx.strokeStyle = col([210, 220, 230], .18 * e.rain);
-      for (i = 0; i < 40; i++) {
-        var yy = ((tAcc * 18 + i * 47) % (H + 30)) - 10;
-        var xx = (i * 97) % W;
-        cx.beginPath(); cx.moveTo(xx, yy); cx.lineTo(xx - 1, yy - 7); cx.stroke();
+    g.lineWidth = 1;
+  }
+  function drawScenery(e) {
+    var a = scene.fg;
+    var w0 = roomW(0), w1 = roomW(1), w2 = roomW(2);
+    if (a > .015 && (w0 > .02 || w2 > .02)) {
+      var g = clearScenery();
+      drawTrees(g, e, true);
+      drawReeds(g, e, true);
+      blitScenery(mistPx((1.5 + scene.soft * 16) * (.4 + scene.deep * 1.15)));
+      g = clearScenery();
+      drawTrees(g, e, false);
+      drawReeds(g, e, false);
+      blitScenery(mistPx(.4 + scene.soft * 7 * (1 - scene.deep * .2)));
+    }
+    if (a > .015 && w1 > .02) {
+      var g2 = clearScenery();
+      drawMullions(g2, e);
+      blitScenery(mistPx(.3 + scene.soft * 5));
+      if (e.rain > .15) {
+        cx.strokeStyle = col([210, 220, 230], .16 * e.rain * a * w1);
+        cx.lineWidth = 1;
+        for (var i = 0; i < 40; i++) {
+          var yy = ((tAcc * 18 + i * 47) % (H + 30)) - 10;
+          var xx = (i * 97) % W;
+          cx.beginPath(); cx.moveTo(xx, yy); cx.lineTo(xx - 1, yy - 7); cx.stroke();
+        }
       }
     }
-    if (e.room === 2 || e.wind > .5) {
-      cx.strokeStyle = col([10, 16, 18], .55 * a);
-      cx.lineWidth = 1;
-      REEDS.forEach(function (rd) {
-        var x = rd.x * W - lookX * 16, y = H * .78 + lookY * 6, h = rd.h * H;
-        var lean = (rd.lean - .5) * 24 + Math.sin(tAcc * (.6 + rd.lean) + rd.x * 8) * (8 + e.wind * 26);
-        cx.beginPath(); cx.moveTo(x, y + h); cx.quadraticCurveTo(x + lean * .4, y + h * .45, x + lean, y); cx.stroke();
-      });
+    if (w0 > .04 && scene.deep > .02 && a > .02) {
+      var hy = horizonY(e), mist = washAt(e.sun)[1];
+      var fog = cx.createLinearGradient(0, hy - H * (.02 + scene.deep * .22), 0, hy + H * (.08 + scene.deep * .2));
+      fog.addColorStop(0, col(mist, 0));
+      fog.addColorStop(.55, col(mist, .34 * scene.deep * a * w0));
+      fog.addColorStop(1, col(mist, .08 * scene.deep * a));
+      cx.fillStyle = fog; cx.fillRect(0, hy - H * .28, W, H * .55);
     }
-    if (e.room === 3 && e.fg > .05) {
-      var top = ui.water ? ui.water[1] : hy + H * .2;
-      var sand = cx.createLinearGradient(0, top, 0, H);
-      sand.addColorStop(0, col([74, 68, 58], .15 * a));
-      sand.addColorStop(.35, col([62, 56, 48], .72 * a));
-      sand.addColorStop(1, col([38, 34, 30], .9 * a));
-      cx.fillStyle = sand; cx.fillRect(0, top, W, H - top);
-      cx.fillStyle = col([28, 26, 24], .45 * a);
-      for (var p = 0; p < 9; p++) {
-        var px = ((p * 97 + 40) % 100) / 100 * W - lookX * (4 + p), py = top + 18 + (p % 4) * 16;
+    var rise = shoreRise();
+    if (rise > 3) {
+      var top = ui.water ? ui.water[1] : horizonY(e) + H * .16;
+      var lift = mistPx(10 + scene.soft * 64 + scene.deep * 36);
+      var sand = cx.createLinearGradient(0, top - lift, 0, H);
+      var span = Math.max(1, H - (top - lift));
+      sand.addColorStop(0, col([90, 84, 74], 0));
+      sand.addColorStop(clamp(lift / span, 0, .45), col([74, 68, 58], .22 * a));
+      sand.addColorStop(clamp((lift + span * .22) / span, 0, 1), col([62, 56, 48], .7 * a));
+      sand.addColorStop(1, col([38, 34, 30], .88 * a));
+      cx.fillStyle = sand; cx.fillRect(0, top - lift, W, H - (top - lift));
+      if (scene.deep > .04) {
+        var bank = cx.createLinearGradient(0, top - lift, 0, top + 30);
+        var haze = washAt(e.sun)[2];
+        bank.addColorStop(0, col(haze, 0));
+        bank.addColorStop(1, col(haze, .22 * scene.deep * a));
+        cx.fillStyle = bank; cx.fillRect(0, top - lift, W, lift + 30);
+      }
+      var n = Math.max(0, Math.round(scene.tall * 9));
+      cx.save();
+      cx.shadowBlur = 1 + scene.soft * 12;
+      cx.shadowColor = col([28, 26, 24], .5 * a);
+      cx.fillStyle = col([28, 26, 24], .4 * a);
+      for (var p = 0; p < n; p++) {
+        var px = ((p * 97 + 40) % 100) / 100 * W - lookX * (4 + p);
+        var py = top + 16 + (p % 4) * (10 + scene.tall * 10);
         cx.beginPath(); cx.ellipse(px, py, 5 + (p % 3) * 3, 2.2, 0, 0, 6.283); cx.fill();
       }
+      cx.restore();
     }
+  }
+  function drawForeground(e) {
+    drawScenery(e);
     if (e.sink > .35) {
       var NC = 11, NR = 8, amp = 10 + e.sink * 16;
       cx.strokeStyle = col([180, 200, 210], .16 * e.sink);
@@ -687,6 +807,11 @@
     }
     if (!reduced) tAcc += dt;
     var e = envNow();
+    var st = reduced ? .05 : 1.15;
+    scene.fg = toward(scene.fg, e.fg, dt, st);
+    scene.soft = toward(scene.soft, e.soft, dt, st);
+    scene.tall = toward(scene.tall, e.tall, dt, st);
+    scene.deep = toward(scene.deep, e.deep, dt, st);
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ui.moon = null; ui.water = null;
     drawWash(e); drawStars(e); drawClouds(e); drawRain(e); drawMoon(e); drawHaze(e);
@@ -712,8 +837,8 @@
 
   /* ---------- tune ---------- */
   var tuneBuilt = '';
-  function slider(k, label, min, max, step, val) {
-    return '<div class="row"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"></div>';
+  function slider(k, label, min, max, step, val, aria) {
+    return '<div class="row"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + (aria || label) + '"></div>';
   }
   function buildTune(e) {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
@@ -721,17 +846,19 @@
     if (sig === tuneBuilt) return;
     tuneBuilt = sig;
     var nr = nearer(), p = PRE[nr];
+    var names = { fg: 'scenery', cloud: 'clouds' };
     var tog = ['rain', 'cloud', 'haze', 'dust', 'fog', 'fg'].map(function (k) {
-      return '<button type="button" data-k="' + k + '"' + (toggles[k] !== false ? ' class="on"' : '') + '>' + (k === 'fg' ? 'foreground' : k === 'cloud' ? 'clouds' : k) + '</button>';
+      return '<button type="button" data-k="' + k + '"' + (toggles[k] !== false ? ' class="on"' : '') + '>' + (names[k] || k) + '</button>';
     }).join('');
     var html = '<h2>tune</h2><div class="who"><button type="button" data-who="visit"' + (owner ? '' : ' class="on"') + '>visit</button><button type="button" data-who="owner"' + (owner ? ' class="on"' : '') + '>owner</button></div>';
     html += slider('atmo', 'atmosphere', 0, 1, .01, atmo);
     html += '<div class="togs">' + tog + '</div>';
     if (owner) {
       var o = over && over.room === nr ? over : {};
+      html += '<details open><summary>scenery</summary>' + slider('soft', 'soft', 0, 1, .01, o.soft != null ? o.soft : p.soft, 'softness') + slider('fg', 'opacity', 0, 1, .01, o.fg != null ? o.fg : p.fg, 'opacity') + slider('tall', 'height', 0, 1, .01, o.tall != null ? o.tall : p.tall, 'height') + slider('deep', 'depth', 0, 1, .01, o.deep != null ? o.deep : p.deep, 'depth haze') + '</details>';
       html += '<details open><summary>light</summary>' + slider('sun', 'sun', -30, 60, .5, o.sun != null ? o.sun : p.sun) + slider('level', 'level', 0, 1, .01, o.level != null ? o.level : p.level) + '</details>';
       html += '<details open><summary>weather</summary>' + slider('rain', 'rain', 0, 1, .01, o.rain != null ? o.rain : p.rain) + slider('cloud', 'clouds', 0, 1, .01, o.cloud != null ? o.cloud : p.cloud) + slider('wind', 'wind', 0, 1, .01, o.wind != null ? o.wind : p.wind) + '</details>';
-      html += '<details open><summary>atmosphere</summary>' + slider('haze', 'haze', 0, 1, .01, o.haze != null ? o.haze : p.haze) + slider('dust', 'dust', 0, 1, .01, o.dust != null ? o.dust : p.dust) + slider('fog', 'fog', 0, 1, .01, o.fog != null ? o.fog : p.fog) + slider('fg', 'foreground', 0, 1, .01, o.fg != null ? o.fg : p.fg) + '</details>';
+      html += '<details open><summary>atmosphere</summary>' + slider('haze', 'haze', 0, 1, .01, o.haze != null ? o.haze : p.haze) + slider('dust', 'dust', 0, 1, .01, o.dust != null ? o.dust : p.dust) + slider('fog', 'fog', 0, 1, .01, o.fog != null ? o.fog : p.fog) + '</details>';
       html += '<details><summary>sound</summary>' + slider('bed', 'blend', 0, 2, .01, o.bed != null ? o.bed : p.bed) + slider('warm', 'warmth', 0, 1, .01, o.warm != null ? o.warm : p.warm) + '</details>';
       html += '<details><summary>water</summary>' + slider('sink', 'under', 0, 1, .01, sinkT) + '</details>';
       html += '<p class="stub">1bit is off. The white 80s drawing waits on the reference.</p>';
@@ -937,6 +1064,7 @@
     openPad: openPad,
     closePad: closePad,
     moon: function () { return ui.moon; },
+    scene: function () { return { fg: scene.fg, soft: scene.soft, tall: scene.tall, deep: scene.deep }; },
     env: envNow,
     dial: function () { return ui.dial; },
     orb: function () { return ui.orb; },

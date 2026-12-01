@@ -50,7 +50,7 @@ html.red #tune { box-shadow: inset 0 0 0 1px rgba(210, 58, 42, .18); }
 #tune.away { opacity: 0; pointer-events: none; }
 #tune h2 { margin: 0 0 8px; font: 400 11px/1.2 "Julius Sans One", Poppins, sans-serif; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; opacity: .7; }
 #tune .row { display: flex; align-items: center; gap: 10px; min-height: 28px; margin: 2px 0; }
-#tune .row span { width: 78px; flex: none; font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .62; }
+#tune .row span { width: 84px; flex: none; font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .62; }
 #tune .togs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
 #tune .togs button, #tune .who button { font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase;
   color: inherit; background: none; border: 0; padding: 6px 2px; opacity: .4; }
