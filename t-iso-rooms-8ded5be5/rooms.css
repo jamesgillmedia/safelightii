@@ -1,0 +1,102 @@
+@font-face { font-family: Poppins; font-weight: 300; font-display: swap; src: url("../fonts/poppins-300.woff2") format("woff2"); }
+@font-face { font-family: "Julius Sans One"; font-display: swap; src: url("../fonts/julius-sans-one.woff2") format("woff2"); }
+@font-face { font-family: Syl; font-weight: 700; font-display: swap; src: url("../fonts/noto-canadian-aboriginal-subset.woff2") format("woff2"); unicode-range: U+1400-167F; }
+
+:root {
+  --ink: #e8e4dc;
+  --ground: #03050b;
+  --glass: rgba(6, 10, 18, .34);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink);
+  font: 300 14px/1.4 Poppins, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; touch-action: none;
+  transition: background .9s ease, color .9s ease; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); }
+
+#mark, #reddot, #bitbtn { position: fixed; z-index: 4; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
+#bitbtn { top: calc(12px + var(--sat)); left: 12px; }
+#bitbtn svg { position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; }
+#mark { top: auto; left: 12px; bottom: calc(12px + var(--sab)); width: auto; min-width: 44px; }
+#mark .vis { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 16px;
+  border: 1px solid rgba(200, 225, 255, .22); background: var(--glass); }
+#mark .glyph { font: 700 18px/1 Syl, sans-serif; letter-spacing: 0;
+  text-shadow: 1px 0 0 rgba(10, 189, 240, .85), -1px 0 0 rgba(254, 1, 1, .75); }
+html.red #mark .glyph, html.rose #mark .glyph, html.full #mark .glyph { text-shadow: none; }
+html.bit #mark .vis { border-color: #2a2926; background: #8c8b88; box-shadow: 0 8px 14px rgba(24, 22, 20, .28); }
+html.bit #mark .glyph { color: #2a2926; text-shadow: none; }
+#reddot { top: calc(12px + var(--sat)); right: 12px; touch-action: none; }
+#bitdials { position: fixed; z-index: 5; top: calc(58px + var(--sat)); right: 8px; left: auto; width: 86px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: none;
+  opacity: 0; pointer-events: none; transform: translate(var(--px, 0px), calc(-8px + var(--py, 0px)));
+  transition: opacity .7s ease, transform .7s ease; }
+#bitdials.on { opacity: 1; pointer-events: auto; transform: translate(var(--px, 0px), var(--py, 0px)); }
+.rdial { position: relative; width: 78px; height: 96px; margin: 0; padding: 0; border: 0; background: none; color: #2a2926;
+  filter: drop-shadow(0 10px 12px rgba(24, 22, 20, .32)); touch-action: none; }
+.rdial svg { display: block; width: 78px; height: 78px; border-radius: 50%; background: #8c8b88;
+  box-shadow: 0 12px 18px rgba(24, 22, 20, .28), inset 0 0 0 1px rgba(42, 40, 38, .28); }
+.rdial .ticks { stroke: #2a2926; stroke-width: 1; }
+.rdial .needle { transform-origin: 40px 40px; }
+.rdial .needle line { stroke: #b33c34; stroke-width: 1.5; stroke-linecap: round; }
+.rdial b { display: block; margin-top: 3px; text-align: center;
+  font: 400 8px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .32em; text-transform: uppercase; }
+#reddot::before { content: ""; position: absolute; left: 16px; top: 16px; width: 11px; height: 11px; border-radius: 50%;
+  background: #d23a2a; box-shadow: 0 0 6px rgba(210, 58, 42, .4); }
+html.red #reddot::before, html.rose #reddot::before, html.full #reddot::before {
+  background: #55daa1; box-shadow: 0 0 7px 1px rgba(85, 218, 161, .65); }
+#reddot .holdring { position: absolute; inset: 0; width: 44px; height: 44px; pointer-events: none; }
+#reddot .holdring circle { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round;
+  stroke-dasharray: 100.53; stroke-dashoffset: 100.53; opacity: 0; transform: rotate(-90deg); transform-origin: 22px 22px; }
+#reddot.holding .holdring circle { opacity: .5; }
+#modepad { position: fixed; z-index: 6; top: calc(58px + var(--sat)); right: 12px; width: min(210px, calc(100% - 28px));
+  padding: 8px 12px 6px; border-radius: 16px; background: var(--glass); color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(232, 228, 220, .1);
+  opacity: 0; transform: translateY(-6px) scale(.94); transform-origin: calc(100% - 18px) -28px;
+  pointer-events: none; transition: opacity .5s ease, transform .55s cubic-bezier(.22, .7, .2, 1); }
+#modepad.on { opacity: 1; transform: none; pointer-events: auto; }
+#modepad button { display: block; width: 100%; text-align: left; color: inherit; background: none; border: 0;
+  font: 400 11px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  padding: 9px 2px; opacity: .48; }
+#modepad button.on { opacity: .95; }
+#modepad button:disabled { opacity: .28; }
+html.red, html.rose, html.full { --ground: #3a0806; --glass: rgba(58, 8, 6, .42); }
+html.red { --ink: #d23a2a; }
+html.rose { --ink: #ffb0b8; }
+html.full { --ink: #ff4457; }
+html.red #modepad, html.rose #modepad, html.full #modepad { box-shadow: inset 0 0 0 1px rgba(210, 58, 42, .2); }
+html.bit { --ink: #2a2926; --ground: #8c8b88; --glass: rgba(140, 139, 136, .92);
+  font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+html.bit #tune, html.bit #modepad, html.bit button { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+html.bit #tune h2, html.bit #tune .row span, html.bit #tune summary, html.bit #tune .togs button, html.bit #tune .who button,
+html.bit #modepad button { font-family: ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .22em; text-transform: uppercase; }
+html.bit #tune, html.bit #modepad { border-radius: 18px; box-shadow: 0 14px 28px rgba(24, 22, 20, .28); }
+
+#tune { position: fixed; z-index: 5; left: 50%; bottom: calc(22px + var(--sab)); transform: translateX(-50%);
+  width: min(420px, calc(100% - 28px)); max-height: min(62vh, 520px); overflow: auto; padding: 16px 16px 12px;
+  border-radius: 18px; background: var(--glass); color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(232, 228, 220, .08);
+  opacity: 1; transition: opacity .7s ease; }
+html.red #tune { box-shadow: inset 0 0 0 1px rgba(210, 58, 42, .18); }
+#tune.away { opacity: 0; pointer-events: none; }
+#tune h2 { margin: 0 0 8px; font: 400 11px/1.2 "Julius Sans One", Poppins, sans-serif; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; opacity: .7; }
+#tune .row { display: flex; align-items: center; gap: 10px; min-height: 28px; margin: 2px 0; }
+#tune .row span { width: 84px; flex: none; font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .62; }
+#tune .togs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+#tune .togs button, #tune .who button { font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: inherit; background: none; border: 0; padding: 6px 2px; opacity: .4; }
+#tune .togs button.on, #tune .who button.on { opacity: .9; }
+#tune details { margin-top: 8px; }
+#tune summary { font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .16em; text-transform: uppercase; opacity: .55; cursor: pointer; }
+#tune .stub { opacity: .35; font-size: 11px; margin: 8px 0 0; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 22px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: transparent; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: currentColor; opacity: .35; }
+input[type=range]:active::-webkit-slider-runnable-track { background: color-mix(in srgb, currentColor 18%, transparent); }
+input[type=range]:active::-webkit-slider-thumb { opacity: 1; }
+input[type=range]::-moz-range-track { height: 1px; background: transparent; border: 0; }
+input[type=range]::-moz-range-thumb { width: 7px; height: 7px; border: 0; border-radius: 50%; background: currentColor; opacity: .35; }
+input[type=range]:active::-moz-range-track { background: color-mix(in srgb, currentColor 18%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  #tune, #modepad { transition-duration: .16s; }
+}
