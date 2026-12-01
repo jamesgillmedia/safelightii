@@ -1,5 +1,6 @@
 @font-face { font-family: Poppins; font-weight: 300; font-display: swap; src: url("../fonts/poppins-300.woff2") format("woff2"); }
 @font-face { font-family: "Julius Sans One"; font-display: swap; src: url("../fonts/julius-sans-one.woff2") format("woff2"); }
+@font-face { font-family: Syl; font-weight: 700; font-display: swap; src: url("../fonts/noto-canadian-aboriginal-subset.woff2") format("woff2"); unicode-range: U+1400-167F; }
 
 :root {
   --ink: #e8e4dc;
@@ -9,13 +10,36 @@
   --sab: env(safe-area-inset-bottom, 0px);
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink);
-  font: 300 14px/1.4 Poppins, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; touch-action: none; }
+  font: 300 14px/1.4 Poppins, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; touch-action: none;
+  transition: background .9s ease, color .9s ease; }
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); }
 
-#mark, #reddot { position: fixed; z-index: 4; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
-#mark { top: calc(8px + var(--sat)); left: 10px; }
-#mark svg { width: 28px; height: 28px; fill: currentColor; opacity: .72; }
+#mark, #reddot, #bitbtn { position: fixed; z-index: 4; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
+#bitbtn { top: calc(12px + var(--sat)); left: 12px; }
+#bitbtn svg { position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; }
+#mark { top: auto; left: 12px; bottom: calc(12px + var(--sab)); width: auto; min-width: 44px; }
+#mark .vis { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 16px;
+  border: 1px solid rgba(200, 225, 255, .22); background: var(--glass); }
+#mark .glyph { font: 700 18px/1 Syl, sans-serif; letter-spacing: 0;
+  text-shadow: 1px 0 0 rgba(10, 189, 240, .85), -1px 0 0 rgba(254, 1, 1, .75); }
+html.red #mark .glyph, html.rose #mark .glyph, html.full #mark .glyph { text-shadow: none; }
+html.bit #mark .vis { border-color: #2a2926; background: #8c8b88; box-shadow: 0 8px 14px rgba(24, 22, 20, .28); }
+html.bit #mark .glyph { color: #2a2926; text-shadow: none; }
 #reddot { top: calc(12px + var(--sat)); right: 12px; touch-action: none; }
+#bitdials { position: fixed; z-index: 5; top: calc(58px + var(--sat)); right: 8px; left: auto; width: 86px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; background: none;
+  opacity: 0; pointer-events: none; transform: translate(var(--px, 0px), calc(-8px + var(--py, 0px)));
+  transition: opacity .7s ease, transform .7s ease; }
+#bitdials.on { opacity: 1; pointer-events: auto; transform: translate(var(--px, 0px), var(--py, 0px)); }
+.rdial { position: relative; width: 78px; height: 96px; margin: 0; padding: 0; border: 0; background: none; color: #2a2926;
+  filter: drop-shadow(0 10px 12px rgba(24, 22, 20, .32)); touch-action: none; }
+.rdial svg { display: block; width: 78px; height: 78px; border-radius: 50%; background: #8c8b88;
+  box-shadow: 0 12px 18px rgba(24, 22, 20, .28), inset 0 0 0 1px rgba(42, 40, 38, .28); }
+.rdial .ticks { stroke: #2a2926; stroke-width: 1; }
+.rdial .needle { transform-origin: 40px 40px; }
+.rdial .needle line { stroke: #b33c34; stroke-width: 1.5; stroke-linecap: round; }
+.rdial b { display: block; margin-top: 3px; text-align: center;
+  font: 400 8px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .32em; text-transform: uppercase; }
 #reddot::before { content: ""; position: absolute; left: 16px; top: 16px; width: 11px; height: 11px; border-radius: 50%;
   background: #d23a2a; box-shadow: 0 0 6px rgba(210, 58, 42, .4); }
 html.red #reddot::before, html.rose #reddot::before, html.full #reddot::before {
@@ -40,6 +64,12 @@ html.red { --ink: #d23a2a; }
 html.rose { --ink: #ffb0b8; }
 html.full { --ink: #ff4457; }
 html.red #modepad, html.rose #modepad, html.full #modepad { box-shadow: inset 0 0 0 1px rgba(210, 58, 42, .2); }
+html.bit { --ink: #2a2926; --ground: #8c8b88; --glass: rgba(140, 139, 136, .92);
+  font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+html.bit #tune, html.bit #modepad, html.bit button { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+html.bit #tune h2, html.bit #tune .row span, html.bit #tune summary, html.bit #tune .togs button, html.bit #tune .who button,
+html.bit #modepad button { font-family: ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .22em; text-transform: uppercase; }
+html.bit #tune, html.bit #modepad { border-radius: 18px; box-shadow: 0 14px 28px rgba(24, 22, 20, .28); }
 
 #tune { position: fixed; z-index: 5; left: 50%; bottom: calc(22px + var(--sab)); transform: translateX(-50%);
   width: min(420px, calc(100% - 28px)); max-height: min(62vh, 520px); overflow: auto; padding: 16px 16px 12px;

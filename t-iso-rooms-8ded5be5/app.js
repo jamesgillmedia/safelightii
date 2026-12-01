@@ -2,12 +2,12 @@
    The drawing and the bed are ported from the ii sky (js/sky.js) and White Noise (js/noise.js):
    hard star squares, sdot glow plus a hard core, 1px hairlines, haze sheets, fog banks,
    dust, rain streaks, cloud, touch ripples, the moon, and the pink/brown/white bed.
-   A third look, "1bit", is named and left off. Gill's white 80s reference is not in yet. */
+   Night is the warm bed. 1bit is that same room under a mid-grey field. The moon is a J. */
 (function () {
   'use strict';
 
   var cv = document.getElementById('sky'), cx = cv.getContext('2d', { alpha: false });
-  var tuneEl = document.getElementById('tune'), markEl = document.getElementById('mark'), redEl = document.getElementById('reddot'), padEl = document.getElementById('modepad');
+  var tuneEl = document.getElementById('tune'), markEl = document.getElementById('mark'), redEl = document.getElementById('reddot'), padEl = document.getElementById('modepad'), bitEl = document.getElementById('bitbtn'), bitDial = document.getElementById('bitdials');
   var W = 1, H = 1, DPR = 1, M = 1;
   var reduced = false;
   try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -39,13 +39,13 @@
 
   /* Gill's presets. First load, and every arrival, starts here. */
   var PRE = [
-    { id: '01', name: 'misty forest', when: 'first light', sun: -4, rain: .08, cloud: .62, haze: .9, dust: .12, fog: .78, wind: .12, fg: .92, soft: .78, tall: .86, deep: .82, water: .12, bed: 1.05, warm: .58, level: .4, layer: 'mist' },
-    { id: '02', name: 'rain on the window', when: 'morning grey', sun: 9, rain: .92, cloud: .98, haze: .45, dust: .04, fog: .3, wind: .18, fg: .8, soft: .42, tall: .7, deep: .28, water: .02, bed: 1.35, warm: .42, level: .46, layer: 'glass' },
-    { id: '03', name: 'wind', when: 'late morning', sun: 24, rain: 0, cloud: .5, haze: .16, dust: .62, fog: .04, wind: .92, fg: .76, soft: .7, tall: .78, deep: .48, water: 0, bed: .65, warm: .22, level: .38, layer: 'wind' },
-    { id: '04', name: 'shoreline', when: 'midday', sun: 46, rain: 0, cloud: .28, haze: .14, dust: .18, fog: .06, wind: .32, fg: .6, soft: .64, tall: .62, deep: .55, water: .9, bed: .85, warm: .28, level: .4, layer: 'lap' },
-    { id: '05', name: 'water', when: 'surface to under', sun: 34, rain: 0, cloud: .34, haze: .2, dust: .08, fog: .1, wind: .16, fg: .2, soft: .5, tall: .18, deep: .4, water: 1, bed: 1, warm: .34, level: .42, layer: 'lap' },
-    { id: '06', name: 'night sky', when: 'moon on the water', sun: -26, rain: .12, cloud: .32, haze: .18, dust: .4, fog: .1, wind: .1, fg: .22, soft: .55, tall: .12, deep: .5, water: 1, bed: 1.15, warm: .5, level: .34, layer: 'night' },
-    { id: '07', name: 'white noise', when: 'the rooms fall away', sun: -16, rain: 0, cloud: .06, haze: .1, dust: .06, fog: .04, wind: 0, fg: 0, soft: .4, tall: 0, deep: .2, water: 0, bed: 1, warm: .35, level: .5, layer: 'bed' }
+    { id: '01', name: 'misty forest', when: 'first light', sun: -4, rain: .08, cloud: .62, haze: .9, dust: .12, fog: .78, wind: .12, fg: .92, soft: .78, tall: .86, deep: .82, water: .12, bed: 1.05, warm: .58, level: .4, front: .58, fdens: .64, fsoft: .82, lamp: .64, temp: .76, lkey: .4, lx: .46, ly: .64, layer: 'mist' },
+    { id: '02', name: 'rain on the window', when: 'morning grey', sun: 9, rain: .92, cloud: .98, haze: .45, dust: .04, fog: .3, wind: .18, fg: .8, soft: .42, tall: .7, deep: .28, water: .02, bed: 1.35, warm: .42, level: .46, front: .72, fdens: .78, fsoft: .86, lamp: .5, temp: .58, lkey: .34, lx: .42, ly: .52, layer: 'glass' },
+    { id: '03', name: 'wind', when: 'late morning', sun: 24, rain: 0, cloud: .5, haze: .16, dust: .62, fog: .04, wind: .92, fg: .76, soft: .7, tall: .78, deep: .48, water: 0, bed: .65, warm: .22, level: .38, front: .3, fdens: .36, fsoft: .62, lamp: .58, temp: .5, lkey: .52, lx: .64, ly: .4, layer: 'wind' },
+    { id: '04', name: 'shoreline', when: 'midday', sun: 46, rain: 0, cloud: .28, haze: .14, dust: .18, fog: .06, wind: .32, fg: .6, soft: .64, tall: .62, deep: .55, water: .9, bed: .85, warm: .28, level: .4, front: .24, fdens: .32, fsoft: .58, lamp: .72, temp: .66, lkey: .56, lx: .72, ly: .36, layer: 'lap' },
+    { id: '05', name: 'water', when: 'surface to under', sun: 34, rain: 0, cloud: .34, haze: .2, dust: .08, fog: .1, wind: .16, fg: .2, soft: .5, tall: .18, deep: .4, water: 1, bed: 1, warm: .34, level: .42, front: .36, fdens: .42, fsoft: .72, lamp: .52, temp: .6, lkey: .4, lx: .5, ly: .56, layer: 'lap' },
+    { id: '06', name: 'night sky', when: 'moon on the water', sun: -26, rain: .12, cloud: .32, haze: .18, dust: .4, fog: .1, wind: .1, fg: .22, soft: .55, tall: .12, deep: .5, water: 1, bed: 1.15, warm: .5, level: .34, front: .42, fdens: .5, fsoft: .78, lamp: .68, temp: .86, lkey: .36, lx: .4, ly: .7, layer: 'night' },
+    { id: '07', name: 'white noise', when: 'the rooms fall away', sun: -16, rain: 0, cloud: .06, haze: .1, dust: .06, fog: .04, wind: 0, fg: 0, soft: .4, tall: 0, deep: .2, water: 0, bed: 1, warm: .35, level: .5, front: .16, fdens: .22, fsoft: .9, lamp: .42, temp: .72, lkey: .24, lx: .5, ly: .6, layer: 'bed' }
   ];
   /* Field recordings, later. Named slots only: nothing is fetched, so a missing file cannot 404.
      Pass a decoded buffer to ISO.loadField(id, audioBuffer) when a recording exists. */
@@ -66,7 +66,7 @@
   var orbAng = 0;
   var overview = false, tuneOn = false, owner = false;
   var atmo = 1;
-  var toggles = { rain: true, cloud: true, haze: true, dust: true, fog: true, fg: true };
+  var toggles = { rain: true, cloud: true, haze: true, dust: true, fog: true, fg: true, front: true, lamp: true };
   var over = null;
   var tAcc = 0, last = 0;
   var ui = { dial: null, orb: null, box: null, stars: [], names: [] };
@@ -79,6 +79,14 @@
     var p = PRE[Math.round(mod7(dayT)) % 7];
     scene.fg = p.fg; scene.soft = p.soft; scene.tall = p.tall; scene.deep = p.deep;
   })();
+  var veil = { front: 0, fdens: 0, fsoft: 0, lamp: 0, temp: 0, lkey: 0, lx: .5, ly: .5 };
+  (function () {
+    var p = PRE[Math.round(mod7(dayT)) % 7];
+    veil.front = p.front; veil.fdens = p.fdens; veil.fsoft = p.fsoft;
+    veil.lamp = p.lamp; veil.temp = p.temp; veil.lkey = p.lkey; veil.lx = p.lx; veil.ly = p.ly;
+  })();
+  var bitBt = .46, bitCt = .62, bitBx = .46, bitCx = .62, bitK = 0, overGrey = 0;
+  var inkBt = 1, inkCt = 0, inkBx = 1, inkCx = 0, redK = 0, redKind = '';
 
   function family() { return look === 'red' || look === 'rose' || look === 'full'; }
   function paintLook() {
@@ -86,31 +94,46 @@
     root.classList.toggle('red', look === 'red');
     root.classList.toggle('rose', look === 'rose');
     root.classList.toggle('full', look === 'full');
+    root.classList.toggle('bit', look === '1bit');
     redEl.setAttribute('aria-pressed', family() ? 'true' : 'false');
+    bitEl.setAttribute('aria-pressed', look === '1bit' ? 'true' : 'false');
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', family() ? '#3a0806' : '#03050b');
+    if (m) m.setAttribute('content', family() ? '#3a0806' : look === '1bit' ? '#8c8b88' : '#03050b');
     markPad();
   }
-  /* 1bit stays off. The white 80s drawing (black ink on white, Memphis confetti) waits on the reference. */
   function setLook(id) {
-    if (id === '1bit') return false;
-    if (id !== 'night' && id !== 'red' && id !== 'rose' && id !== 'full') return false;
-    look = id; paintLook(); return true;
+    if (id !== 'night' && id !== 'red' && id !== 'rose' && id !== 'full' && id !== '1bit') return false;
+    look = id;
+    if (family()) redKind = look;
+    paintLook();
+    return true;
+  }
+  function redHi() {
+    var kind = redKind || 'red';
+    return kind === 'rose' ? [255, 176, 184] : kind === 'full' ? [255, 68, 87] : [210, 58, 42];
   }
   function col(rgb, a) {
-    var c = rgb, hi = look === 'rose' ? [255, 176, 184] : look === 'full' ? [255, 68, 87] : look === 'red' ? [210, 58, 42] : null;
-    if (hi) {
-      var L = lum(rgb) / 255, lo = [58, 8, 6];
-      var mid = look === 'rose' ? [168, 96, 104] : look === 'full' ? [168, 32, 28] : [138, 20, 16];
-      c = L < .5 ? mix(lo, mid, L * 2) : mix(mid, hi, (L - .5) * 2);
+    var c = rgb;
+    if (redK > .004) {
+      var L = lum(rgb) / 255, lo = [58, 8, 6], hi = redHi();
+      var mid = redKind === 'rose' ? [168, 96, 104] : redKind === 'full' ? [168, 32, 28] : [138, 20, 16];
+      var mapped = L < .5 ? mix(lo, mid, L * 2) : mix(mid, hi, (L - .5) * 2);
+      c = mix(rgb, mapped, redK);
+    }
+    if (overGrey > .02) {
+      if (lum(c) > 170) c = mix(c, [52, 50, 48], overGrey);
+      c = [Math.min(176, c[0]), Math.min(176, c[1]), Math.min(176, c[2])];
     }
     return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + clamp(a, 0, 1).toFixed(3) + ')';
   }
   function accent(night) {
-    if (look === 'rose') return [255, 176, 184];
-    if (look === 'full') return [255, 68, 87];
-    if (look === 'red') return [210, 58, 42];
-    return night;
+    if (redK < .04) return night;
+    return mix(night, redHi(), redK);
+  }
+  function redText() {
+    var c = mix([138, 20, 16], [210, 58, 42], inkBx);
+    c = mix(c, [232, 140, 148], inkCx * .45);
+    return c.map(function (v) { return Math.min(232, Math.max(0, v)); });
   }
 
   function nearer() { var d = mod7(dayX); return Math.round(d) % 7; }
@@ -123,6 +146,8 @@
       layer: (f < .5 ? a : b).layer, sun: L('sun'), rain: L('rain'), cloud: L('cloud'), haze: L('haze'),
       dust: L('dust'), fog: L('fog'), wind: L('wind'), fg: L('fg'), water: L('water'),
       soft: L('soft'), tall: L('tall'), deep: L('deep'),
+      front: L('front'), fdens: L('fdens'), fsoft: L('fsoft'),
+      lamp: L('lamp'), temp: L('temp'), lkey: L('lkey'), lx: L('lx'), ly: L('ly'),
       bed: L('bed'), warm: L('warm'), level: L('level'), sink: sinkX * Math.max(0, 1 - dist)
     };
     if (o.sink > .55) o.layer = 'under';
@@ -130,9 +155,13 @@
       if (over && over.room === nr && over[k] != null) o[k] = over[k];
       else o[k] *= (toggles[k] === false ? 0 : 1) * atmo;
     });
-    ['soft', 'tall', 'deep'].forEach(function (k) {
+    ['soft', 'tall', 'deep', 'fdens', 'fsoft', 'temp', 'lkey', 'lx', 'ly'].forEach(function (k) {
       if (over && over.room === nr && over[k] != null) o[k] = over[k];
     });
+    if (toggles.front === false) o.front = 0;
+    else if (over && over.room === nr && over.front != null) o.front = over.front;
+    if (toggles.lamp === false) o.lamp = 0;
+    else if (over && over.room === nr && over.lamp != null) o.lamp = over.lamp;
     if (owner && over && over.room === nr) {
       ['sun', 'wind', 'warm', 'level', 'bed'].forEach(function (k) { if (over[k] != null) o[k] = over[k]; });
     }
@@ -441,9 +470,11 @@
     cx.save(); cx.translate(x, y);
     cx.shadowBlur = 16; cx.shadowColor = col([243, 236, 223], .5 * a);
     cx.fillStyle = col([243, 236, 223], .95 * a);
-    var o = -12, d = Math.hypot(o, 2), ang = Math.atan2(2, o), half = Math.acos(clamp(d / (2 * r), -1, 1));
+    /* the ii crescent: shadow sits left of the disc, so the lit limb is the J, never a C */
+    var sc = r / 23, ox = 13 * sc, oy = 2 * sc;
+    var dist = Math.hypot(ox, oy), ang = Math.atan2(oy, ox), half = Math.acos(clamp(dist / (2 * r), -1, 1));
     cx.beginPath();
-    cx.arc(o, 2, r, ang - Math.PI + half, ang + Math.PI - half, false);
+    cx.arc(ox, oy, r, ang - Math.PI + half, ang + Math.PI - half, false);
     cx.arc(0, 0, r, ang + half, ang - half, true);
     cx.closePath(); cx.fill(); cx.restore();
     ui.moon = [x, y, a];
@@ -692,9 +723,125 @@
     }
   }
 
+  function drawBed() {
+    var lamp = veil.lamp; if (lamp < .012) return;
+    var warm = mix([148, 168, 198], [232, 176, 112], veil.temp);
+    warm = warm.map(function (v) { return Math.min(232, v); });
+    var amb = lamp * (1 - veil.lkey * .72);
+    cx.fillStyle = col(warm, amb * .2);
+    cx.fillRect(0, 0, W, H);
+    var x = veil.lx * W, y = veil.ly * H, rad = Math.max(W, H) * (.5 + (1 - veil.lkey) * .22);
+    var g = cx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, col(warm, lamp * (.16 + veil.lkey * .26)));
+    g.addColorStop(.5, col(warm, lamp * .07));
+    g.addColorStop(1, col(warm, 0));
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  }
+  function drawFront(e) {
+    var a = veil.front; if (a < .012) return;
+    var n = 2 + Math.round(veil.fdens * 5), soft = .3 + veil.fsoft * .85, hy = horizonY(e);
+    var mist = mix(washAt(e.sun)[1], [214, 176, 132], veil.temp * .4);
+    var i, x, y, rad, g;
+    for (i = 0; i < n; i++) {
+      x = ((.12 + i * .17) % .9) * W + Math.sin(tAcc * .12 + i) * 10;
+      y = hy + ((i % 3) - 1) * H * .06 * (0.4 + veil.fdens);
+      rad = (70 + soft * 200) * (M / 900 + .65);
+      g = cx.createRadialGradient(x, y, rad * .08, x, y, rad);
+      g.addColorStop(0, col(mist, a * .14 * soft));
+      g.addColorStop(1, col(mist, 0));
+      cx.fillStyle = g; cx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    g = cx.createLinearGradient(0, hy - H * (.04 + soft * .18), 0, hy + H * (.1 + veil.fdens * .16));
+    g.addColorStop(0, col(mist, 0));
+    g.addColorStop(.55, col(mist, a * .26));
+    g.addColorStop(1, col(mist, a * .04));
+    cx.fillStyle = g; cx.fillRect(0, hy - H * .28, W, H * .52);
+  }
+  function drawVignette() {
+    var lamp = veil.lamp; if (lamp < .02) return;
+    var g = cx.createRadialGradient(W * .5, H * .46, Math.min(W, H) * .18, W * .5, H * .5, Math.max(W, H) * .72);
+    g.addColorStop(0, col([0, 0, 0], 0));
+    g.addColorStop(1, col([10, 8, 12], .26 * lamp));
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  }
+  function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+  function bitPaper() {
+    var g = Math.min(154, Math.max(118, Math.round(122 + bitBx * 30)));
+    var nudge = (bitCx - .5) * 4;
+    return [g, Math.min(154, g - 1), Math.min(152, g - 3 + nudge)];
+  }
+  var FLECKS = [[.12, .2, 0], [.22, .46, 1], [.31, .14, 0], [.48, .62, 1], [.57, .28, 0], [.66, .74, 1], [.74, .18, 0], [.83, .52, 1], [.18, .78, 0], [.4, .36, 1], [.9, .32, 0], [.08, .58, 1], [.52, .84, 0], [.28, .1, 1]];
+  var holdC = null;
+  function drawBitLayer(k, e) {
+    ui.jmoon = null;
+    if (k < .012) return;
+    var paper = bitPaper();
+    if (!holdC) holdC = document.createElement('canvas');
+    if (holdC.width !== cv.width || holdC.height !== cv.height) { holdC.width = cv.width; holdC.height = cv.height; }
+    var hx = holdC.getContext('2d');
+    hx.setTransform(1, 0, 0, 1, 0, 0);
+    hx.drawImage(cv, 0, 0);
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx.globalAlpha = k;
+    cx.fillStyle = rgba(paper, 1);
+    cx.fillRect(0, 0, W, H);
+    cx.globalAlpha = k * (.46 - bitCx * .12);
+    cx.drawImage(holdC, 0, 0, W, H);
+    cx.globalAlpha = 1;
+    var step = 7, ox = lookX * 4, oy = lookY * 2.4;
+    var x0 = ((ox % step) + step) % step, y0 = ((oy % step) + step) % step, x, y;
+    cx.fillStyle = rgba([36, 34, 32], (.16 + bitCx * .14) * k);
+    for (y = y0 - step; y < H + step; y += step) {
+      for (x = x0 - step; x < W + step; x += step) cx.fillRect(x, y, 1, 1);
+    }
+    FLECKS.forEach(function (f, i) {
+      var fx = f[0] * W - lookX * (10 + (i % 3) * 4), fy = f[1] * H - lookY * (7 + (i % 4) * 3);
+      var rose = f[2] ? [176, 104, 108] : [168, 64, 58];
+      cx.fillStyle = rgba(rose, (.42 + (i % 4) * .06) * k);
+      cx.fillRect(fx, fy, 2, 2);
+    });
+    if (ui.moon && ui.moon[2] > .08) {
+      var mx = ui.moon[0], my = ui.moon[1], r = 18 * (M / 800 + .55), a = ui.moon[2] * k;
+      var sh = cx.createRadialGradient(mx - 12, my + 4, 2, mx - 10, my + 4, r * 2.4);
+      sh.addColorStop(0, rgba([28, 26, 24], .34 * a));
+      sh.addColorStop(1, rgba([28, 26, 24], 0));
+      cx.fillStyle = sh; cx.fillRect(mx - r * 3, my - r * 2, r * 6, r * 5);
+      var gl = cx.createRadialGradient(mx + 6, my, r * .15, mx + 4, my, r * 2.3);
+      gl.addColorStop(0, rgba([132, 130, 126], .26 * a));
+      gl.addColorStop(1, rgba([132, 130, 126], 0));
+      cx.fillStyle = gl; cx.fillRect(mx - r * 3, my - r * 3, r * 6, r * 6);
+      ui.jmoon = [mx, my, r];
+    }
+    var name = (e.name || '').toUpperCase(), size = 11, gap = size * .78;
+    var tx = 18 - lookX * 14, ty = H - 92 - lookY * 8, i;
+    cx.font = '400 ' + size + 'px ui-monospace, "DejaVu Sans Mono", monospace';
+    cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+    cx.fillStyle = rgba([22, 20, 18], .3 * k);
+    for (i = 0; i < name.length; i++) cx.fillText(name.charAt(i), tx + i * gap + 1.4, ty + 2);
+    cx.fillStyle = rgba([28, 26, 24], .92 * k);
+    for (i = 0; i < name.length; i++) cx.fillText(name.charAt(i), tx + i * gap, ty);
+    bitDial.style.setProperty('--px', (-lookX * 7) + 'px');
+    bitDial.style.setProperty('--py', (-lookY * 5) + 'px');
+  }
+  function paintDials() {
+    var nodes = bitDial.querySelectorAll('.rdial');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i], v = el.getAttribute('data-bit') === 'contrast' ? bitCx : bitBx;
+      var needle = el.querySelector('.needle');
+      if (needle) needle.style.transform = 'rotate(' + ((v * 240 - 120).toFixed(2)) + 'deg)';
+      el.setAttribute('aria-valuenow', v.toFixed(2));
+    }
+  }
+  function dialFromPoint(el, clientX, clientY) {
+    var face = el.querySelector('svg') || el, r = face.getBoundingClientRect();
+    var deg = Math.atan2(clientY - (r.top + r.height / 2), clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    var rel = ((deg + 90 + 540) % 360) - 180;
+    return clamp((rel + 120) / 240, 0, 1);
+  }
+
   function constBox() {
     var s = 118 + openK * Math.min(300, M * .5 - 118);
-    var x = 16 - lookX * 10 + (reduced ? 0 : Math.cos(tAcc * .23) * 2);
+    var x = 92 - lookX * 10 + (reduced ? 0 : Math.cos(tAcc * .23) * 2);
     var y = H - s - 22 - lookY * 8 + (reduced ? 0 : Math.sin(tAcc * .35) * 3);
     return { x: x, y: y, s: s };
   }
@@ -721,7 +868,7 @@
     });
     pts.forEach(function (p) {
       var br = p[2][2], a = (.55 + br * .4) * (p[2][3] ? .45 : 1);
-      sdot(p[0], p[1], .6 + br * 1.3, a, gw, 8 + br * 14);
+      if (bitK < .4) sdot(p[0], p[1], .6 + br * 1.3, a, gw, 8 + br * 14);
       cx.fillStyle = col([244, 248, 255], a);
       cx.fillRect(p[0] - .8, p[1] - .8, 1.6, 1.6);
     });
@@ -747,7 +894,7 @@
     }
     var ha = dialAng(d), hx = g.x + Math.cos(ha) * g.rad, hy = g.y + Math.sin(ha) * g.rad;
     var gw = glow(accent([255, 236, 214]));
-    sdot(hx, hy, 3.2, .9, gw, 28);
+    if (bitK < .4) sdot(hx, hy, 3.2, .9, gw, 28);
     ui.dial.handle = [hx, hy];
     if (e.room === 4 && e.sink > .02) {
       cx.fillStyle = col([232, 228, 220], .4);
@@ -756,13 +903,13 @@
   }
 
   function drawOrb() {
-    var x = W * .82 + Math.sin(tAcc * .2) * (reduced ? 0 : 10) - lookX * 16;
+    var x = W * (.82 - bitK * .24) + Math.sin(tAcc * .2) * (reduced ? 0 : 10) - lookX * 16;
     var y = H * .3 + Math.cos(tAcc * .17) * (reduced ? 0 : 8) - lookY * 10;
     var R = Math.min(54, M * .07);
     ui.orb = { x: x, y: y, r: R + 16 };
     var gw = glow(accent([255, 214, 186]));
     cx.save(); cx.translate(x, y); cx.rotate(orbAng);
-    sdot(0, 0, 4, .85, gw, R * 2.1);
+    if (bitK < .4) sdot(0, 0, 4, .85, gw, R * 2.1);
     cx.strokeStyle = col([232, 228, 220], .2); cx.lineWidth = 1;
     for (var i = 0; i < LOST.length; i++) {
       var a = i / LOST.length * 6.2832, rr = R * (.72 + LOST[i] * .36);
@@ -812,15 +959,40 @@
     scene.soft = toward(scene.soft, e.soft, dt, st);
     scene.tall = toward(scene.tall, e.tall, dt, st);
     scene.deep = toward(scene.deep, e.deep, dt, st);
+    veil.front = toward(veil.front, e.front, dt, st);
+    veil.fdens = toward(veil.fdens, e.fdens, dt, st);
+    veil.fsoft = toward(veil.fsoft, e.fsoft, dt, st);
+    veil.lamp = toward(veil.lamp, e.lamp, dt, st);
+    veil.temp = toward(veil.temp, e.temp, dt, st);
+    veil.lkey = toward(veil.lkey, e.lkey, dt, st);
+    veil.lx = toward(veil.lx, e.lx, dt, st);
+    veil.ly = toward(veil.ly, e.ly, dt, st);
+    bitBx = toward(bitBx, bitBt, dt, st);
+    bitCx = toward(bitCx, bitCt, dt, st);
+    inkBx = toward(inkBx, inkBt, dt, st);
+    inkCx = toward(inkCx, inkCt, dt, st);
+    redK = toward(redK, family() ? 1 : 0, dt, st);
+    bitK = toward(bitK, look === '1bit' ? 1 : 0, dt, st);
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ui.moon = null; ui.water = null;
-    drawWash(e); drawStars(e); drawClouds(e); drawRain(e); drawMoon(e); drawHaze(e);
-    drawReflection(e); drawRipples(e); drawDust(e); drawForeground(e);
+    drawWash(e); drawBed(); drawStars(e); drawClouds(e); drawRain(e); drawMoon(e); drawHaze(e);
+    drawReflection(e); drawRipples(e); drawDust(e); drawForeground(e); drawFront(e); drawVignette();
+    if (bitK > .015) drawBitLayer(bitK, e);
+    else ui.jmoon = null;
+    overGrey = bitK;
     drawConstellation(); drawOrb(); drawDial(e);
     if (overview) drawOverview();
+    overGrey = 0;
+    paintDials();
+    bitDial.classList.toggle('on', bitK > .08);
+    bitDial.setAttribute('aria-hidden', bitK > .08 ? 'false' : 'true');
+    if (family() || redK > .04) {
+      var rt = redText();
+      document.documentElement.style.setProperty('--ink', 'rgb(' + (rt[0] | 0) + ',' + (rt[1] | 0) + ',' + (rt[2] | 0) + ')');
+    } else document.documentElement.style.removeProperty('--ink');
     if (over && over.room !== e.room && Math.abs(dayX - dayT) < .08 && !(document.activeElement && document.activeElement.tagName === 'INPUT')) over = null;
     followAudio(e);
-    var top = family() ? [58, 8, 6] : washAt(e.sun)[0];
+    var top = look === '1bit' ? bitPaper() : family() ? [58, 8, 6] : washAt(e.sun)[0];
     var glass = 'rgba(' + (top[0] | 0) + ',' + (top[1] | 0) + ',' + (top[2] | 0) + ',';
     if (padOn) {
       var face = mix(top, family() ? [210, 58, 42] : [232, 228, 220], .1);
@@ -842,26 +1014,31 @@
   }
   function buildTune(e) {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-    var sig = (owner ? 'o' : 'v') + nearer() + ':' + (toggles.rain ? 1 : 0) + (toggles.haze ? 1 : 0) + (toggles.cloud ? 1 : 0) + (toggles.dust ? 1 : 0) + (toggles.fog ? 1 : 0) + (toggles.fg ? 1 : 0);
+    var sig = (owner ? 'o' : 'v') + nearer() + look + ':' + (toggles.rain ? 1 : 0) + (toggles.haze ? 1 : 0) + (toggles.cloud ? 1 : 0) + (toggles.dust ? 1 : 0) + (toggles.fog ? 1 : 0) + (toggles.fg ? 1 : 0) + (toggles.front ? 1 : 0) + (toggles.lamp ? 1 : 0);
     if (sig === tuneBuilt) return;
     tuneBuilt = sig;
     var nr = nearer(), p = PRE[nr];
-    var names = { fg: 'scenery', cloud: 'clouds' };
-    var tog = ['rain', 'cloud', 'haze', 'dust', 'fog', 'fg'].map(function (k) {
+    var names = { fg: 'scenery', cloud: 'clouds', front: 'front' };
+    var tog = ['rain', 'cloud', 'haze', 'dust', 'fog', 'fg', 'front'].map(function (k) {
       return '<button type="button" data-k="' + k + '"' + (toggles[k] !== false ? ' class="on"' : '') + '>' + (names[k] || k) + '</button>';
     }).join('');
     var html = '<h2>tune</h2><div class="who"><button type="button" data-who="visit"' + (owner ? '' : ' class="on"') + '>visit</button><button type="button" data-who="owner"' + (owner ? ' class="on"' : '') + '>owner</button></div>';
     html += slider('atmo', 'atmosphere', 0, 1, .01, atmo);
+    var o = over && over.room === nr ? over : {};
+    html += slider('lamp', 'brightness', 0, 1, .01, toggles.lamp === false ? 0 : (o.lamp != null ? o.lamp : p.lamp), 'brightness');
+    html += slider('temp', 'warmth', 0, 1, .01, o.temp != null ? o.temp : p.temp, 'warmth');
     html += '<div class="togs">' + tog + '</div>';
+    html += '<details open><summary>1bit</summary>' + slider('bitc', 'contrast', 0, 1, .01, bitCt, 'contrast') + slider('bitb', 'brightness', 0, 1, .01, bitBt, 'brightness') + '</details>';
     if (owner) {
-      var o = over && over.room === nr ? over : {};
+      html += '<details open><summary>atmosphere front</summary>' + slider('front', 'opacity', 0, 1, .01, toggles.front === false ? 0 : (o.front != null ? o.front : p.front), 'opacity') + slider('fdens', 'density', 0, 1, .01, o.fdens != null ? o.fdens : p.fdens, 'density') + slider('fsoft', 'softness', 0, 1, .01, o.fsoft != null ? o.fsoft : p.fsoft, 'softness') + '</details>';
+      html += '<details open><summary>lighting</summary><div class="togs"><button type="button" data-k="lamp"' + (toggles.lamp !== false ? ' class="on"' : '') + '>lighting</button></div>' + slider('lamp', 'intensity', 0, 1, .01, toggles.lamp === false ? 0 : (o.lamp != null ? o.lamp : p.lamp), 'intensity') + slider('temp', 'warmth', 0, 1, .01, o.temp != null ? o.temp : p.temp, 'colour') + slider('lx', 'place', 0, 1, .01, o.lx != null ? o.lx : p.lx, 'place') + slider('ly', 'height', 0, 1, .01, o.ly != null ? o.ly : p.ly, 'height') + slider('lkey', 'balance', 0, 1, .01, o.lkey != null ? o.lkey : p.lkey, 'ambient key') + '</details>';
       html += '<details open><summary>scenery</summary>' + slider('soft', 'soft', 0, 1, .01, o.soft != null ? o.soft : p.soft, 'softness') + slider('fg', 'opacity', 0, 1, .01, o.fg != null ? o.fg : p.fg, 'opacity') + slider('tall', 'height', 0, 1, .01, o.tall != null ? o.tall : p.tall, 'height') + slider('deep', 'depth', 0, 1, .01, o.deep != null ? o.deep : p.deep, 'depth haze') + '</details>';
       html += '<details open><summary>light</summary>' + slider('sun', 'sun', -30, 60, .5, o.sun != null ? o.sun : p.sun) + slider('level', 'level', 0, 1, .01, o.level != null ? o.level : p.level) + '</details>';
       html += '<details open><summary>weather</summary>' + slider('rain', 'rain', 0, 1, .01, o.rain != null ? o.rain : p.rain) + slider('cloud', 'clouds', 0, 1, .01, o.cloud != null ? o.cloud : p.cloud) + slider('wind', 'wind', 0, 1, .01, o.wind != null ? o.wind : p.wind) + '</details>';
       html += '<details open><summary>atmosphere</summary>' + slider('haze', 'haze', 0, 1, .01, o.haze != null ? o.haze : p.haze) + slider('dust', 'dust', 0, 1, .01, o.dust != null ? o.dust : p.dust) + slider('fog', 'fog', 0, 1, .01, o.fog != null ? o.fog : p.fog) + '</details>';
+      html += '<details><summary>safelight text</summary>' + slider('inkc', 'colour', 0, 1, .01, inkCt, 'text colour') + slider('inkb', 'brightness', 0, 1, .01, inkBt, 'text brightness') + '</details>';
       html += '<details><summary>sound</summary>' + slider('bed', 'blend', 0, 2, .01, o.bed != null ? o.bed : p.bed) + slider('warm', 'warmth', 0, 1, .01, o.warm != null ? o.warm : p.warm) + '</details>';
       html += '<details><summary>water</summary>' + slider('sink', 'under', 0, 1, .01, sinkT) + '</details>';
-      html += '<p class="stub">1bit is off. The white 80s drawing waits on the reference.</p>';
     }
     if (tuneEl.innerHTML !== html) tuneEl.innerHTML = html;
   }
@@ -874,6 +1051,11 @@
     var v = +t.value;
     if (k === 'atmo') { atmo = v; return; }
     if (k === 'sink') { sinkT = v; return; }
+    if (k === 'bitc') { bitCt = v; return; }
+    if (k === 'bitb') { bitBt = v; return; }
+    if (k === 'inkc') { inkCt = v; return; }
+    if (k === 'inkb') { inkBt = v; return; }
+    if (k === 'lamp' || k === 'front') toggles[k] = v > .02 ? true : toggles[k];
     if (!over || over.room !== nearer()) over = { room: nearer() };
     over[k] = v;
   });
@@ -883,6 +1065,7 @@
     var k = b.dataset.k; if (!k) return;
     toggles[k] = b.classList.contains('on') ? false : true;
     b.classList.toggle('on', toggles[k] !== false);
+    tuneBuilt = '';
   });
 
   /* ---------- input ---------- */
@@ -902,7 +1085,7 @@
   function down(e) {
     startBed();
     if (padOn && !(e.target.closest && (e.target.closest('#modepad') || e.target.closest('#reddot')))) { closePad(); return; }
-    if (e.target.closest && (e.target.closest('#tune') || e.target.closest('#mark') || e.target.closest('#reddot') || e.target.closest('#modepad'))) return;
+    if (e.target.closest && (e.target.closest('#tune') || e.target.closest('#mark') || e.target.closest('#reddot') || e.target.closest('#modepad') || e.target.closest('#bitbtn') || e.target.closest('#bitdials'))) return;
     var x = e.clientX, y = e.clientY;
     if (overview) {
       var name = null;
@@ -1015,7 +1198,7 @@
     ringAt(0);
     if (!h || h.cancelled || h.fired) return;
     if (padOn) { closePad(); buzz(6); return; }
-    setLook(look === 'night' ? 'red' : 'night');
+    setLook(family() ? 'night' : 'red');
     buzz(6);
   });
   redEl.addEventListener('pointercancel', function () {
@@ -1025,9 +1208,38 @@
   padEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   padEl.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.getAttribute('data-look') === '1bit') return;
     if (setLook(b.getAttribute('data-look'))) { buzz(6); closePad(); }
   });
+  bitEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  bitEl.addEventListener('click', function () { setLook(look === '1bit' ? 'night' : '1bit'); startBed(); buzz(6); });
+  (function mountDials() {
+    var ticks = '', i, a, rad, x1, y1, x2, y2;
+    for (i = 0; i < 24; i++) {
+      a = (-210 + i * (240 / 23)) * Math.PI / 180;
+      x1 = 40 + Math.cos(a) * 28; y1 = 40 + Math.sin(a) * 28;
+      x2 = 40 + Math.cos(a) * 33; y2 = 40 + Math.sin(a) * 33;
+      ticks += '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '"/>';
+    }
+    bitDial.querySelectorAll('.rdial').forEach(function (el) {
+      var word = el.getAttribute('data-bit') === 'contrast' ? 'contrast' : 'bright';
+      el.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><g class="ticks">' + ticks + '</g><g class="needle"><line x1="40" y1="44" x2="40" y2="16"/></g><circle cx="40" cy="40" r="2" fill="#2a2926"/></svg><b>' + word + '</b>';
+    });
+  })();
+  var dialDrag = null;
+  function setDial(el, x, y) {
+    var v = dialFromPoint(el, x, y), k = el.getAttribute('data-bit');
+    if (k === 'contrast') bitCt = v;
+    else bitBt = v;
+  }
+  bitDial.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.rdial'); if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    dialDrag = el; setDial(el, e.clientX, e.clientY);
+  });
+  bitDial.addEventListener('pointermove', function (e) { if (dialDrag) setDial(dialDrag, e.clientX, e.clientY); });
+  bitDial.addEventListener('pointerup', function () { dialDrag = null; });
+  bitDial.addEventListener('pointercancel', function () { dialDrag = null; });
 
   try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (ev) { if (q.get('reduce') !== '1') reduced = ev.matches; }); } catch (e) {}
   window.addEventListener('resize', resize);
@@ -1064,6 +1276,8 @@
     openPad: openPad,
     closePad: closePad,
     moon: function () { return ui.moon; },
+    jmoon: function () { return ui.jmoon || null; },
+    veil: function () { return { front: veil.front, fdens: veil.fdens, fsoft: veil.fsoft, lamp: veil.lamp, temp: veil.temp, lkey: veil.lkey, lx: veil.lx, ly: veil.ly, bit: bitK, red: redK }; },
     scene: function () { return { fg: scene.fg, soft: scene.soft, tall: scene.tall, deep: scene.deep }; },
     env: envNow,
     dial: function () { return ui.dial; },

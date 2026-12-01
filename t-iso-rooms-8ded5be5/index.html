@@ -13,14 +13,19 @@
 </head>
 <body>
 <canvas id="sky"></canvas>
-<button id="mark" type="button" aria-label="rooms"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="21" r="1.15"/><circle cx="16" cy="12" r="1.35"/><circle cx="23" cy="19" r="1.05"/></svg></button>
+<button id="bitbtn" type="button" aria-label="1bit" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="jmoon"><rect width="32" height="32" fill="#fff"/><circle cx="12.2" cy="17" r="7.1" fill="#000"/></mask></defs><circle cx="17.2" cy="16" r="7" fill="currentColor" mask="url(#jmoon)"/></svg></button>
+<button id="mark" type="button" aria-label="rooms"><span class="vis"><b lang="cr" class="glyph">ᑕᐣᓯ</b></span></button>
 <button id="reddot" type="button" aria-label="red mode, tap to switch, hold for its dial" aria-pressed="false"><svg class="holdring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16"/></svg></button>
+<div id="bitdials" aria-hidden="true">
+  <button type="button" class="rdial" data-bit="bright" role="slider" aria-label="bright" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.46"></button>
+  <button type="button" class="rdial" data-bit="contrast" role="slider" aria-label="contrast" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.62"></button>
+</div>
 <div id="modepad" aria-hidden="true">
   <button type="button" data-look="night">night</button>
   <button type="button" data-look="red">red</button>
   <button type="button" data-look="rose">rose</button>
   <button type="button" data-look="full">full safelight</button>
-  <button type="button" data-look="1bit" disabled>1bit</button>
+  <button type="button" data-look="1bit">1bit</button>
 </div>
 <aside id="tune" hidden></aside>
 <script src="app.js"></script>
