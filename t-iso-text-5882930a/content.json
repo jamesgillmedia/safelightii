@@ -1,0 +1,93 @@
+{
+  "title": "Application text",
+  "subtitle": "Indigenous Screen Office · Interactive & Immersive (development)",
+  "notes": "Replace the body of any section with the real text. limit is optional: set limit to a number and limitUnit to characters or words. The limits below are placeholders until they are checked against the portal.",
+  "sections": [
+    {
+      "id": "working-title",
+      "title": "Working title",
+      "limit": 100,
+      "limitUnit": "characters",
+      "help": "The title as it will appear on the form.",
+      "body": "Draft: the working title of the project goes here. [your words]"
+    },
+    {
+      "id": "summary",
+      "title": "Project summary",
+      "limit": 500,
+      "limitUnit": "characters",
+      "help": "Short.",
+      "body": "Draft: one or two sentences saying what the project is and what this stage will make. [your words]"
+    },
+    {
+      "id": "description",
+      "title": "Project description",
+      "limit": 3000,
+      "limitUnit": "characters",
+      "help": "What the project is, in full.",
+      "body": "Draft: the full description of the project goes here. [your words]"
+    },
+    {
+      "id": "experience",
+      "title": "The experience",
+      "help": "Rooms, field recordings, controls.",
+      "body": "Draft: what a visitor sees, hears and does, room by room, with the field recordings and the controls. [your words]"
+    },
+    {
+      "id": "land-people-place",
+      "title": "Connection to land, people and place",
+      "help": "",
+      "body": "Draft: how the project is tied to the land, the people and the place it comes from. [your words]"
+    },
+    {
+      "id": "community",
+      "title": "Community",
+      "help": "",
+      "body": "Draft: who the community is, how they are involved, and what they receive. [your words]"
+    },
+    {
+      "id": "approach",
+      "title": "Artistic approach and references",
+      "help": "",
+      "body": "Draft: the artistic approach, and the works and ideas that shape it. [your words]"
+    },
+    {
+      "id": "feasibility",
+      "title": "Feasibility and proof of concept",
+      "help": "Existing builds, live tuning, capture and 3D workflow, archival player.",
+      "body": "Draft: what already exists and works: the current builds, live tuning, the capture and 3D workflow, and the archival player."
+    },
+    {
+      "id": "team",
+      "title": "Team",
+      "help": "",
+      "body": "Draft: who is on the team and what each person does."
+    },
+    {
+      "id": "timeline",
+      "title": "Timeline",
+      "help": "Nine months.",
+      "body": "Draft: the nine months of development, month by month."
+    },
+    {
+      "id": "budget",
+      "title": "Budget summary",
+      "help": "Total $49,924.",
+      "body": "Draft: a short summary of how the total of $49,924 is spent across the nine months."
+    },
+    {
+      "id": "materials",
+      "title": "Creative materials",
+      "help": "Links.",
+      "body": "Draft: links to the work samples, builds and recordings the reviewers should see."
+    },
+    {
+      "id": "bio",
+      "title": "Artist bio",
+      "limit": 150,
+      "limitUnit": "words",
+      "help": "",
+      "body": "Draft: a short artist biography. [your words]"
+    }
+  ]
+}

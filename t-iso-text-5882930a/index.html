@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="bit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="data:,">
+<title>Application text</title>
+<style>
+  html { background: #0e0d0b; color: #ebe3d1; }
+  html:where([data-mode="red"]) { background: #090203; color: #d9625b; }
+</style>
+<script>
+  (function () {
+    var m = 'bit';
+    try { if (localStorage.getItem('tisotext:mode') === 'red') m = 'red'; } catch (e) {}
+    document.documentElement.setAttribute('data-mode', m);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', m === 'red' ? '#090203' : '#0e0d0b');
+  })();
+</script>
+<link rel="preload" href="fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="haze" aria-hidden="true"></div>
+<div class="grainwrap" aria-hidden="true"><div class="grain" id="grain"></div></div>
+
+<main id="app">
+  <header class="bar">
+    <p class="saved" id="saved" role="status" aria-live="polite">Saved</p>
+    <div class="modes" role="group" aria-label="Look">
+      <button type="button" data-mode="bit" aria-pressed="true"><span class="lab">1bit <span class="syl" lang="crj">ᑕᐣᓯ</span></span></button>
+      <button type="button" data-mode="red" aria-pressed="false"><span class="lab">red mode</span><i class="rdot" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="head">
+      <p class="line"><span class="mark" aria-hidden="true"></span><span id="sub"></span></p>
+      <h1 id="title">Application text</h1>
+    </div>
+
+    <div class="tools" role="group" aria-label="Whole application">
+      <button type="button" class="pill" id="copy-all">Copy all</button>
+      <button type="button" class="pill" id="dl-txt">Download .txt</button>
+      <button type="button" class="pill" id="dl-md">Download .md</button>
+      <button type="button" class="pill" id="import">Import</button>
+      <button type="button" class="pill" id="changes" aria-pressed="false">Changes</button>
+    </div>
+
+    <div id="sections"></div>
+  </div>
+</main>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<p class="msg" id="msg" hidden></p>
+<input type="file" id="file" accept=".md,.txt,text/plain,text/markdown" hidden>
+<noscript><p style="font:300 15px sans-serif;padding:24px">This page needs scripts on.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
