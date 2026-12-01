@@ -59,7 +59,7 @@
   var SHAPE = {"s":[[0.058,0.493,0.35,0],[0.143,0.434,0.45,0],[0.195,0.295,0.63,0],[0.186,0.645,0.45,0],[0.282,0.392,0.53,0],[0.338,0.216,0.8,0],[0.347,0.763,0.55,0],[0.441,0.135,0.92,0],[0.442,0.812,0.62,0],[0.498,0.253,0.71,0],[0.567,0.183,0.86,0],[0.57,0.827,0.58,0],[0.659,0.355,0.57,0],[0.718,0.259,0.66,0],[0.719,0.711,0.47,0],[0.807,0.434,0.44,0],[0.886,0.419,0.5,0],[0.941,0.497,0.35,0],[0.26,0.93,0.2,1],[0.61,0.06,0.24,1],[0.9,0.88,0.26,1],[0.15,0.7,0.3,1]],"e":[[2,3],[5,6],[7,8],[10,11],[13,14],[0,1],[1,2],[2,4],[4,5],[5,7],[7,9],[9,10],[10,12],[12,13],[13,15],[15,16],[16,17]]};
   var LOST = [0.391,0.329,0.462,0.401,0.505,0.449,0.45,0.727,0.464,0.8,0.412,0.475,0.378,0.394,0.612,0.449,0.544,0.721,0.789,0.967,0.407,0.493,0.371,0.451,0.579,0.395,0.529,0.43,0.914,0.975,0.594,0.427,0.331,0.474,0.525,0.352,0.443,0.404,0.701,0.362,0.613,0.395,0.333,0.449,0.394,0.496,0.446,0.454];
   var ROOMSTAR = [];
-  SHAPE.s.forEach(function (p, i) { if (p[3] !== 1 && ROOMSTAR.length < 7) ROOMSTAR.push(i); });
+  ROOMSTAR = [0, 2, 5, 7, 10, 13, 17];
 
   var look = 'night';
   var dayT = 0, dayX = 0, sinkT = 0, sinkX = 0;
@@ -76,8 +76,8 @@
   if (q.get('owner') === '1') owner = true;
   if (q.get('room')) { var ri = Math.max(0, Math.min(6, (parseInt(q.get('room'), 10) || 1) - 1)); dayT = dayX = ri; }
   if (q.get('reduce') === '1') reduced = true;
-  var navQ = (q.get('nav') || 'A').toUpperCase();
-  var nav = 'ABCD'.indexOf(navQ) < 0 ? 'A' : navQ;
+  var navQ = (q.get('nav') || 'D').toUpperCase();
+  var nav = 'ABCD'.indexOf(navQ) < 0 ? 'D' : navQ;
   var zoom = 1, zoomT = 1, listOn = false, quickOn = false, detentK = 0, wheelAcc = 0;
   var pts = {};
   var scene = { fg: 0, soft: 0, tall: 0, deep: 0 };
@@ -476,11 +476,13 @@
     ctx.arc(0, 0, r, ang + half, ang - half, true);
     ctx.closePath();
   }
+  /* one J moon, in the night room only (room 06, moon on the water). It fades with distance from that room. */
+  function moonRoomK() { var d = mod7(dayX), dist = Math.min(Math.abs(d - 5), 7 - Math.abs(d - 5)); return 1 - smooth(.3, 1, dist); }
   function drawMoon(e) {
     var d = mod7(dayX);
     var dusk = d > 4.25 && d < 5 ? smooth(4.25, 4.94, d) * .4 : 0;
     var night = d >= 5 && d < 6.2 ? 1 - smooth(5.55, 6.15, Math.min(d, 6.15)) : 0;
-    var a = Math.max(dusk, night) * (1 - e.cloud * .45) * (1 - e.sink);
+    var a = Math.max(dusk, night) * (1 - e.cloud * .45) * (1 - e.sink) * moonRoomK();
     if (a < .04) { ui.moon = null; return; }
     var r = 22 * (M / 800 + .6), x = W * .78 - lookX * 10, y = H * .12 + lookY * 6;
     cx.save(); cx.translate(x, y);
@@ -869,20 +871,13 @@
     for (y = -ts; y < H + ts; y += ts) for (x = -ts; x < W + ts; x += ts) cx.drawImage(tile, x - ox, y - oy);
     cx.restore();
     cx.imageSmoothingEnabled = true;
-    var nFleck = Math.round(FLECKS.length * clamp(bitFleck, 0, 1));
-    for (var fi = 0; fi < nFleck; fi++) {
-      var f = FLECKS[fi];
-      var fx = (f.u + Math.sin(drift * f.sp + f.ph) * .015) * W - lookX * 10;
-      var fy = (f.v + Math.cos(drift * f.sp * .8 + f.ph) * .012) * H - lookY * 7;
-      var fa = (.62 + .28 * Math.sin(drift * .5 + f.ph)) * k;
-      cx.fillStyle = rgba(f.rose, fa);
-      cx.fillRect(fx, fy, f.s, f.s);
-    }
+    var mk = moonRoomK();
     JMOONS.forEach(function (jm, i) {
+      if (i > 0 || mk < .02) return;
       var mx = (jm.u + Math.sin(drift * jm.sp + jm.ph) * .02) * W - lookX * (6 + i);
       var my = (jm.v + Math.cos(drift * jm.sp + jm.ph) * .015) * H - lookY * 5;
       var r = (10 + jm.s * 16) * (M / 800 + .55);
-      var a = (.55 + .2 * Math.sin(drift * .35 + jm.ph)) * k * (.45 + bitFleck * .4);
+      var a = (.55 + .2 * Math.sin(drift * .35 + jm.ph)) * k * mk;
       cx.save(); cx.translate(mx, my);
       cx.fillStyle = rgba([42, 40, 38], .22 * a);
       traceJ(cx, r * 1.04); cx.fill();
@@ -927,9 +922,10 @@
 
   function constBox() {
     var base = nav === 'C' ? 156 : 118;
-    var s = base + openK * Math.min(340, M * .55 - base);
-    var x = (nav === 'C' ? 78 : 92) - lookX * 10 + (reduced ? 0 : Math.cos(tAcc * .23) * 2);
-    var y = H - s - 22 - lookY * 8 + (reduced ? 0 : Math.sin(tAcc * .35) * 3);
+    var s = base + openK * Math.min(340, M * .8 - base);
+    var x0 = nav === 'C' ? 78 : 92, y0 = H - s - 22;
+    var x = x0 + (W * .5 - s * .5 - x0) * openK - lookX * 10 + (reduced ? 0 : Math.cos(tAcc * .23) * 2);
+    var y = y0 + (H * .46 - s * .5 - y0) * openK - lookY * 8 + (reduced ? 0 : Math.sin(tAcc * .35) * 3);
     return { x: x, y: y, s: s };
   }
   function drawConstellation() {
@@ -961,9 +957,10 @@
       var ri = ROOMSTAR.indexOf(i);
       if (ri >= 0 && openK > .45) {
         cx.font = '400 10px "Julius Sans One", Poppins, sans-serif';
-        cx.textAlign = 'left'; cx.textBaseline = 'middle';
+        var flip = p[0] + 12 + cx.measureText(PRE[ri].name).width > W - 8;
+        cx.textAlign = flip ? 'right' : 'left'; cx.textBaseline = 'middle';
         cx.fillStyle = col([232, 228, 220], .45 + openK * .5);
-        cx.fillText(PRE[ri].name, p[0] + 8, p[1]);
+        cx.fillText(PRE[ri].name, p[0] + (flip ? -8 : 8), p[1]);
       }
     });
   }
@@ -979,7 +976,9 @@
     if (nav === 'C' || nav === 'D') { ui.dial = null; return; }
     var g = dialGeom(); ui.dial = g;
     var d = mod7(dayX);
-    cx.globalAlpha = nav === 'A' ? .55 : 1;
+    var dialA = (nav === 'A' ? .55 : 1) * (1 - clamp(openK * 1.2, 0, 1));
+    if (dialA < .02) { ui.dial = null; return; }
+    cx.globalAlpha = dialA;
     cx.strokeStyle = col([232, 228, 220], .16);
     cx.lineWidth = 1; cx.beginPath(); cx.arc(g.x, g.y, g.rad, 0, 6.283); cx.stroke();
     if (nav === 'B' && detentK > .02) {
@@ -1044,8 +1043,7 @@
     cx.fillText('silent sounds of the in between', W / 2, H * .16);
     var d = mod7(dayX);
     for (var i = 0; i < 7; i++) {
-      var ang = -Math.PI / 2 + (i - 3) * .42, rad = Math.min(W, H) * .3;
-      var x = W / 2 + Math.sin(ang) * rad * 1.3, y = H * .52 + Math.cos(ang) * rad * .42;
+      var x = W / 2, y = H * .5 + (i - 3) * Math.min(46, H * .07);
       var on = Math.round(d) % 7 === i;
       cx.fillStyle = col([232, 228, 220], on ? .95 : .4);
       cx.font = (on ? '400 15px ' : '400 12px ') + '"Julius Sans One", Poppins, sans-serif';
@@ -1060,7 +1058,7 @@
     sinkX = toward(sinkX, nearer() === 4 ? sinkT : 0, dt, tau);
     lookX = toward(lookX, lookXT, dt, reduced ? .05 : .45);
     lookY = toward(lookY, lookYT, dt, reduced ? .05 : .45);
-    if (performance.now() > openUntil) openT = 0;
+    if (!hubHold && performance.now() > openUntil) openT = 0;
     var openGoal = nav === 'C' ? Math.max(openT, .28) : openT;
     openK = toward(openK, openGoal, dt, reduced ? .05 : .45);
     zoom = toward(zoom, zoomT, dt, reduced ? .08 : .38);
@@ -1090,6 +1088,7 @@
     inkCx = toward(inkCx, inkCt, dt, st);
     redK = toward(redK, family() ? 1 : 0, dt, st);
     bitK = toward(bitK, look === '1bit' ? 1 : 0, dt, st);
+    if (zoom < .999) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = look === '1bit' ? '#8E8E8C' : family() ? '#3a0806' : '#03050b'; cx.fillRect(0, 0, cv.width, cv.height); }
     cam();
     ui.moon = null; ui.water = null;
     drawWash(e); drawBed(); drawStars(e); drawClouds(e); drawRain(e); drawMoon(e); drawHaze(e);
@@ -1208,7 +1207,9 @@
     if (!a || !b) return 1;
     return Math.hypot(a.x - b.x, a.y - b.y) || 1;
   }
-  function openHub() { openT = 1; openUntil = performance.now() + 8000; overview = false; }
+  var hubHold = false;
+  function openHub() { openT = 1; hubHold = true; overview = false; }
+  function closeHub() { openT = 0; openUntil = 0; hubHold = false; }
   function goRoom(i) {
     i = ((i % 7) + 7) % 7;
     var here = mod7(dayT), base = dayT - here, target = base + i, diff = target - dayT;
@@ -1228,7 +1229,7 @@
     if (padOn) { closePad(); return; }
     if (tuneOn) { showTune(false); return; }
     if (zoomT > 1.08) { zoomT = 1; return; }
-    if (openT > .4 || openK > .55) { openT = 0; openUntil = 0; return; }
+    if (openT > .4 || openK > .55) { closeHub(); return; }
     if (overview) { overview = false; return; }
     openHub();
   }
@@ -1252,12 +1253,12 @@
     if (uiHit(e)) return;
     var w = toWorld(e.clientX, e.clientY), x = w.x, y = w.y, sx = e.clientX, sy = e.clientY;
     if (overview) {
-      var name = null;
-      ui.names.forEach(function (n) { if (Math.hypot(n.x - x, n.y - y) < 46) name = n; });
-      if (name) { dayT = name.i; overview = false; }
+      var name = null, nd = 46;
+      ui.names.forEach(function (n) { var dn = Math.hypot((n.x - x) * .35, n.y - y); if (dn < nd) { nd = dn; name = n; } });
+      if (name) goRoom(name.i);
+      overview = false;
       return;
     }
-    if (sx < 26) { drag = { kind: 'edge', sx: sx, sy: sy }; return; }
     var st = hitStar(x, y);
     if (st || (ui.box && x > ui.box.x && x < ui.box.x + ui.box.s && y > ui.box.y && y < ui.box.y + ui.box.s)) {
       drag = { kind: 'const', sx: sx, sy: sy, star: st }; openT = 1; openUntil = performance.now() + 2200; return;
@@ -1276,6 +1277,7 @@
       drag = { kind: 'dial', sx: sx, sy: sy, day: dayT, sink: sinkT, detent: Math.round(mod7(dayT)) };
       tuneEl.classList.add('away'); return;
     }
+    if (hubHold) { closeHub(); return; }
     var hy = ui.water ? ui.water[0] : H * .62;
     if (y > hy && y < H * .94 && Math.abs(x - W * .5) < W * .42) drops.push({ x: x, y: y, t: performance.now(), s: 1 });
     drag = { kind: 'look', sx: sx, sy: sy, lx: lookXT, ly: lookYT, day: dayT, sink: sinkT, room: nearer(), t: performance.now() };
@@ -1304,6 +1306,7 @@
     else if (drag.kind === 'look') {
       var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (drag.room === 4 && Math.abs(dy) > Math.abs(dx) + 8) sinkT = clamp(drag.sink + dy / 220, 0, 1);
+      else if (nav === 'D' && (drag.slide || Math.abs(dx) > Math.abs(dy) + 8)) { drag.slide = true; dayT = Math.round(drag.day) - clamp(dx / (W * .55), -1, 1); }
       else { lookXT = clamp(drag.lx + dx / 280, -1.2, 1.2); lookYT = clamp(drag.ly + dy / 280, -.8, .8); }
     } else if (drag.kind === 'const') { openT = 1; openUntil = performance.now() + 1800; }
   }
@@ -1321,15 +1324,15 @@
       if (st && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 18) {
         chime(392 + SHAPE.s[st.i][2] * 520);
         var ri = ROOMSTAR.indexOf(st.i);
-        if (ri >= 0) { goRoom(ri); openT = 0; openUntil = 0; }
+        if (ri >= 0) { goRoom(ri); closeHub(); }
       } else openUntil = performance.now() + (reduced ? 400 : 1700);
     } else if (d.kind === 'orb' && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8) chime(466);
     else if (d.kind === 'look') {
       var dx2 = e.clientX - d.sx, dy2 = e.clientY - d.sy, dt = performance.now() - d.t;
-      if (Math.abs(dx2) > 46 && Math.abs(dx2) > Math.abs(dy2) * 1.25 && dt < 740) {
+      if (nav === 'D' && Math.abs(dx2) > 46 && Math.abs(dx2) > Math.abs(dy2) * 1.25 && dt < 740) {
         dayT = Math.round(d.day) + (dx2 < 0 ? 1 : -1);
         lookXT = d.lx; lookYT = d.ly;
-      }
+      } else if (d.slide) dayT = Math.round(dayT);
     }
   }
   window.addEventListener('pointerdown', down);
@@ -1488,6 +1491,7 @@
       if (nm && nm.textContent !== c.name) nm.textContent = c.name;
     }
     chromeRoom = n;
+    document.getElementById('back').classList.toggle('rest', !(padOn || tuneOn || listOn || quickOn || overview || hubHold || zoomT > 1.08 || (window.ISOPlayer && ISOPlayer.on())));
   }
   function saveCopy() {
     var i = nearer(), all = {};
@@ -1508,7 +1512,7 @@
   (function wireCap() {
     var cap = document.getElementById('slideCap'), hold = 0, x0 = 0, y0 = 0;
     cap.addEventListener('pointerdown', function (e) {
-      if (capEdit) return;
+      if (capEdit || !owner) return;
       e.stopPropagation();
       x0 = e.clientX; y0 = e.clientY;
       var t0 = performance.now();

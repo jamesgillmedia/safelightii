@@ -7,7 +7,7 @@ The sky, the seven rooms, and the corner constellation are the rooms build.
 The archive (photos, films, clips, treatments, the water depth) is the field rooms player.
 1bit lays a paper field over the living sky. Bright and contrast are the round dials.
 
-Nav options, in the corner pill, also ?nav=A ?nav=B ?nav=C ?nav=D
+Nav options, in the corner pill, also ?nav=A ?nav=B ?nav=C ?nav=D (D is the default)
   A  tap a room. the dial is only a picture.
   B  drag the dial. it snaps, and ticks.
   C  tap the corner stars. dials are bright and contrast.
