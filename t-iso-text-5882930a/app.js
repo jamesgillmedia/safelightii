@@ -1,8 +1,8 @@
-/* Application text: reads content.json, keeps edits in this browser only (localStorage). No network beyond the one local file. */
+/* Application text. The wording lives in content.json (a copy is also in #seed, so the page still opens if that file cannot be fetched). Edits stay in this browser. A saved copy is used only when its version matches content.json. */
 (function () {
   'use strict';
 
-  var KEY = 'tisotext:v1', MODE_KEY = 'tisotext:mode', HOLD_MS = 1000;
+  var STORE = 'tisotext:v2', MODE_KEY = 'tisotext:mode', HOLD_MS = 1000;
   var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
   var C = null, sections = [], byId = {};
@@ -23,6 +23,8 @@
 
   /* ---------- grain: scattered by hand-ish rules, not a regular pattern ---------- */
   (function grain() {
+    try { drawGrain(); } catch (e) {}
+    function drawGrain() {
     var n = 512, c = document.createElement('canvas'), g, im, d, i, x, y, s = 0x2f6b9d1;
     c.width = c.height = n; g = c.getContext('2d'); if (!g) return;
     function rnd() { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -41,20 +43,31 @@
     }
     g.putImageData(im, 0, 0);
     var url = 'url(' + c.toDataURL('image/png') + ')', gr = $('grain');
+    if (!gr) return;
     gr.style.webkitMaskImage = url; gr.style.maskImage = url;
+    }
   })();
 
   /* ---------- storage ---------- */
   function hash(str) { var h = 5381, i; for (i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h >>> 0); }
-  function load() {
+  function loadStore(version) {
+    edits = {}; stale = {};
+    try { localStorage.removeItem('tisotext:v1'); } catch (e) {}
+    var raw;
+    try { raw = localStorage.getItem(STORE); }
+    catch (e) { storageOk = false; return; }
+    if (raw == null || raw === '') return;
     try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) { var o = JSON.parse(raw); edits = o.edits || {}; stale = o.stale || {}; }
-    } catch (e) { storageOk = false; }
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || o.v !== version || !o.edits || typeof o.edits !== 'object') return;
+      edits = o.edits;
+      stale = (o.stale && typeof o.stale === 'object') ? o.stale : {};
+    } catch (e) { edits = {}; stale = {}; }
   }
   function writeNow() {
     saveTimer = 0;
-    try { localStorage.setItem(KEY, JSON.stringify({ edits: edits, stale: stale })); storageOk = true; flashSaved(true); }
+    if (!C) return;
+    try { localStorage.setItem(STORE, JSON.stringify({ v: C.version || 0, edits: edits, stale: stale })); storageOk = true; flashSaved(true); }
     catch (e) { storageOk = false; flashSaved(false); }
   }
   function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(writeNow, 250); }
@@ -76,14 +89,30 @@
   function clean(t) {
     return t.replace(MARK, '').replace(/[ \t]+$/gm, '').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
   }
+  function isLead(s) { return !!(s && (s.role === 'title' || s.id === 'title-block')); }
   function fileText(kind) {
-    var out = [], head = C.title || 'Application text';
-    if (kind === 'md') out.push('# ' + head);
-    else out.push(head);
-    sections.forEach(function (s) { out.push((kind === 'md' ? '## ' : '') + s.title, current(s.id).trim()); });
+    var out = [], i, s, lead = null;
+    for (i = 0; i < sections.length; i++) if (isLead(sections[i])) { lead = sections[i]; break; }
+    var head = (lead && lead.title) || (C && C.title) || '';
+    out.push(kind === 'md' ? '# ' + head : head);
+    if (lead) { var b = current(lead.id).trim(); if (b) out.push(b); }
+    else if (C && C.subtitle) out.push(C.subtitle);
+    for (i = 0; i < sections.length; i++) {
+      s = sections[i]; if (s === lead) continue;
+      out.push((kind === 'md' ? '## ' : '') + s.title, current(s.id).trim());
+    }
     return out.join('\n\n') + '\n';
   }
-  function allClean() { return sections.map(function (s) { return s.title + '\n\n' + clean(current(s.id)); }).join('\n\n\n') + '\n'; }
+  function allClean() {
+    var out = [], i, s, lead = null;
+    for (i = 0; i < sections.length; i++) if (isLead(sections[i])) { lead = sections[i]; break; }
+    for (i = 0; i < sections.length; i++) {
+      s = sections[i];
+      var body = clean(current(s.id));
+      out.push(s === lead ? (s.title + (body ? '\n\n' + body : '')) : (s.title + '\n\n' + body));
+    }
+    return out.join('\n\n\n') + '\n';
+  }
 
   /* ---------- feedback ---------- */
   function toast(msg, undo) {
@@ -203,12 +232,19 @@
         '<p class="stale" hidden>Your earlier edit was kept because the original text changed. <button type="button" data-a="restore">Restore it</button></p>' +
         '<div class="acts"><button type="button" class="act" data-a="copy">Copy</button><button type="button" class="act hold" data-a="reset">Reset section to original</button><span class="tag">Edited</span></div>';
       a.innerHTML = h;
-      a.querySelector('h2').textContent = s.title;
+      var h2 = a.querySelector('h2');
+      if (s.role === 'title') {
+        a.classList.add('is-title');
+        var mk = document.createElement('span'); mk.className = 'mark'; mk.setAttribute('aria-hidden', 'true');
+        var tx = document.createElement('span'); tx.className = 'h2t'; tx.textContent = s.title;
+        h2.appendChild(mk); h2.appendChild(tx);
+      } else h2.textContent = s.title;
       if (s.help) a.querySelector('.help').textContent = s.help;
       s.el = a; s.count = a.querySelector('.count'); s.meter = a.querySelector('.meter'); s.meterFill = s.meter && s.meter.firstChild;
       s.read = a.querySelector('.read'); s.ta = a.querySelector('.ta'); s.stale = a.querySelector('.stale'); s.reset = a.querySelector('[data-a="reset"]');
       s.read.setAttribute('aria-label', s.title);
-      host.appendChild(a);
+      if (s.role === 'title') { a.querySelector('.body').after(s.count); $('title-slot').appendChild(a); }
+      else host.appendChild(a);
 
       a.querySelector('.body').addEventListener('click', function (e) { if (window.getSelection && String(window.getSelection())) return; enterEdit(s, offsetAt(s, e.clientX, e.clientY)); });
       s.read.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterEdit(s); } });
@@ -289,21 +325,54 @@
   }
 
   /* ---------- start ---------- */
-  function fail(msg) { var m = $('msg'); m.textContent = msg; m.hidden = false; $('app').classList.add('ready'); }
-  els.saved = $('saved'); els.toast = $('toast'); els.file = $('file'); els.changes = $('changes'); els.sections = $('sections');
-  load();
-  fetch('content.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (c) {
-    C = c; sections = (c.sections || []).map(function (s) { s.body = String(s.body || ''); s.title = String(s.title || s.id); s.limit = +s.limit > 0 ? +s.limit : 0; s.limitUnit = s.limitUnit === 'words' ? 'words' : 'characters'; byId[s.id] = s; return s; });
-    $('title').textContent = c.title || 'Application text'; $('sub').textContent = c.subtitle || ''; if (!c.subtitle) $('sub').parentNode.hidden = true;
-    document.title = c.title || 'Application text';
+  var toolsWired = false, booted = false, shown = '';
+  function fail(msg) { var m = $('msg'); if (!m) return; m.textContent = msg; m.hidden = false; var app = $('app'); if (app) { app.classList.add('ready'); app.style.opacity = '1'; } }
+  function fingerprint(c) {
+    return String(c && c.version || 0) + '\n' + ((c && c.sections) || []).map(function (s) { return s.id + '\n' + s.title + '\n' + String(s.body || ''); }).join('\n');
+  }
+  function readSeed() {
+    var el = $('seed'); if (!el || !el.textContent.trim()) return null;
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+  function applyContent(c) {
+    C = c; C.version = +c.version || 0; byId = {};
+    sections = (c.sections || []).map(function (s) {
+      s.body = String(s.body || ''); s.title = String(s.title || s.id || '');
+      s.limit = +s.limit > 0 ? +s.limit : 0; s.limitUnit = s.limitUnit === 'words' ? 'words' : 'characters';
+      byId[s.id] = s; return s;
+    });
+    loadStore(C.version);
+    Object.keys(edits).forEach(function (id) { if (!byId[id]) delete edits[id]; });
+    Object.keys(stale).forEach(function (id) { if (!byId[id]) delete stale[id]; });
     sections.forEach(function (s) {
       var e = edits[s.id];
-      if (e && e.b !== hash(s.body)) { stale[s.id] = e.t; delete edits[s.id]; }
+      if (e && e.b !== hash(s.body)) { if (e.t != null) stale[s.id] = e.t; delete edits[s.id]; }
     });
-    build(); wireTools(); updateChangesCount();
+    document.title = c.title || (sections[0] && sections[0].title) || document.title;
+    $('title-slot').textContent = ''; $('sections').textContent = '';
+    build();
+    if (!toolsWired) { wireTools(); toolsWired = true; }
+    updateChangesCount();
     if (!storageOk) flashSaved(false);
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('app').classList.add('ready'); }); });
+  }
+  function boot(c) {
+    if (!c || !c.sections || !c.sections.length) return false;
+    try { applyContent(c); shown = fingerprint(c); booted = true; return true; } catch (e) { return false; }
+  }
+  function untouched() { return !saveTimer && !Object.keys(edits).length && !document.querySelector('.editing'); }
+  els.saved = $('saved'); els.toast = $('toast'); els.file = $('file'); els.changes = $('changes'); els.sections = $('sections');
+  var seed = readSeed();
+  if (seed) boot(seed);
+  fetch('content.json?v=' + ((seed && seed.version) || 2), { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }).then(function (c) {
+    if (!c || !c.sections || !c.sections.length) throw new Error('empty');
+    var fp = fingerprint(c), seedV = seed && +seed.version || 0, fileV = +c.version || 0;
+    if (!booted) { if (!boot(c)) fail('The text could not be read.'); return; }
+    if (fileV >= seedV && fp !== shown && untouched()) boot(c);
   }).catch(function () {
-    fail('content.json could not be read. Open this folder through a web server rather than as a file.');
+    if (!booted) fail('The text could not be read. Open this folder through a web server rather than as a file.');
   });
 })();

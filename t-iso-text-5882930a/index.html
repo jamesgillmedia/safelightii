@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:,">
-<title>Application text</title>
+<title>silent sounds of the in between</title>
 <style>
   html { background: #0e0d0b; color: #ebe3d1; }
   html:where([data-mode="red"]) { background: #090203; color: #d9625b; }
@@ -21,6 +21,10 @@
     document.documentElement.setAttribute('data-mode', m);
     document.querySelector('meta[name="theme-color"]').setAttribute('content', m === 'red' ? '#090203' : '#0e0d0b');
   })();
+  window.onerror = function () {
+    var app = document.getElementById('app');
+    if (app) { app.classList.add('ready'); app.style.opacity = '1'; }
+  };
 </script>
 <link rel="preload" href="fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
@@ -39,9 +43,9 @@
   </header>
 
   <div class="page">
-    <div class="head">
-      <p class="line"><span class="mark" aria-hidden="true"></span><span id="sub"></span></p>
-      <h1 id="title">Application text</h1>
+    <div id="title-slot">
+      <h1 id="title">silent sounds of the in between</h1>
+      <p class="lead">Gill James (he/him) · Indigenous Screen Office · Interactive &amp; Immersive · Development</p>
     </div>
 
     <div class="tools" role="group" aria-label="Whole application">
@@ -60,6 +64,89 @@
 <p class="msg" id="msg" hidden></p>
 <input type="file" id="file" accept=".md,.txt,text/plain,text/markdown" hidden>
 <noscript><p style="font:300 15px sans-serif;padding:24px">This page needs scripts on.</p></noscript>
+<script type="application/json" id="seed">{
+  "version": 2,
+  "title": "silent sounds of the in between",
+  "subtitle": "Gill James (he/him) · Indigenous Screen Office · Interactive & Immersive · Development",
+  "sections": [
+    {
+      "id": "title-block",
+      "title": "silent sounds of the in between",
+      "body": "Gill James (he/him) · Indigenous Screen Office · Interactive & Immersive · Development",
+      "role": "title"
+    },
+    {
+      "id": "one-line",
+      "title": "1. One line",
+      "body": "An app of rooms made from field recordings of one place near my home. You open it and that's all there is, and it just makes sense."
+    },
+    {
+      "id": "format",
+      "title": "2. Format and length",
+      "body": "Interactive app for phone and desktop, with headphones. One seamless space: six rooms, then White Noise. A visit runs about 20 to 40 minutes, and it can stay open as long as you like. It is not a video. Nothing moves unless the visitor does."
+    },
+    {
+      "id": "story",
+      "title": "3. Story and creative approach",
+      "body": "I record one place near home, the same ground from first light to night. Misty forest in the morning. Rain on the window. Wind and open light. The shoreline. Water at dusk, from the surface to under. Moon-water at night. Then White Noise, where the rooms fall away and only a soft bed is left.\n\nThe rooms are made up or real audio field recordings and captured environment that we make in software to be our rooms. Each room is an audio-visual environment: field recordings, real or composed from real recordings, plus the place itself, captured with ii capture, 3D scans or motion capture. You move through it and shape it.\n\nEvery room has our environmental controls: environment, lighting, atmosphere (rain, clouds, haze, dust), foreground, light and the sound bed. One light dial moves the day.\n\nAnd every room has the magic: ripples you feel when you touch, slow eased ramps, the sky player and the feel of the sound sky, and our two modes, 1bit ᑕᐣᓯ and red mode.\n\nEach room is its own place. Nothing in a room is borrowed from somewhere else: the ground, the trees, the water and the sound are the real ones, captured and recorded there.\n\nIt's about the silent sounds of the in between: the quiet before rain, the hush under water, the space between one sound and the next. Water interests me greatly, and it is one room. The project is the land, the people and the place."
+    },
+    {
+      "id": "vision",
+      "title": "4. Creative vision and what is new",
+      "body": "Real or not at all. Every sound is a field recording I make on this land. Every picture comes from my own photography and capture of the same place. This is markrealism, a style of art by the catagory.\n\nThe app has two looks only: 1bit ᑕᐣᓯ (two tones of one colour, hand-made, in the ii style) and red mode (safelight red on dark).\n\nWhat is new: field recordings of real local land, and captured environment, made in software into rooms you can tune for environment, light and atmosphere, with our magic in every room, in one seamless app, with my own capture tools behind it."
+    },
+    {
+      "id": "relationality",
+      "title": "5. Relationality, context and accountability",
+      "body": "I'm Gill James, he/him, Two-Spirit, Norway House Cree Nation. I live in Vancouver as a guest on Musqueam, Squamish and Tsleil-Waututh lands.\n\nThis work is about deepening connection to the land and my people, and integrating with local community and place. I listen first. I record as a guest, and I ask before I record on any land. Where a place has knowledge keepers, I work with them, and I credit and pay for knowledge that is shared.\n\nMy grandfather was a fine artist who worked in pencil and graphite. His mask sketch is a quiet reference for the texture and tone of these rooms. Made to be silenced, he never looked back. And in between the silence he found the work had waited. In time, it was there."
+    },
+    {
+      "id": "community",
+      "title": "6. Community engagement and benefit",
+      "body": "Local people shape it. I invite community members, including Indigenous testers, to listen and test at two points in the work, and they are paid an honorarium. I share the recordings back with the people and places they come from. When development is done, people here can open the app for free on their phones.\n\nLetters of support: [to confirm]"
+    },
+    {
+      "id": "audience",
+      "title": "7. Audience and where it goes",
+      "body": "It's for anyone who wants a quiet place to listen: on a phone with headphones, on a desktop, and in small listening sessions. After development, the plan is a public release of the app and an installed listening room at a local venue or festival."
+    },
+    {
+      "id": "exists",
+      "title": "8. What already exists (proof, not costed)",
+      "body": "Already built, as past work: atmosphere with live tune controls, moon-water light, a sound sky, White Noise (my earlier sound work), and an archival player from my film work. My film work as a cinematographer is the proof that I'm capable: I've led camera, light and crews on location in forest and snow. Together these show I can build what I'm proposing. Everything else here is the art: the rooms, their sound, light, atmosphere, controls and magic. They are not costed here. This is its own project, with its own deliverables and its own weeks, separate from my Canada Council work."
+    },
+    {
+      "id": "builds",
+      "title": "9. What this request builds",
+      "body": "One room engine. Four recorded rooms built to test: misty forest with rain on the window, shoreline and water, night and moon-water, and the open light between them, each with our environmental controls and magic. One motion capture and 3D scan test with ii tools, inside a room. Two rounds of testing. A walkthrough video and a production plan."
+    },
+    {
+      "id": "team",
+      "title": "10. Team",
+      "body": "Gill James: lead artist, field recordist, director and builder. A developer for 12 days. A sound assistant for field recording, 55 hours. Paid testers. Roles are hired Indigenous-first."
+    },
+    {
+      "id": "budget",
+      "title": "11. Budget · $49,924",
+      "body": "- Gill James, 216 h at $125/h($1,000 a day, 27 days): room engine 45 h, misty forest and rain rooms 60 h, shoreline and water room 32 h, night and moon-water room 32 h, capture test 20 h, testing 15 h, documentation 12 h. $27,000\n- Developer, 9 days build and 3 days QA at $519 a day. $6,228\n- Sound assistant, field recording only, 55 h at $60/h. $3,300\n- Testers and community honoraria. $2,760\n- Software and test devices. $2,760\n- Local transport to recording sites. $1,380\n- Field-recording gear, $4,000: Sound Devices MixPre-6 II recorder $1,685; RØDE NT-SF1 ambisonic microphone $1,599; Aquarian H2a-XLR hydrophone about $400; cables, cards and wind protection about $316.\n- Subtotal $47,428. Contingency $2,496 (under 5%). Total $49,924."
+    },
+    {
+      "id": "schedule",
+      "title": "12. Schedule · nine months from contract signing",
+      "body": "Planned start June 1, 2027. No costs before the contract.\n- Month 1: permissions, gear, room engine\n- Months 2 to 3: shoreline and water room (summer recording)\n- Month 4: misty forest at first light (late-summer mornings), capture test with ii tools\n- Months 5 to 6: rain on the window (rain season), first round of testing\n- Month 7: night and moon-water room\n- Month 8: hardening, QA, second round of testing\n- Month 9: walkthrough video and production plan"
+    },
+    {
+      "id": "rights",
+      "title": "13. Rights and AI",
+      "body": "I own my field recordings, film, stills, photographs and code. Everything shown is my own work. No AI is used to make the sounds or pictures in this work."
+    },
+    {
+      "id": "bio",
+      "title": "14. Bio",
+      "body": "Gill James (he/him) is a Two-Spirit artist from Norway House Cree Nation, living in Vancouver as a guest on Musqueam, Squamish and Tsleil-Waututh lands. He works in film, photography, sound, light and made objects. As a cinematographer, his work on One With the Devil received the CSC Student Cinematography Award and the Leo Award for Best Cinematography in a Short Drama (2015). His Spirit Eye concept was recognized with Best Public Art Concept and Council's Choice within the BIDC Public Art Intensive. He makes music with Lost Coffee and builds his own interactive tools, ii."
+    }
+  ]
+}</script>
 <script src="app.js"></script>
 </body>
 </html>
