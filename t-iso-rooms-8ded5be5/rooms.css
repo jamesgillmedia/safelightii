@@ -1,0 +1,52 @@
+@font-face { font-family: Poppins; font-weight: 300; font-display: swap; src: url("../fonts/poppins-300.woff2") format("woff2"); }
+@font-face { font-family: "Julius Sans One"; font-display: swap; src: url("../fonts/julius-sans-one.woff2") format("woff2"); }
+
+:root {
+  --ink: #e8e4dc;
+  --ground: #03050b;
+  --glass: rgba(6, 10, 18, .34);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink);
+  font: 300 14px/1.4 Poppins, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; touch-action: none; }
+html.red { --ink: #d23a2a; --ground: #3a0806; --glass: rgba(58, 8, 6, .42); }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); }
+
+#mark, #reddot { position: fixed; z-index: 4; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
+#mark { top: calc(8px + var(--sat)); left: 10px; }
+#mark svg { width: 28px; height: 28px; fill: currentColor; opacity: .72; }
+#reddot { top: calc(12px + var(--sat)); right: 12px; }
+#reddot::before { content: ""; position: absolute; left: 16px; top: 16px; width: 11px; height: 11px; border-radius: 50%;
+  background: #55daa1; box-shadow: 0 0 0 1px rgba(3, 5, 11, .4); }
+html.red #reddot::before { box-shadow: 0 0 0 1px rgba(58, 8, 6, .5); }
+
+#tune { position: fixed; z-index: 5; left: 50%; bottom: calc(22px + var(--sab)); transform: translateX(-50%);
+  width: min(420px, calc(100% - 28px)); max-height: min(62vh, 520px); overflow: auto; padding: 16px 16px 12px;
+  border-radius: 18px; background: var(--glass); color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(232, 228, 220, .08);
+  opacity: 1; transition: opacity .7s ease; }
+html.red #tune { box-shadow: inset 0 0 0 1px rgba(210, 58, 42, .18); }
+#tune.away { opacity: 0; pointer-events: none; }
+#tune h2 { margin: 0 0 8px; font: 400 11px/1.2 "Julius Sans One", Poppins, sans-serif; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; opacity: .7; }
+#tune .row { display: flex; align-items: center; gap: 10px; min-height: 28px; margin: 2px 0; }
+#tune .row span { width: 78px; flex: none; font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .62; }
+#tune .togs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+#tune .togs button, #tune .who button { font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: inherit; background: none; border: 0; padding: 6px 2px; opacity: .4; }
+#tune .togs button.on, #tune .who button.on { opacity: .9; }
+#tune details { margin-top: 8px; }
+#tune summary { font: 400 10px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .16em; text-transform: uppercase; opacity: .55; cursor: pointer; }
+#tune .stub { opacity: .35; font-size: 11px; margin: 8px 0 0; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 22px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: transparent; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: currentColor; opacity: .35; }
+input[type=range]:active::-webkit-slider-runnable-track { background: color-mix(in srgb, currentColor 18%, transparent); }
+input[type=range]:active::-webkit-slider-thumb { opacity: 1; }
+input[type=range]::-moz-range-track { height: 1px; background: transparent; border: 0; }
+input[type=range]::-moz-range-thumb { width: 7px; height: 7px; border: 0; border-radius: 50%; background: currentColor; opacity: .35; }
+input[type=range]:active::-moz-range-track { background: color-mix(in srgb, currentColor 18%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  #tune { transition: none; }
+}

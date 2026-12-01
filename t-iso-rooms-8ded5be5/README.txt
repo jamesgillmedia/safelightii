@@ -1,0 +1,15 @@
+silent sounds of the in between
+A preview of seven immersive rooms. Not indexed.
+
+Live, for this commit: the rawcdn.githack URL in the pull request.
+
+Night is the default, and it uses the ii sky drawing (hard star squares, soft glow
+plus a hard core, 1px hairlines, the haze, dust, rain, fog and cloud bed, touch
+ripples, the moon on the water). Red mode is safelight red. A third look, "1bit",
+is a stub and stays off until Gill's white 80s reference arrives.
+
+Field recordings are not fetched. The slots are named in app.js as FIELD.
+Drop a file in later and pass it to ISO.loadField(id, arrayBuffer). Until then
+each room layers its own noise on the White Noise bed.
+
+Nothing else in the repository is part of this preview.

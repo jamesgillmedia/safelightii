@@ -1,0 +1,889 @@
+/* silent sounds of the in between.
+   The drawing and the bed are ported from the ii sky (js/sky.js) and White Noise (js/noise.js):
+   hard star squares, sdot glow plus a hard core, 1px hairlines, haze sheets, fog banks,
+   dust, rain streaks, cloud, touch ripples, the moon, and the pink/brown/white bed.
+   A third look, "1bit", is named and left off. Gill's white 80s reference is not in yet. */
+(function () {
+  'use strict';
+
+  var cv = document.getElementById('sky'), cx = cv.getContext('2d', { alpha: false });
+  var tuneEl = document.getElementById('tune'), markEl = document.getElementById('mark'), redEl = document.getElementById('reddot');
+  var W = 1, H = 1, DPR = 1, M = 1;
+  var reduced = false;
+  try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function smooth(a, b, v) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
+  function ease(u) { u = clamp(u, 0, 1); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function lum(c) { return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function toward(cur, to, dt, tau) { return reduced ? to : cur + (to - cur) * (1 - Math.exp(-dt / tau)); }
+  function mod7(v) { return ((v % 7) + 7) % 7; }
+  function rndf(sd) { return function () { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; }; }
+
+  /* ii washes, js/sky.js WASH */
+  var WASH = [
+    [-90, '#04070b', '#070d18', '#121c2e'], [-12, '#05090f', '#0a1222', '#1a2540'],
+    [-6, '#08101e', '#1a2440', '#4a3a58'], [-2, '#0d1628', '#2b3352', '#9a5a4c'],
+    [1, '#142240', '#3a4466', '#d08848'], [6, '#18263f', '#3a4c68', '#a8825e'],
+    [14, '#1b2b44', '#3f5672', '#71859a'], [90, '#1e3150', '#46607e', '#7d90a4']
+  ].map(function (r) { return [r[0], hex(r[1]), hex(r[2]), hex(r[3])]; });
+  function washAt(alt) {
+    for (var i = 1; i < WASH.length; i++) if (alt <= WASH[i][0]) {
+      var a = WASH[i - 1], b = WASH[i], t = (alt - a[0]) / (b[0] - a[0]);
+      return [mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t)];
+    }
+    return [WASH[7][1], WASH[7][2], WASH[7][3]];
+  }
+
+  /* Gill's presets. First load, and every arrival, starts here. */
+  var PRE = [
+    { id: '01', name: 'misty forest', when: 'first light', sun: -4, rain: .08, cloud: .62, haze: .9, dust: .12, fog: .78, wind: .12, fg: .95, water: .12, bed: 1.05, warm: .58, level: .4, layer: 'mist' },
+    { id: '02', name: 'rain on the window', when: 'morning grey', sun: 9, rain: .92, cloud: .98, haze: .45, dust: .04, fog: .3, wind: .18, fg: .85, water: .02, bed: 1.35, warm: .42, level: .46, layer: 'glass' },
+    { id: '03', name: 'wind', when: 'late morning', sun: 24, rain: 0, cloud: .5, haze: .16, dust: .62, fog: .04, wind: .92, fg: .8, water: 0, bed: .65, warm: .22, level: .38, layer: 'wind' },
+    { id: '04', name: 'shoreline', when: 'midday', sun: 46, rain: 0, cloud: .28, haze: .14, dust: .18, fog: .06, wind: .32, fg: .55, water: .9, bed: .85, warm: .28, level: .4, layer: 'lap' },
+    { id: '05', name: 'water', when: 'surface to under', sun: 34, rain: 0, cloud: .34, haze: .2, dust: .08, fog: .1, wind: .16, fg: .25, water: 1, bed: 1, warm: .34, level: .42, layer: 'lap' },
+    { id: '06', name: 'night sky', when: 'moon on the water', sun: -26, rain: .12, cloud: .32, haze: .18, dust: .4, fog: .1, wind: .1, fg: .4, water: 1, bed: 1.15, warm: .5, level: .34, layer: 'night' },
+    { id: '07', name: 'white noise', when: 'the rooms fall away', sun: -16, rain: 0, cloud: .06, haze: .1, dust: .06, fog: .04, wind: 0, fg: 0, water: 0, bed: 1, warm: .35, level: .5, layer: 'bed' }
+  ];
+  /* Field recordings, later. Named slots only: nothing is fetched, so a missing file cannot 404.
+     Pass a decoded buffer to ISO.loadField(id, audioBuffer) when a recording exists. */
+  var FIELD = {
+    '01': 'audio/01-misty-forest.wav', '02': 'audio/02-rain-on-glass.wav', '03': 'audio/03-wind.wav',
+    '04': 'audio/04-shore.wav', '05': 'audio/05-water.wav', '06': 'audio/06-night-water.wav', '07': 'audio/07-white-noise.wav'
+  };
+  var fieldBuf = {};
+
+  /* ii sound sky, js/player-data.js. Stars with a 1 in the fourth place are the quiet ones. */
+  var SHAPE = {"s":[[0.058,0.493,0.35,0],[0.143,0.434,0.45,0],[0.195,0.295,0.63,0],[0.186,0.645,0.45,0],[0.282,0.392,0.53,0],[0.338,0.216,0.8,0],[0.347,0.763,0.55,0],[0.441,0.135,0.92,0],[0.442,0.812,0.62,0],[0.498,0.253,0.71,0],[0.567,0.183,0.86,0],[0.57,0.827,0.58,0],[0.659,0.355,0.57,0],[0.718,0.259,0.66,0],[0.719,0.711,0.47,0],[0.807,0.434,0.44,0],[0.886,0.419,0.5,0],[0.941,0.497,0.35,0],[0.26,0.93,0.2,1],[0.61,0.06,0.24,1],[0.9,0.88,0.26,1],[0.15,0.7,0.3,1]],"e":[[2,3],[5,6],[7,8],[10,11],[13,14],[0,1],[1,2],[2,4],[4,5],[5,7],[7,9],[9,10],[10,12],[12,13],[13,15],[15,16],[16,17]]};
+  var LOST = [0.391,0.329,0.462,0.401,0.505,0.449,0.45,0.727,0.464,0.8,0.412,0.475,0.378,0.394,0.612,0.449,0.544,0.721,0.789,0.967,0.407,0.493,0.371,0.451,0.579,0.395,0.529,0.43,0.914,0.975,0.594,0.427,0.331,0.474,0.525,0.352,0.443,0.404,0.701,0.362,0.613,0.395,0.333,0.449,0.394,0.496,0.446,0.454];
+
+  var look = 'night';
+  var dayT = 0, dayX = 0, sinkT = 0, sinkX = 0;
+  var lookX = 0, lookY = 0, lookXT = 0, lookYT = 0;
+  var openK = 0, openT = 0, openUntil = 0;
+  var orbAng = 0;
+  var overview = false, tuneOn = false, owner = false;
+  var atmo = 1;
+  var toggles = { rain: true, cloud: true, haze: true, dust: true, fog: true, fg: true };
+  var over = null;
+  var tAcc = 0, last = 0;
+  var ui = { dial: null, orb: null, box: null, stars: [], names: [] };
+  var q = new URLSearchParams(location.search);
+  if (q.get('owner') === '1') owner = true;
+  if (q.get('room')) { var ri = Math.max(0, Math.min(6, (parseInt(q.get('room'), 10) || 1) - 1)); dayT = dayX = ri; }
+  if (q.get('reduce') === '1') reduced = true;
+
+  function paintLook() {
+    document.documentElement.classList.toggle('red', look === 'red');
+    redEl.setAttribute('aria-pressed', look === 'red' ? 'true' : 'false');
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', look === 'red' ? '#3a0806' : '#03050b');
+  }
+  /* 1bit stays off. The white 80s drawing (black ink on white, Memphis confetti) waits on the reference. */
+  function setLook(id) {
+    if (id === '1bit') return false;
+    if (id !== 'night' && id !== 'red') return false;
+    look = id; paintLook(); return true;
+  }
+  function col(rgb, a) {
+    var c = rgb;
+    if (look === 'red') {
+      var L = lum(rgb) / 255, lo = [58, 8, 6], mid = [138, 20, 16], hi = [210, 58, 42];
+      c = L < .5 ? mix(lo, mid, L * 2) : mix(mid, hi, (L - .5) * 2);
+    }
+    return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + clamp(a, 0, 1).toFixed(3) + ')';
+  }
+
+  function nearer() { var d = mod7(dayX); return Math.round(d) % 7; }
+  function envNow() {
+    var d = mod7(dayX), i = Math.floor(d) % 7, f = d - Math.floor(d), a = PRE[i], b = PRE[(i + 1) % 7];
+    function L(k) { return a[k] + (b[k] - a[k]) * f; }
+    var nr = nearer(), dist = Math.min(Math.abs(d - 4), 7 - Math.abs(d - 4));
+    var o = {
+      i: i, f: f, id: nr === i || f < .5 ? a.id : b.id, name: (f < .5 ? a : b).name, when: (f < .5 ? a : b).when,
+      layer: (f < .5 ? a : b).layer, sun: L('sun'), rain: L('rain'), cloud: L('cloud'), haze: L('haze'),
+      dust: L('dust'), fog: L('fog'), wind: L('wind'), fg: L('fg'), water: L('water'),
+      bed: L('bed'), warm: L('warm'), level: L('level'), sink: sinkX * Math.max(0, 1 - dist)
+    };
+    if (o.sink > .55) o.layer = 'under';
+    ['rain', 'cloud', 'haze', 'dust', 'fog', 'fg'].forEach(function (k) {
+      if (over && over.room === nr && over[k] != null) o[k] = over[k];
+      else o[k] *= (toggles[k] === false ? 0 : 1) * atmo;
+    });
+    if (owner && over && over.room === nr) {
+      ['sun', 'wind', 'warm', 'level', 'bed'].forEach(function (k) { if (over[k] != null) o[k] = over[k]; });
+    }
+    o.room = nr;
+    return o;
+  }
+
+  /* ---------- White Noise bed, ported from js/noise.js (Kellet pink, leaky brown, seamed loops) ---------- */
+  var ac = null, master = null, lp = null, beds = [], layers = {}, layerNow = '', audioOn = false, recDest = null, recOrder = null, recBits = [];
+  function seam(d, sr) {
+    var n = Math.min(d.length >> 2, Math.round(sr * .08)), L = d.length - n, i;
+    for (i = 0; i < n; i++) { var u = i / n, a = Math.sin(u * Math.PI / 2), b = Math.cos(u * Math.PI / 2); d[i] = d[i] * a + d[L + i] * b; }
+    return L;
+  }
+  function toBuf(d) {
+    var L = seam(d, ac.sampleRate), rms = 0, i, peak = 0;
+    for (i = 0; i < L; i++) rms += d[i] * d[i];
+    rms = Math.sqrt(rms / L) || 1;
+    var k = .11 / rms;
+    for (i = 0; i < L; i++) { d[i] *= k; if (Math.abs(d[i]) > peak) peak = Math.abs(d[i]); }
+    var buf = ac.createBuffer(1, L, ac.sampleRate); buf.getChannelData(0).set(d.subarray(0, L)); return buf;
+  }
+  function make(kind, secs) {
+    var sr = ac.sampleRate, n = Math.round(secs * sr), d = new Float32Array(n), i, w;
+    if (kind === 0) for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    else if (kind === 1) {
+      var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (i = 0; i < n; i++) {
+        w = Math.random() * 2 - 1;
+        b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852;
+        b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898;
+        d[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362; b6 = w * .115926;
+      }
+    } else { var last = 0; for (i = 0; i < n; i++) { w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last; } }
+    return toBuf(d);
+  }
+  function makeShaped(kind, secs) {
+    var sr = ac.sampleRate, n = Math.round(secs * sr), d = new Float32Array(n), i, last = 0, env = 0;
+    for (i = 0; i < n; i++) {
+      var w = Math.random() * 2 - 1, t = i / sr;
+      if (kind === 'glass') { if (Math.random() < .0022) env = .5 + Math.random(); env *= .965; d[i] = w * env; }
+      else if (kind === 'wind') { last = (last + .02 * w) / 1.02; d[i] = last * (.3 + .7 * (.5 + .5 * Math.sin(t * .7))); }
+      else if (kind === 'lap') d[i] = w * Math.pow(Math.max(0, Math.sin(t * 1.15)), 2);
+      else if (kind === 'under') { last = (last + .02 * w) / 1.02; d[i] = last * .8 + Math.sin(t * 90 * 6.2832) * .12; }
+      else { last = (last + .01 * w) / 1.01; d[i] = last * (.45 + .15 * Math.sin(t * .2)); }
+    }
+    return toBuf(d);
+  }
+  function loopOf(buf, pan) {
+    var s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    s.buffer = buf; s.loop = true; s.connect(g);
+    if (p) { p.pan.value = pan; g.connect(p); } else g.connect(lp);
+    if (p) p.connect(lp);
+    s.start(0, Math.random() * buf.duration);
+    return { src: s, g: g, ph: Math.random() * 6.28, sp: .035 + Math.random() * .04 };
+  }
+  function ensure() {
+    if (ac) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = 0;
+    lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .4; lp.frequency.value = 9000;
+    lp.connect(master); master.connect(ac.destination);
+    recDest = ac.createMediaStreamDestination(); master.connect(recDest);
+    var lens = [6.1, 9.7];
+    for (var k = 0; k < 3; k++) {
+      var g = ac.createGain(); g.gain.value = 0; g.connect(lp);
+      var bufs = lens.map(function (s) { return make(k, s); });
+      var ls = bufs.map(function (b, j) { var l = loopOf(b, j ? .35 : -.35); l.g.disconnect(); l.g.connect(g); return l; });
+      beds.push({ g: g, loops: ls });
+    }
+    ['mist', 'glass', 'wind', 'lap', 'under', 'night'].forEach(function (name) {
+      var g = ac.createGain(); g.gain.value = 0; g.connect(lp);
+      var flt = ac.createBiquadFilter();
+      flt.type = name === 'glass' ? 'bandpass' : 'lowpass';
+      flt.frequency.value = name === 'glass' ? 1800 : name === 'under' ? 180 : name === 'wind' ? 500 : 900;
+      flt.Q.value = name === 'glass' ? .7 : .4;
+      g.disconnect(); flt.connect(lp); 
+      var b = makeShaped(name === 'night' ? 'mist' : name, name === 'glass' ? 7.3 : 5.6);
+      var s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); g.connect(flt); s.start(0, Math.random() * b.duration);
+      layers[name] = g;
+    });
+    return true;
+  }
+  function chime(freq) {
+    if (!ensure()) return;
+    var o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.00001, now);
+    g.gain.linearRampToValueAtTime(0.028, now + (reduced ? .02 : .09));
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 1.5);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now + 1.65);
+  }
+  function followAudio(e) {
+    if (!ac || !audioOn) return;
+    var now = ac.currentTime, tc = reduced ? .2 : 1.25;
+    var blend = clamp(e.bed, 0, 2);
+    beds.forEach(function (b, i) {
+      var w = Math.cos(clamp(Math.abs(blend - i), 0, 1) * Math.PI / 2);
+      b.g.gain.setTargetAtTime(w, now, tc);
+      b.loops.forEach(function (l) { l.g.gain.setTargetAtTime(.86 + .14 * Math.sin(now * l.sp + l.ph), now, .6); });
+    });
+    lp.frequency.setTargetAtTime(18000 * Math.pow(350 / 18000, clamp(e.warm, 0, 1)), now, tc);
+    var want = e.layer === 'bed' ? '' : e.layer;
+    Object.keys(layers).forEach(function (k) { layers[k].gain.setTargetAtTime(k === want ? .85 : 0, now, tc); });
+    if (fieldBuf[e.id]) { /* a real recording, once one is handed in, replaces the layer */ }
+    var lv = (e.level * e.level) * (e.id === '07' ? 1 : .9);
+    master.gain.setTargetAtTime(lv, now, tc);
+    layerNow = want;
+  }
+  function startBed() {
+    if (!ensure()) return;
+    var p = ac.resume(); if (p && p.catch) p.catch(function () {});
+    if (audioOn) return;
+    audioOn = true;
+    master.gain.setValueAtTime(0, ac.currentTime);
+    master.gain.linearRampToValueAtTime(.08, ac.currentTime + (reduced ? .2 : 1.2));
+  }
+
+  /* ---------- textures, ported from js/sky.js makeFog / makeHaze / glow ---------- */
+  var fogTex = null, hazeTex = null, glows = {};
+  function makeFog() {
+    var c = document.createElement('canvas'); c.width = 768; c.height = 160;
+    var g = c.getContext('2d'), r = rndf(91), i;
+    for (i = 0; i < 90; i++) {
+      var x = r() * 768, y = 40 + r() * 80, rx = 40 + r() * 120, a = .03 + r() * .07;
+      [x - 768, x, x + 768].forEach(function (xx) {
+        var gr = g.createRadialGradient(xx, y, 0, xx, y, rx);
+        gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.save(); g.translate(xx, y); g.scale(1, .38); g.translate(-xx, -y);
+        g.fillStyle = gr; g.beginPath(); g.arc(xx, y, rx, 0, 6.283); g.fill(); g.restore();
+      });
+    }
+    return c;
+  }
+  function makeHaze() {
+    var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+    var g = c.getContext('2d'), img = g.createImageData(N, N), r = rndf(7);
+    var oct = [[8, .5], [16, .28], [32, .14], [64, .08]].map(function (o) {
+      var grid = []; for (var i = 0; i < o[0] * o[0]; i++) grid.push(r()); return { n: o[0], a: o[1], g: grid };
+    });
+    function sm(t) { return t * t * (3 - 2 * t); }
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var v = 0;
+      oct.forEach(function (o) {
+        var fx = x / N * o.n, fy = y / N * o.n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = sm(fx - x0), ty = sm(fy - y0);
+        var aa = o.g[(y0 % o.n) * o.n + (x0 % o.n)], bb = o.g[(y0 % o.n) * o.n + ((x0 + 1) % o.n)];
+        var cc = o.g[((y0 + 1) % o.n) * o.n + (x0 % o.n)], dd = o.g[((y0 + 1) % o.n) * o.n + ((x0 + 1) % o.n)];
+        v += o.a * ((aa + (bb - aa) * tx) + ((cc + (dd - cc) * tx) - (aa + (bb - aa) * tx)) * ty);
+      });
+      var k = Math.max(0, Math.min(1, (v - .32) * 1.9)), i4 = (y * N + x) * 4;
+      img.data[i4] = img.data[i4 + 1] = img.data[i4 + 2] = 255; img.data[i4 + 3] = Math.round(k * k * 255);
+    }
+    g.putImageData(img, 0, 0); return c;
+  }
+  var tintC = null, tintKey = '';
+  function tint(tex, rgb) {
+    var key = (rgb[0] | 0) + ',' + (rgb[1] | 0) + ',' + (rgb[2] | 0) + ':' + tex.width;
+    if (!tintC) tintC = document.createElement('canvas');
+    if (key === tintKey && tintC.width === tex.width) return tintC;
+    tintKey = key; tintC.width = tex.width; tintC.height = tex.height;
+    var g = tintC.getContext('2d'); g.clearRect(0, 0, tex.width, tex.height);
+    g.drawImage(tex, 0, 0); g.globalCompositeOperation = 'source-in';
+    g.fillStyle = 'rgb(' + (rgb[0] | 0) + ',' + (rgb[1] | 0) + ',' + (rgb[2] | 0) + ')';
+    g.fillRect(0, 0, tex.width, tex.height); g.globalCompositeOperation = 'source-over';
+    return tintC;
+  }
+  function glow(rgb) {
+    var key = (rgb[0] | 0) + ',' + (rgb[1] | 0) + ',' + (rgb[2] | 0);
+    if (glows[key]) return glows[key];
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(' + key + ',.95)'); gr.addColorStop(.16, 'rgba(' + key + ',.42)');
+    gr.addColorStop(.42, 'rgba(' + key + ',.10)'); gr.addColorStop(1, 'rgba(' + key + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); glows[key] = c; return c;
+  }
+  function sdot(x, y, rad, a, gw, gs) {
+    if (a < .012) return;
+    cx.globalAlpha = a * .85; cx.drawImage(gw, x - gs / 2, y - gs / 2, gs, gs);
+    cx.globalAlpha = 1; cx.fillStyle = col([244, 248, 255], a);
+    cx.beginPath(); cx.arc(x, y, Math.max(.4, rad), 0, 6.283); cx.fill();
+  }
+
+  var FIELDSTARS = [], DUST = [], REEDS = [], TREES = [];
+  (function () {
+    var r = rndf(7), i;
+    for (i = 0; i < 900; i++) FIELDSTARS.push({ u: r() * 2.6 - 1.3, v: r() * 2.2 - 1.15, z: .18 + Math.pow(r(), 1.6) * .7, b: r() < .06 ? .9 + r() * .5 : .25 + r() * .5, ph: r() * 6.28, w: r() < .16 });
+    for (i = 0; i < 36; i++) DUST.push({ u: r() * 1.6 - .8, v: r() * 1.4 - .7, z: 1.7 + r() * 1.6, rad: 8 + r() * 22, a: .04 + r() * .06 });
+    for (i = 0; i < 28; i++) REEDS.push({ x: r(), h: .08 + r() * .16, lean: r() });
+    for (i = 0; i < 18; i++) TREES.push({ x: r(), h: .12 + r() * .22, w: .012 + r() * .02, d: r() });
+  })();
+  var DROPS = null, drops = [], nextDrop = 0;
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight; M = Math.min(W, H);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+
+  function horizonY(e) {
+    var base = H * (.40 + .22 * (1 - clamp(e.water, 0, 1)));
+    return base * (1 - e.sink) - H * .12 * e.sink;
+  }
+
+  function drawWash(e) {
+    var w = washAt(e.sun), ov = clamp(e.cloud * .75 + e.fog * .25, 0, 1);
+    if (ov > .02) {
+      w = w.map(function (c, i) {
+        var L = lum(c), flat = [L * .95, L, L * 1.06];
+        var o = mix(c, flat, ov * (i === 1 ? .35 : .6));
+        var dark = 1 - smooth(-8, 6, e.sun) * (.08 * ov + .18 * e.rain);
+        return [o[0] * dark, o[1] * dark, o[2] * dark];
+      });
+    }
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, col(w[0], 1)); g.addColorStop(.55, col(w[1], 1)); g.addColorStop(1, col(mix(w[2], [4, 7, 11], .45), 1));
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    if (e.sink > .08) {
+      cx.fillStyle = col(look === 'red' ? [58, 8, 6] : [3, 8, 16], clamp(e.sink, 0, 1) * .85);
+      cx.fillRect(0, 0, W, H);
+    }
+    var u7 = mod7(dayX), dist7 = Math.min(Math.abs(u7 - 6), 7 - Math.abs(u7 - 6));
+    var fall = smooth(.15, 1, Math.max(0, 1 - dist7));
+    if (fall > .02) {
+      cx.fillStyle = col(look === 'red' ? [58, 8, 6] : [5, 8, 14], fall * .62);
+      cx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawStars(e) {
+    var dayDim = 1 - smooth(-10, 6, e.sun) * .9;
+    dayDim *= .25 + .75 * clamp(e.dust + .35, 0, 1);
+    if (e.room === 6) dayDim *= .35;
+    var hy = horizonY(e), n = Math.round(FIELDSTARS.length * (.45 + .55 * dayDim));
+    var cool = [223, 232, 255], warm = [255, 236, 205];
+    for (var i = 0; i < n; i++) {
+      var f = FIELDSTARS[i];
+      var par = (f.z - .2) * 18;
+      var x = ((W * .5 + f.u * W - lookX * par) % (W + 8) + (W + 8)) % (W + 8) - 4;
+      var y = H * .42 + f.v * H * .7 - lookY * par;
+      if (y < -4 || y > hy) continue;
+      var tw = reduced ? 1 : .75 + .25 * Math.sin(tAcc * (1.1 + f.ph) + f.ph * 9);
+      var rad = Math.max(.45, f.b * f.z * 1.35) * (M / 390 * .75 + .25);
+      var a = clamp(f.b * f.z * 1.15 * tw, 0, 1) * dayDim;
+      if (a < .02) continue;
+      cx.globalAlpha = a; cx.fillStyle = col(f.w ? warm : cool, 1);
+      cx.fillRect(x - rad / 2, y - rad / 2, rad, rad);
+    }
+    cx.globalAlpha = 1;
+  }
+
+  function drawClouds(e) {
+    var ca = e.cloud; if (ca < .02) return;
+    if (!hazeTex) hazeTex = makeHaze();
+    var S = 520 * Math.max(1, M / 390), hy = horizonY(e);
+    var wind = e.wind, ox = ((tAcc * (8 + wind * 46) + lookX * 24) % S + S) % S;
+    var rgb = mix(washAt(e.sun)[1], [150, 140, 150], .35);
+    var sheet = tint(hazeTex, rgb);
+    cx.save(); cx.globalCompositeOperation = 'screen'; cx.globalAlpha = Math.min(.5, ca * .34);
+    var Si = Math.round(S);
+    for (var x = Math.floor(-ox); x < W; x += Si) cx.drawImage(sheet, x, -S * .2 + lookY * 10, Si, Math.max(1, hy + S * .15));
+    cx.restore(); cx.globalAlpha = 1;
+  }
+
+  function drawHaze(e) {
+    var amt = Math.max(e.fog, e.haze * .65); if (amt < .02) return;
+    if (!hazeTex) hazeTex = makeHaze();
+    var rgb = mix([118, 134, 162], washAt(e.sun)[2], .35);
+    [[.06, 5, 1], [.035, -3.5, 1.5]].forEach(function (L, j) {
+      var S = 440 * L[2] * Math.max(1, M / 700);
+      var ox = ((tAcc * L[1] + lookX * 30 * L[2]) % S + S) % S;
+      var oy = ((tAcc * L[1] * .3 * (j ? -1 : 1) + lookY * 16) % S + S) % S;
+      cx.save(); cx.globalCompositeOperation = 'screen'; cx.globalAlpha = Math.min(.8, amt * L[0] * 1.5);
+      var t2 = tint(hazeTex, rgb);
+      for (var x = -ox; x < W; x += S) for (var y = -oy; y < H; y += S) cx.drawImage(t2, Math.floor(x), Math.floor(y), Math.ceil(S) + 1, Math.ceil(S) + 1);
+      cx.restore();
+    });
+    cx.globalAlpha = 1;
+  }
+
+  function drawRain(e) {
+    var ra = e.rain; if (ra < .02) return;
+    if (!DROPS) { DROPS = []; for (var i = 0; i < 220; i++) DROPS.push([Math.random(), Math.random(), .6 + Math.random() * .8]); }
+    var hy = Math.max(horizonY(e), H * .2), wind = e.wind, lean = .1 + wind * .28, n = Math.round(DROPS.length * Math.min(1, ra));
+    cx.lineWidth = 1; cx.strokeStyle = col([200, 214, 230], .2 * Math.min(1, ra));
+    cx.beginPath();
+    for (var i = 0; i < n; i++) {
+      var d = DROPS[i];
+      if (!reduced) d[1] += .012 * d[2];
+      if (d[1] > 1) { d[1] -= 1; d[0] = Math.random(); }
+      var X = d[0] * (W + 40) - 20 + d[1] * H * lean * .15, Y = d[1] * hy, L2 = 9 * d[2] * (M / 390 + .35);
+      cx.moveTo(X, Y); cx.lineTo(X - L2 * lean, Y - L2);
+    }
+    cx.stroke();
+  }
+
+  function drawMoon(e) {
+    var night = 1 - smooth(-4, 8, e.sun);
+    var u7 = mod7(dayX), dist7 = Math.min(Math.abs(u7 - 6), 7 - Math.abs(u7 - 6));
+    var fall = smooth(.15, 1, Math.max(0, 1 - dist7));
+    var a = night * (1 - e.cloud * .55) * (1 - fall) * (1 - e.sink);
+    if (e.room === 5 || mod7(dayX) > 4.55 && mod7(dayX) < 6.4) a = Math.max(a, (1 - e.sink) * (1 - e.cloud * .4));
+    if (a < .04) return;
+    var r = 22 * (M / 800 + .6), x = W * .78 - lookX * 10, y = H * .12 + lookY * 6;
+    cx.save(); cx.translate(x, y);
+    cx.shadowBlur = 16; cx.shadowColor = col([243, 236, 223], .5 * a);
+    cx.fillStyle = col([243, 236, 223], .95 * a);
+    var o = -12, d = Math.hypot(o, 2), ang = Math.atan2(2, o), half = Math.acos(clamp(d / (2 * r), -1, 1));
+    cx.beginPath();
+    cx.arc(o, 2, r, ang - Math.PI + half, ang + Math.PI - half, false);
+    cx.arc(0, 0, r, ang + half, ang - half, true);
+    cx.closePath(); cx.fill(); cx.restore();
+    ui.moon = [x, y];
+  }
+
+  var reflC = null;
+  function drawReflection(e) {
+    if (e.water < .25 || e.sink > .9) return;
+    var hy = horizonY(e);
+    var shore = e.room === 3 ? Math.min(H * .22, 180) : 0;
+    var bot = shore ? Math.min(H - shore, hy + H * (.34 + .2 * e.water)) : H;
+    if (bot - hy < 8) return;
+    var gg = cx.createLinearGradient(0, hy, 0, bot);
+    gg.addColorStop(0, col([4, 7, 11], .28)); gg.addColorStop(1, col([4, 7, 11], .62));
+    cx.fillStyle = gg; cx.fillRect(0, hy, W, bot - hy);
+    var d = bot - hy, sh = Math.min(hy - 2, d * 1.08 + 4), sy0 = hy - 2 - sh;
+    if (sh < 4 || sy0 < 0) { ui.water = [hy, bot]; return; }
+    if (!reflC) reflC = document.createElement('canvas');
+    var rw = cv.width, rh = Math.max(1, Math.round(sh * DPR));
+    if (reflC.width !== rw || reflC.height !== rh) { reflC.width = rw; reflC.height = rh; }
+    var rg = reflC.getContext('2d');
+    rg.setTransform(1, 0, 0, 1, 0, 0);
+    rg.clearRect(0, 0, rw, rh);
+    rg.drawImage(cv, 0, Math.round(sy0 * DPR), rw, rh, 0, 0, rw, rh);
+    for (var y = 0; y < d; y += 2) {
+      var src = sh - y * 1.08; if (src < 0) break;
+      var k = y / d;
+      var off = (Math.sin(y * .21 + tAcc * 1.7) * .8 + Math.sin(y * .053 - tAcc * .9) * 1.6) * (.4 + k * 2.6);
+      cx.globalAlpha = .34 * (1 - k * .65);
+      cx.drawImage(reflC, 0, Math.max(0, Math.round(src * DPR) - Math.round(2 * DPR)), rw, Math.max(1, Math.round(2 * DPR)), off, hy + y, W, 2);
+    }
+    cx.globalAlpha = 1;
+    ui.water = [hy, bot];
+  }
+
+  function drawRipples(e) {
+    ui.water = ui.water || [horizonY(e), H * .86];
+    var hy = ui.water[0], wb = ui.water[1], now = performance.now();
+    if (e.water > .3 && e.rain > .25 && !reduced && now > nextDrop) {
+      nextDrop = now + 2400;
+      drops.push({ x: W * (.15 + Math.random() * .7), y: hy + 10 + Math.random() * Math.max(12, wb - hy - 20), t: now, s: .35 });
+    }
+    drops = drops.filter(function (d) { return now - d.t < 1600 && d.y > hy - 4; });
+    drops.forEach(function (d) {
+      var depth = clamp((d.y - hy) / Math.max(1, wb - hy), .05, 1), sq = .18 + depth * .2;
+      [0, .14, .28].forEach(function (lag, i) {
+        var u = clamp(((now - d.t) / 1500 - lag) / (1 - lag), 0, 1); if (u <= 0) return;
+        var r = 9 * (1 + (1 - Math.pow(1 - u, 3)) * 15) * d.s * (.5 + depth * .7);
+        cx.lineWidth = 1; cx.strokeStyle = col([232, 228, 220], (1 - u) * .45 * (1 - i * .22) * (.5 + depth * .5) * (e.sink > .5 ? .3 : 1));
+        cx.beginPath(); cx.ellipse(d.x, d.y, r, r * sq, 0, 0, 6.283); cx.stroke();
+      });
+    });
+  }
+
+  function drawDust(e) {
+    var a0 = e.dust; if (a0 < .02) return;
+    var gw = glow([205, 225, 255]);
+    DUST.forEach(function (d) {
+      var x = W * .5 + d.u * W - lookX * d.z * 22, y = H * .5 + d.v * H - lookY * d.z * 14;
+      var rad = d.rad * (M / 390);
+      cx.globalAlpha = d.a * a0; cx.drawImage(gw, x - rad, y - rad, rad * 2, rad * 2);
+    });
+    cx.globalAlpha = 1;
+  }
+
+  function drawForeground(e) {
+    var a = e.fg; if (a < .02) return;
+    var hy = horizonY(e);
+    if (e.room === 0 || (e.i === 0 && e.f < .7)) {
+      TREES.forEach(function (t) {
+        var par = 8 + t.d * 22, x = t.x * W - lookX * par * .2;
+        var base = hy + H * (.04 + t.d * .1), h = t.h * H * (.7 + t.d * .55), half = Math.max(8, t.w * W * 7);
+        cx.fillStyle = col([4, 8, 12], a * (.4 + t.d * .45));
+        cx.beginPath(); cx.moveTo(x, base - h); cx.lineTo(x + half * .7, base - h * .28); cx.lineTo(x - half * .7, base - h * .28); cx.closePath(); cx.fill();
+        cx.beginPath(); cx.moveTo(x, base - h * .55); cx.lineTo(x + half, base); cx.lineTo(x - half, base); cx.closePath(); cx.fill();
+      });
+      var fog = cx.createLinearGradient(0, hy - H * .08, 0, hy + H * .28);
+      fog.addColorStop(0, col([150, 160, 170], 0));
+      fog.addColorStop(.45, col([150, 162, 172], .22 * a));
+      fog.addColorStop(1, col([120, 128, 136], .08 * a));
+      cx.fillStyle = fog; cx.fillRect(0, hy - H * .08, W, H * .4);
+    }
+    if (e.room === 1 || e.rain > .55) {
+      cx.strokeStyle = col([12, 16, 24], .28 * a);
+      cx.lineWidth = 1;
+      for (var i = 1; i < 4; i++) { var x = W * i / 4 + lookX * 4; cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
+      cx.strokeStyle = col([210, 220, 230], .18 * e.rain);
+      for (i = 0; i < 40; i++) {
+        var yy = ((tAcc * 18 + i * 47) % (H + 30)) - 10;
+        var xx = (i * 97) % W;
+        cx.beginPath(); cx.moveTo(xx, yy); cx.lineTo(xx - 1, yy - 7); cx.stroke();
+      }
+    }
+    if (e.room === 2 || e.wind > .5) {
+      cx.strokeStyle = col([10, 16, 18], .55 * a);
+      cx.lineWidth = 1;
+      REEDS.forEach(function (rd) {
+        var x = rd.x * W - lookX * 16, y = H * .78 + lookY * 6, h = rd.h * H;
+        var lean = (rd.lean - .5) * 24 + Math.sin(tAcc * (.6 + rd.lean) + rd.x * 8) * (8 + e.wind * 26);
+        cx.beginPath(); cx.moveTo(x, y + h); cx.quadraticCurveTo(x + lean * .4, y + h * .45, x + lean, y); cx.stroke();
+      });
+    }
+    if (e.room === 3 && e.fg > .05) {
+      var top = ui.water ? ui.water[1] : hy + H * .2;
+      var sand = cx.createLinearGradient(0, top, 0, H);
+      sand.addColorStop(0, col([74, 68, 58], .15 * a));
+      sand.addColorStop(.35, col([62, 56, 48], .72 * a));
+      sand.addColorStop(1, col([38, 34, 30], .9 * a));
+      cx.fillStyle = sand; cx.fillRect(0, top, W, H - top);
+      cx.fillStyle = col([28, 26, 24], .45 * a);
+      for (var p = 0; p < 9; p++) {
+        var px = ((p * 97 + 40) % 100) / 100 * W - lookX * (4 + p), py = top + 18 + (p % 4) * 16;
+        cx.beginPath(); cx.ellipse(px, py, 5 + (p % 3) * 3, 2.2, 0, 0, 6.283); cx.fill();
+      }
+    }
+    if (e.sink > .35) {
+      var NC = 11, NR = 8, amp = 10 + e.sink * 16;
+      cx.strokeStyle = col([180, 200, 210], .16 * e.sink);
+      cx.lineWidth = .8;
+      for (var j = 0; j < NR; j++) for (var i2 = 0; i2 < NC; i2++) {
+        var ux = i2 / (NC - 1), uy = j / (NR - 1);
+        var x1 = ux * W + Math.sin(ux * 7 + uy * 3 + tAcc) * amp;
+        var y1 = uy * H + Math.cos(uy * 6 - tAcc * .8) * amp * .6;
+        if (i2 + 1 < NC) {
+          var x2 = (i2 + 1) / (NC - 1) * W + Math.sin((i2 + 1) / (NC - 1) * 7 + uy * 3 + tAcc) * amp;
+          var y2 = uy * H + Math.cos(uy * 6 - tAcc * .8 + .2) * amp * .6;
+          cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+        }
+        if (j + 1 < NR) {
+          var uy2 = (j + 1) / (NR - 1);
+          var y3 = uy2 * H + Math.cos(uy2 * 6 - tAcc * .8) * amp * .6;
+          cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1, y3); cx.stroke();
+        }
+      }
+    }
+  }
+
+  function constBox() {
+    var s = 118 + openK * Math.min(300, M * .5 - 118);
+    var x = 16 - lookX * 10 + (reduced ? 0 : Math.cos(tAcc * .23) * 2);
+    var y = H - s - 22 - lookY * 8 + (reduced ? 0 : Math.sin(tAcc * .35) * 3);
+    return { x: x, y: y, s: s };
+  }
+  function drawConstellation() {
+    var b = constBox(); ui.box = b; ui.stars = [];
+    var gw = glow(look === 'red' ? [210, 58, 42] : [214, 226, 236]);
+    var pts = SHAPE.s.map(function (p, i) {
+      var x = b.x + p[0] * b.s, y = b.y + p[1] * b.s;
+      ui.stars.push({ x: x, y: y, i: i, quiet: p[3] === 1 });
+      return [x, y, p];
+    });
+    cx.lineWidth = 1; cx.strokeStyle = col([214, 226, 236], .28 + openK * .25);
+    SHAPE.e.forEach(function (ed) {
+      var a = pts[ed[0]], c = pts[ed[1]];
+      cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(c[0], c[1]); cx.stroke();
+      var dx = c[0] - a[0], dy = c[1] - a[1], len = Math.hypot(dx, dy) || 1;
+      for (var k = 1; k < 7; k++) {
+        var u = k / 7, pk = LOST[(ed[0] * 5 + k) % LOST.length];
+        var x = a[0] + dx * u + (-dy / len) * (pk - .5) * (4 + openK * 6);
+        var y = a[1] + dy * u + (dx / len) * (pk - .5) * (4 + openK * 6);
+        cx.fillStyle = col([232, 228, 220], .45 + pk * .4);
+        cx.fillRect(x - .7, y - .7, 1.4, 1.4);
+      }
+    });
+    pts.forEach(function (p) {
+      var br = p[2][2], a = (.55 + br * .4) * (p[2][3] ? .45 : 1);
+      sdot(p[0], p[1], .6 + br * 1.3, a, gw, 8 + br * 14);
+      cx.fillStyle = col([244, 248, 255], a);
+      cx.fillRect(p[0] - .8, p[1] - .8, 1.6, 1.6);
+    });
+  }
+
+  function dialAng(d) { return -Math.PI / 2 + (mod7(d) / 7) * Math.PI * 2; }
+  function dialGeom() {
+    var cx0 = W * .5 + lookX * 6, cy0 = H * (W < H ? .74 : .8) - lookY * 4;
+    var rad = Math.min(M * .13, 78);
+    return { x: cx0, y: cy0, rad: rad, span: rad * 2 };
+  }
+  function drawDial(e) {
+    var g = dialGeom(); ui.dial = g;
+    var d = mod7(dayX);
+    cx.strokeStyle = col([232, 228, 220], .16);
+    cx.lineWidth = 1; cx.beginPath(); cx.arc(g.x, g.y, g.rad, 0, 6.283); cx.stroke();
+    for (var i = 0; i < 7; i++) {
+      var a = dialAng(i), x = g.x + Math.cos(a) * g.rad, y = g.y + Math.sin(a) * g.rad;
+      var dd = Math.min(Math.abs(d - i), 7 - Math.abs(d - i));
+      var near = 1 - Math.min(1, dd);
+      cx.fillStyle = col([232, 228, 220], .28 + near * .6);
+      cx.beginPath(); cx.arc(x, y, 2 + near * 1.4, 0, 6.283); cx.fill();
+    }
+    var ha = dialAng(d), hx = g.x + Math.cos(ha) * g.rad, hy = g.y + Math.sin(ha) * g.rad;
+    var gw = glow(look === 'red' ? [210, 58, 42] : [255, 236, 214]);
+    sdot(hx, hy, 3.2, .9, gw, 28);
+    ui.dial.handle = [hx, hy];
+    if (e.room === 4 && e.sink > .02) {
+      cx.fillStyle = col([232, 228, 220], .4);
+      cx.fillRect(g.x - 1, g.y + g.rad + 6, 2, 6 + e.sink * 18);
+    }
+  }
+
+  function drawOrb() {
+    var x = W * .82 + Math.sin(tAcc * .2) * (reduced ? 0 : 10) - lookX * 16;
+    var y = H * .3 + Math.cos(tAcc * .17) * (reduced ? 0 : 8) - lookY * 10;
+    var R = Math.min(54, M * .07);
+    ui.orb = { x: x, y: y, r: R + 16 };
+    var gw = glow(look === 'red' ? [210, 58, 42] : [255, 214, 186]);
+    cx.save(); cx.translate(x, y); cx.rotate(orbAng);
+    sdot(0, 0, 4, .85, gw, R * 2.1);
+    cx.strokeStyle = col([232, 228, 220], .2); cx.lineWidth = 1;
+    for (var i = 0; i < LOST.length; i++) {
+      var a = i / LOST.length * 6.2832, rr = R * (.72 + LOST[i] * .36);
+      var px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+      cx.fillStyle = col([244, 248, 255], .35 + LOST[i] * .55);
+      cx.fillRect(px - .7, py - .7, 1.4, 1.4);
+    }
+    cx.restore();
+  }
+
+  function drawOverview() {
+    cx.fillStyle = col(look === 'red' ? [58, 8, 6] : [3, 5, 11], .5);
+    cx.fillRect(0, 0, W, H);
+    ui.names = [];
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = col([232, 228, 220], .45);
+    cx.font = '400 11px "Julius Sans One", Poppins, sans-serif';
+    cx.fillText('silent sounds of the in between', W / 2, H * .16);
+    var d = mod7(dayX);
+    for (var i = 0; i < 7; i++) {
+      var ang = -Math.PI / 2 + (i - 3) * .42, rad = Math.min(W, H) * .3;
+      var x = W / 2 + Math.sin(ang) * rad * 1.3, y = H * .52 + Math.cos(ang) * rad * .42;
+      var on = Math.round(d) % 7 === i;
+      cx.fillStyle = col([232, 228, 220], on ? .95 : .4);
+      cx.font = (on ? '400 15px ' : '400 12px ') + '"Julius Sans One", Poppins, sans-serif';
+      cx.fillText(PRE[i].id + '  ' + PRE[i].name, x, y);
+      ui.names.push({ i: i, x: x, y: y });
+    }
+  }
+
+  function frame(dt) {
+    var tau = reduced ? .05 : 1.25;
+    dayX = toward(dayX, dayT, dt, tau);
+    sinkX = toward(sinkX, nearer() === 4 ? sinkT : 0, dt, tau);
+    lookX = toward(lookX, lookXT, dt, reduced ? .05 : .45);
+    lookY = toward(lookY, lookYT, dt, reduced ? .05 : .45);
+    if (performance.now() > openUntil) openT = 0;
+    openK = toward(openK, openT, dt, reduced ? .05 : .45);
+    if (Math.abs(dayX - dayT) < .04) {
+      if (dayT >= 7) { dayT -= 7; dayX -= 7; }
+      if (dayT <= -1) { dayT += 7; dayX += 7; }
+    }
+    if (!reduced) tAcc += dt;
+    var e = envNow();
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ui.moon = null; ui.water = null;
+    drawWash(e); drawStars(e); drawClouds(e); drawRain(e); drawMoon(e); drawHaze(e);
+    drawReflection(e); drawRipples(e); drawDust(e); drawForeground(e);
+    drawConstellation(); drawOrb(); drawDial(e);
+    if (overview) drawOverview();
+    if (over && over.room !== e.room && Math.abs(dayX - dayT) < .08 && !(document.activeElement && document.activeElement.tagName === 'INPUT')) over = null;
+    followAudio(e);
+    var glass = look === 'red' ? 'rgba(58,8,6,.42)' : 'rgba(' + (washAt(e.sun)[0][0] | 0) + ',' + (washAt(e.sun)[0][1] | 0) + ',' + (washAt(e.sun)[0][2] | 0) + ',.38)';
+    tuneEl.style.background = glass;
+    if (tuneOn) buildTune(e);
+  }
+  function loop(ts) {
+    var dt = Math.min(.05, last ? (ts - last) / 1000 : .016); last = ts;
+    frame(dt); requestAnimationFrame(loop);
+  }
+
+  /* ---------- tune ---------- */
+  var tuneBuilt = '';
+  function slider(k, label, min, max, step, val) {
+    return '<div class="row"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"></div>';
+  }
+  function buildTune(e) {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    var sig = (owner ? 'o' : 'v') + nearer() + ':' + (toggles.rain ? 1 : 0) + (toggles.haze ? 1 : 0) + (toggles.cloud ? 1 : 0) + (toggles.dust ? 1 : 0) + (toggles.fog ? 1 : 0) + (toggles.fg ? 1 : 0);
+    if (sig === tuneBuilt) return;
+    tuneBuilt = sig;
+    var nr = nearer(), p = PRE[nr];
+    var tog = ['rain', 'cloud', 'haze', 'dust', 'fog', 'fg'].map(function (k) {
+      return '<button type="button" data-k="' + k + '"' + (toggles[k] !== false ? ' class="on"' : '') + '>' + (k === 'fg' ? 'foreground' : k === 'cloud' ? 'clouds' : k) + '</button>';
+    }).join('');
+    var html = '<h2>tune</h2><div class="who"><button type="button" data-who="visit"' + (owner ? '' : ' class="on"') + '>visit</button><button type="button" data-who="owner"' + (owner ? ' class="on"' : '') + '>owner</button></div>';
+    html += slider('atmo', 'atmosphere', 0, 1, .01, atmo);
+    html += '<div class="togs">' + tog + '</div>';
+    if (owner) {
+      var o = over && over.room === nr ? over : {};
+      html += '<details open><summary>light</summary>' + slider('sun', 'sun', -30, 60, .5, o.sun != null ? o.sun : p.sun) + slider('level', 'level', 0, 1, .01, o.level != null ? o.level : p.level) + '</details>';
+      html += '<details open><summary>weather</summary>' + slider('rain', 'rain', 0, 1, .01, o.rain != null ? o.rain : p.rain) + slider('cloud', 'clouds', 0, 1, .01, o.cloud != null ? o.cloud : p.cloud) + slider('wind', 'wind', 0, 1, .01, o.wind != null ? o.wind : p.wind) + '</details>';
+      html += '<details open><summary>atmosphere</summary>' + slider('haze', 'haze', 0, 1, .01, o.haze != null ? o.haze : p.haze) + slider('dust', 'dust', 0, 1, .01, o.dust != null ? o.dust : p.dust) + slider('fog', 'fog', 0, 1, .01, o.fog != null ? o.fog : p.fog) + slider('fg', 'foreground', 0, 1, .01, o.fg != null ? o.fg : p.fg) + '</details>';
+      html += '<details><summary>sound</summary>' + slider('bed', 'blend', 0, 2, .01, o.bed != null ? o.bed : p.bed) + slider('warm', 'warmth', 0, 1, .01, o.warm != null ? o.warm : p.warm) + '</details>';
+      html += '<details><summary>water</summary>' + slider('sink', 'under', 0, 1, .01, sinkT) + '</details>';
+      html += '<p class="stub">1bit is off. The white 80s drawing waits on the reference.</p>';
+    }
+    if (tuneEl.innerHTML !== html) tuneEl.innerHTML = html;
+  }
+  function showTune(on) {
+    tuneOn = on; tuneEl.hidden = !on; tuneBuilt = '';
+    if (on) buildTune(envNow());
+  }
+  tuneEl.addEventListener('input', function (e) {
+    var t = e.target, k = t.getAttribute('data-k'); if (!k) return;
+    var v = +t.value;
+    if (k === 'atmo') { atmo = v; return; }
+    if (k === 'sink') { sinkT = v; return; }
+    if (!over || over.room !== nearer()) over = { room: nearer() };
+    over[k] = v;
+  });
+  tuneEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.who) { owner = b.dataset.who === 'owner'; tuneBuilt = ''; buildTune(envNow()); return; }
+    var k = b.dataset.k; if (!k) return;
+    toggles[k] = b.classList.contains('on') ? false : true;
+    b.classList.toggle('on', toggles[k] !== false);
+  });
+
+  /* ---------- input ---------- */
+  function back() {
+    if (tuneOn) { showTune(false); return; }
+    if (openK > .2 || openT > 0) { openT = 0; openUntil = 0; return; }
+    if (overview) { overview = false; return; }
+    dayT = Math.round(dayT) - 1;
+  }
+  function hitStar(x, y) {
+    var best = null, bd = 18 + openK * 10;
+    ui.stars.forEach(function (s) { if (s.quiet) return; var d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } });
+    return best;
+  }
+  var drag = null, holdT = 0;
+  function down(e) {
+    startBed();
+    if (e.target.closest && (e.target.closest('#tune') || e.target.closest('#mark') || e.target.closest('#reddot'))) return;
+    var x = e.clientX, y = e.clientY;
+    if (overview) {
+      var name = null;
+      ui.names.forEach(function (n) { if (Math.hypot(n.x - x, n.y - y) < 46) name = n; });
+      if (name) { dayT = name.i; overview = false; }
+      return;
+    }
+    if (x < 26) { drag = { kind: 'edge', x: x, y: y }; return; }
+    var st = hitStar(x, y);
+    if (st || (ui.box && x > ui.box.x && x < ui.box.x + ui.box.s && y > ui.box.y && y < ui.box.y + ui.box.s)) {
+      drag = { kind: 'const', x: x, y: y, star: st }; openT = 1; openUntil = performance.now() + 1800; return;
+    }
+    if (ui.orb && Math.hypot(ui.orb.x - x, ui.orb.y - y) < ui.orb.r) { drag = { kind: 'orb', x: x, y: y, a: orbAng }; return; }
+    if (ui.dial) {
+      var g = ui.dial, near = Math.hypot(g.x - x, g.y - y) < g.rad + 28;
+      if (near) { drag = { kind: 'dial', x: x, y: y, day: dayT, sink: sinkT }; tuneEl.classList.add('away'); return; }
+    }
+    var hy = ui.water ? ui.water[0] : H * .62;
+    if (y > hy && y < H * .94) drops.push({ x: x, y: y, t: performance.now(), s: 1 });
+    else drag = { kind: 'look', x: x, y: y, lx: lookXT, ly: lookYT };
+  }
+  function move(e) {
+    if (!drag) return;
+    var x = e.clientX, y = e.clientY;
+    if (drag.kind === 'dial') {
+      dayT = drag.day + (x - drag.x) / 92;
+      if (nearer() === 4 || Math.abs(mod7(drag.day) - 4) < .6) sinkT = clamp(drag.sink + (y - drag.y) / 200, 0, 1);
+    } else if (drag.kind === 'orb') orbAng = drag.a + (x - drag.x) * .01;
+    else if (drag.kind === 'look') { lookXT = clamp(drag.lx + (x - drag.x) / 280, -1.2, 1.2); lookYT = clamp(drag.ly + (y - drag.y) / 280, -.8, .8); }
+    else if (drag.kind === 'const') { openT = 1; openUntil = performance.now() + 1600; }
+  }
+  function up(e) {
+    if (!drag) return;
+    var d = drag; drag = null; tuneEl.classList.remove('away');
+    if (d.kind === 'edge' && e.clientX - d.x > 56 && Math.abs(e.clientY - d.y) < 80) back();
+    else if (d.kind === 'dial') dayT = Math.round(dayT);
+    else if (d.kind === 'const') {
+      var st = d.star || hitStar(e.clientX, e.clientY);
+      if (st && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) chime(392 + SHAPE.s[st.i][2] * 520);
+      openUntil = performance.now() + (reduced ? 400 : 1700);
+    } else if (d.kind === 'orb' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) chime(466);
+  }
+  window.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', function () { drag = null; tuneEl.classList.remove('away'); });
+  window.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+    if (e.key === 'Escape') back();
+    else if (e.key === 'ArrowRight') dayT = Math.round(dayT) + 1;
+    else if (e.key === 'ArrowLeft') dayT = Math.round(dayT) - 1;
+  });
+  markEl.addEventListener('pointerdown', function (e) {
+    e.stopPropagation(); startBed();
+    holdT = setTimeout(function () { holdT = 0; showTune(true); overview = false; }, 550);
+  });
+  markEl.addEventListener('pointerup', function (e) {
+    e.stopPropagation();
+    if (holdT) { clearTimeout(holdT); holdT = 0; if (tuneOn) showTune(false); else overview = !overview; }
+  });
+  markEl.addEventListener('pointerleave', function () { if (holdT) { clearTimeout(holdT); holdT = 0; } });
+  redEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  redEl.addEventListener('click', function () { setLook(look === 'red' ? 'night' : 'red'); startBed(); });
+
+  try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (ev) { if (q.get('reduce') !== '1') reduced = ev.matches; }); } catch (e) {}
+  window.addEventListener('resize', resize);
+  resize(); paintLook(); requestAnimationFrame(loop);
+
+  var ISO = {
+    rooms: PRE.map(function (p) { return { id: p.id, name: p.name, when: p.when }; }),
+    day: function () { return mod7(dayX); },
+    target: function () { return dayT; },
+    room: function () { return nearer(); },
+    setDay: function (v) { dayT = v; },
+    next: function () { dayT = Math.round(dayT) + 1; },
+    prev: function () { dayT = Math.round(dayT) - 1; },
+    sink: function () { return sinkX; },
+    setSink: function (v) { sinkT = clamp(v, 0, 1); },
+    ripple: function (x, y) { drops.push({ x: x, y: y, t: performance.now(), s: 1 }); },
+    openTune: function () { showTune(true); },
+    closeTune: function () { showTune(false); },
+    tuneOpen: function () { return tuneOn; },
+    setRain: function (v) { toggles.rain = v > .02; if (!over || over.room !== nearer()) over = { room: nearer() }; over.rain = v; tuneBuilt = ''; },
+    setHaze: function (v) { toggles.haze = v > .02; if (!over || over.room !== nearer()) over = { room: nearer() }; over.haze = v; tuneBuilt = ''; },
+    setAtmo: function (v) { atmo = clamp(v, 0, 1); tuneBuilt = ''; },
+    toggle: function (k) { toggles[k] = toggles[k] === false; tuneBuilt = ''; return toggles[k] !== false; },
+    setLook: setLook,
+    look: function () { return look; },
+    openConst: function () { openT = 1; openUntil = performance.now() + 4000; },
+    closeConst: function () { openT = 0; openUntil = 0; },
+    tapStar: function (i) { chime(392 + (SHAPE.s[i] ? SHAPE.s[i][2] : .5) * 520); openT = 1; openUntil = performance.now() + 1500; },
+    overview: function (on) { overview = on != null ? !!on : !overview; },
+    overviewOn: function () { return overview; },
+    back: back,
+    level: function () { return tuneOn ? 'tune' : (openK > .35 ? 'const' : (overview ? 'overview' : 'room')); },
+    env: envNow,
+    dial: function () { return ui.dial; },
+    orb: function () { return ui.orb; },
+    stars: function () { return ui.stars; },
+    field: FIELD,
+    loadField: function (id, buf) { if (buf && FIELD[id]) fieldBuf[id] = buf; },
+    start: startBed,
+    beginRec: function () {
+      startBed();
+      if (!recDest || typeof MediaRecorder === 'undefined') return false;
+      var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+      try { recOrder = new MediaRecorder(recDest.stream, { mimeType: mime }); } catch (e) { return false; }
+      recBits = [];
+      recOrder.ondataavailable = function (ev) { if (ev.data && ev.data.size) recBits.push(ev.data); };
+      recOrder.start(200);
+      return true;
+    },
+    endRec: function () {
+      return new Promise(function (res) {
+        if (!recOrder) { res(''); return; }
+        var rec = recOrder; recOrder = null;
+        rec.onstop = function () {
+          var blob = new Blob(recBits, { type: rec.mimeType || 'audio/webm' });
+          var r = new FileReader();
+          r.onload = function () { res(String(r.result || '')); };
+          r.readAsDataURL(blob);
+        };
+        try { rec.stop(); } catch (e) { res(''); }
+      });
+    },
+    sound: function () { return { on: audioOn, layer: layerNow }; },
+    reduced: function () { return reduced; }
+  };
+  window.ISO = ISO; window.__iso = ISO;
+})();
