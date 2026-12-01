@@ -266,6 +266,7 @@
       }, 'Reset section to original');
       paint(s);
     });
+    try { if (window.ISOVisuals) window.ISOVisuals.mount(sections); } catch (e) {}
   }
 
   function updateChangesCount() {
