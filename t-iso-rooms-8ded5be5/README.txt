@@ -5,8 +5,10 @@ Live, for this commit: the rawcdn.githack URL in the pull request.
 
 Night is the default, and it uses the ii sky drawing (hard star squares, soft glow
 plus a hard core, 1px hairlines, the haze, dust, rain, fog and cloud bed, touch
-ripples, the moon on the water). Red mode is safelight red. A third look, "1bit",
-is a stub and stays off until Gill's white 80s reference arrives.
+ripples, the moon on the water). The moon stays out of the daytime rooms. Tap the
+dot to switch red mode. Hold it for the pad: night, red, rose, full safelight.
+1bit is on that pad and stays off. Mint is only the dot, and only while a red
+light is on.
 
 Field recordings are not fetched. The slots are named in app.js as FIELD.
 Drop a file in later and pass it to ISO.loadField(id, arrayBuffer). Until then

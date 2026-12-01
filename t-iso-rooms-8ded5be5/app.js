@@ -7,7 +7,7 @@
   'use strict';
 
   var cv = document.getElementById('sky'), cx = cv.getContext('2d', { alpha: false });
-  var tuneEl = document.getElementById('tune'), markEl = document.getElementById('mark'), redEl = document.getElementById('reddot');
+  var tuneEl = document.getElementById('tune'), markEl = document.getElementById('mark'), redEl = document.getElementById('reddot'), padEl = document.getElementById('modepad');
   var W = 1, H = 1, DPR = 1, M = 1;
   var reduced = false;
   try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -75,25 +75,37 @@
   if (q.get('room')) { var ri = Math.max(0, Math.min(6, (parseInt(q.get('room'), 10) || 1) - 1)); dayT = dayX = ri; }
   if (q.get('reduce') === '1') reduced = true;
 
+  function family() { return look === 'red' || look === 'rose' || look === 'full'; }
   function paintLook() {
-    document.documentElement.classList.toggle('red', look === 'red');
-    redEl.setAttribute('aria-pressed', look === 'red' ? 'true' : 'false');
+    var root = document.documentElement;
+    root.classList.toggle('red', look === 'red');
+    root.classList.toggle('rose', look === 'rose');
+    root.classList.toggle('full', look === 'full');
+    redEl.setAttribute('aria-pressed', family() ? 'true' : 'false');
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', look === 'red' ? '#3a0806' : '#03050b');
+    if (m) m.setAttribute('content', family() ? '#3a0806' : '#03050b');
+    markPad();
   }
   /* 1bit stays off. The white 80s drawing (black ink on white, Memphis confetti) waits on the reference. */
   function setLook(id) {
     if (id === '1bit') return false;
-    if (id !== 'night' && id !== 'red') return false;
+    if (id !== 'night' && id !== 'red' && id !== 'rose' && id !== 'full') return false;
     look = id; paintLook(); return true;
   }
   function col(rgb, a) {
-    var c = rgb;
-    if (look === 'red') {
-      var L = lum(rgb) / 255, lo = [58, 8, 6], mid = [138, 20, 16], hi = [210, 58, 42];
+    var c = rgb, hi = look === 'rose' ? [255, 176, 184] : look === 'full' ? [255, 68, 87] : look === 'red' ? [210, 58, 42] : null;
+    if (hi) {
+      var L = lum(rgb) / 255, lo = [58, 8, 6];
+      var mid = look === 'rose' ? [168, 96, 104] : look === 'full' ? [168, 32, 28] : [138, 20, 16];
       c = L < .5 ? mix(lo, mid, L * 2) : mix(mid, hi, (L - .5) * 2);
     }
     return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + clamp(a, 0, 1).toFixed(3) + ')';
+  }
+  function accent(night) {
+    if (look === 'rose') return [255, 176, 184];
+    if (look === 'full') return [255, 68, 87];
+    if (look === 'red') return [210, 58, 42];
+    return night;
   }
 
   function nearer() { var d = mod7(dayX); return Math.round(d) % 7; }
@@ -332,13 +344,13 @@
     g.addColorStop(0, col(w[0], 1)); g.addColorStop(.55, col(w[1], 1)); g.addColorStop(1, col(mix(w[2], [4, 7, 11], .45), 1));
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
     if (e.sink > .08) {
-      cx.fillStyle = col(look === 'red' ? [58, 8, 6] : [3, 8, 16], clamp(e.sink, 0, 1) * .85);
+      cx.fillStyle = col(family() ? [58, 8, 6] : [3, 8, 16], clamp(e.sink, 0, 1) * .85);
       cx.fillRect(0, 0, W, H);
     }
     var u7 = mod7(dayX), dist7 = Math.min(Math.abs(u7 - 6), 7 - Math.abs(u7 - 6));
     var fall = smooth(.15, 1, Math.max(0, 1 - dist7));
     if (fall > .02) {
-      cx.fillStyle = col(look === 'red' ? [58, 8, 6] : [5, 8, 14], fall * .62);
+      cx.fillStyle = col(family() ? [58, 8, 6] : [5, 8, 14], fall * .62);
       cx.fillRect(0, 0, W, H);
     }
   }
@@ -411,12 +423,11 @@
   }
 
   function drawMoon(e) {
-    var night = 1 - smooth(-4, 8, e.sun);
-    var u7 = mod7(dayX), dist7 = Math.min(Math.abs(u7 - 6), 7 - Math.abs(u7 - 6));
-    var fall = smooth(.15, 1, Math.max(0, 1 - dist7));
-    var a = night * (1 - e.cloud * .55) * (1 - fall) * (1 - e.sink);
-    if (e.room === 5 || mod7(dayX) > 4.55 && mod7(dayX) < 6.4) a = Math.max(a, (1 - e.sink) * (1 - e.cloud * .4));
-    if (a < .04) return;
+    var d = mod7(dayX);
+    var dusk = d > 4.25 && d < 5 ? smooth(4.25, 4.94, d) * .4 : 0;
+    var night = d >= 5 && d < 6.2 ? 1 - smooth(5.55, 6.15, Math.min(d, 6.15)) : 0;
+    var a = Math.max(dusk, night) * (1 - e.cloud * .45) * (1 - e.sink);
+    if (a < .04) { ui.moon = null; return; }
     var r = 22 * (M / 800 + .6), x = W * .78 - lookX * 10, y = H * .12 + lookY * 6;
     cx.save(); cx.translate(x, y);
     cx.shadowBlur = 16; cx.shadowColor = col([243, 236, 223], .5 * a);
@@ -426,7 +437,7 @@
     cx.arc(o, 2, r, ang - Math.PI + half, ang + Math.PI - half, false);
     cx.arc(0, 0, r, ang + half, ang - half, true);
     cx.closePath(); cx.fill(); cx.restore();
-    ui.moon = [x, y];
+    ui.moon = [x, y, a];
   }
 
   var reflC = null;
@@ -569,7 +580,7 @@
   }
   function drawConstellation() {
     var b = constBox(); ui.box = b; ui.stars = [];
-    var gw = glow(look === 'red' ? [210, 58, 42] : [214, 226, 236]);
+    var gw = glow(accent([214, 226, 236]));
     var pts = SHAPE.s.map(function (p, i) {
       var x = b.x + p[0] * b.s, y = b.y + p[1] * b.s;
       ui.stars.push({ x: x, y: y, i: i, quiet: p[3] === 1 });
@@ -615,7 +626,7 @@
       cx.beginPath(); cx.arc(x, y, 2 + near * 1.4, 0, 6.283); cx.fill();
     }
     var ha = dialAng(d), hx = g.x + Math.cos(ha) * g.rad, hy = g.y + Math.sin(ha) * g.rad;
-    var gw = glow(look === 'red' ? [210, 58, 42] : [255, 236, 214]);
+    var gw = glow(accent([255, 236, 214]));
     sdot(hx, hy, 3.2, .9, gw, 28);
     ui.dial.handle = [hx, hy];
     if (e.room === 4 && e.sink > .02) {
@@ -629,7 +640,7 @@
     var y = H * .3 + Math.cos(tAcc * .17) * (reduced ? 0 : 8) - lookY * 10;
     var R = Math.min(54, M * .07);
     ui.orb = { x: x, y: y, r: R + 16 };
-    var gw = glow(look === 'red' ? [210, 58, 42] : [255, 214, 186]);
+    var gw = glow(accent([255, 214, 186]));
     cx.save(); cx.translate(x, y); cx.rotate(orbAng);
     sdot(0, 0, 4, .85, gw, R * 2.1);
     cx.strokeStyle = col([232, 228, 220], .2); cx.lineWidth = 1;
@@ -643,7 +654,7 @@
   }
 
   function drawOverview() {
-    cx.fillStyle = col(look === 'red' ? [58, 8, 6] : [3, 5, 11], .5);
+    cx.fillStyle = col(family() ? [58, 8, 6] : [3, 5, 11], .5);
     cx.fillRect(0, 0, W, H);
     ui.names = [];
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -684,7 +695,13 @@
     if (overview) drawOverview();
     if (over && over.room !== e.room && Math.abs(dayX - dayT) < .08 && !(document.activeElement && document.activeElement.tagName === 'INPUT')) over = null;
     followAudio(e);
-    var glass = look === 'red' ? 'rgba(58,8,6,.42)' : 'rgba(' + (washAt(e.sun)[0][0] | 0) + ',' + (washAt(e.sun)[0][1] | 0) + ',' + (washAt(e.sun)[0][2] | 0) + ',.38)';
+    var top = family() ? [58, 8, 6] : washAt(e.sun)[0];
+    var glass = 'rgba(' + (top[0] | 0) + ',' + (top[1] | 0) + ',' + (top[2] | 0) + ',';
+    if (padOn) {
+      var face = mix(top, family() ? [210, 58, 42] : [232, 228, 220], .1);
+      padEl.style.background = 'rgb(' + (face[0] | 0) + ',' + (face[1] | 0) + ',' + (face[2] | 0) + ')';
+    }
+    glass += '.38)';
     tuneEl.style.background = glass;
     if (tuneOn) buildTune(e);
   }
@@ -743,6 +760,7 @@
 
   /* ---------- input ---------- */
   function back() {
+    if (padOn) { closePad(); return; }
     if (tuneOn) { showTune(false); return; }
     if (openK > .2 || openT > 0) { openT = 0; openUntil = 0; return; }
     if (overview) { overview = false; return; }
@@ -756,7 +774,8 @@
   var drag = null, holdT = 0;
   function down(e) {
     startBed();
-    if (e.target.closest && (e.target.closest('#tune') || e.target.closest('#mark') || e.target.closest('#reddot'))) return;
+    if (padOn && !(e.target.closest && (e.target.closest('#modepad') || e.target.closest('#reddot')))) { closePad(); return; }
+    if (e.target.closest && (e.target.closest('#tune') || e.target.closest('#mark') || e.target.closest('#reddot') || e.target.closest('#modepad'))) return;
     var x = e.clientX, y = e.clientY;
     if (overview) {
       var name = null;
@@ -818,8 +837,70 @@
     if (holdT) { clearTimeout(holdT); holdT = 0; if (tuneOn) showTune(false); else overview = !overview; }
   });
   markEl.addEventListener('pointerleave', function () { if (holdT) { clearTimeout(holdT); holdT = 0; } });
-  redEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-  redEl.addEventListener('click', function () { setLook(look === 'red' ? 'night' : 'red'); startBed(); });
+  /* The red dot, as on the live sky: a tap switches red mode, a hold of about 500 ms opens the pad. */
+  var padOn = false, redHold = null, RING = 100.53;
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function markPad() {
+    var buttons = padEl.querySelectorAll('button');
+    for (var i = 0; i < buttons.length; i++) buttons[i].classList.toggle('on', buttons[i].getAttribute('data-look') === look);
+  }
+  function openPad() {
+    padOn = true; padEl.setAttribute('aria-hidden', 'false');
+    markPad();
+    requestAnimationFrame(function () { padEl.classList.add('on'); });
+  }
+  function closePad() {
+    padOn = false; padEl.classList.remove('on'); padEl.setAttribute('aria-hidden', 'true');
+  }
+  function ringAt(p) {
+    var c = redEl.querySelector('.holdring circle'); if (!c) return;
+    var u = clamp(p, 0, 1);
+    c.style.strokeDashoffset = String(RING * (1 - u));
+    redEl.classList.toggle('holding', u > .02 && u < 1);
+  }
+  function holdTick() {
+    if (!redHold || redHold.fired) return;
+    var u = (performance.now() - redHold.t0) / 500;
+    var e = u < 1 ? u * u * (3 - 2 * u) : 1;
+    ringAt(e);
+    if (u >= 1) { redHold.fired = true; ringAt(0); openPad(); buzz(12); return; }
+    redHold.raf = requestAnimationFrame(holdTick);
+  }
+  redEl.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation(); startBed();
+    try { redEl.setPointerCapture(e.pointerId); } catch (x) {}
+    if (redHold && redHold.raf) cancelAnimationFrame(redHold.raf);
+    redHold = { t0: performance.now(), x: e.clientX, y: e.clientY, fired: false };
+    ringAt(0.001);
+    redHold.raf = requestAnimationFrame(holdTick);
+  });
+  redEl.addEventListener('pointermove', function (e) {
+    if (!redHold || redHold.fired) return;
+    if (Math.hypot(e.clientX - redHold.x, e.clientY - redHold.y) > 14) {
+      if (redHold.raf) cancelAnimationFrame(redHold.raf);
+      redHold = { cancelled: true }; ringAt(0);
+    }
+  });
+  redEl.addEventListener('pointerup', function (e) {
+    e.stopPropagation();
+    var h = redHold; redHold = null;
+    if (h && h.raf) cancelAnimationFrame(h.raf);
+    ringAt(0);
+    if (!h || h.cancelled || h.fired) return;
+    if (padOn) { closePad(); buzz(6); return; }
+    setLook(look === 'night' ? 'red' : 'night');
+    buzz(6);
+  });
+  redEl.addEventListener('pointercancel', function () {
+    if (redHold && redHold.raf) cancelAnimationFrame(redHold.raf);
+    redHold = null; ringAt(0);
+  });
+  padEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  padEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.getAttribute('data-look') === '1bit') return;
+    if (setLook(b.getAttribute('data-look'))) { buzz(6); closePad(); }
+  });
 
   try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (ev) { if (q.get('reduce') !== '1') reduced = ev.matches; }); } catch (e) {}
   window.addEventListener('resize', resize);
@@ -851,7 +932,11 @@
     overview: function (on) { overview = on != null ? !!on : !overview; },
     overviewOn: function () { return overview; },
     back: back,
-    level: function () { return tuneOn ? 'tune' : (openK > .35 ? 'const' : (overview ? 'overview' : 'room')); },
+    level: function () { return padOn ? 'pad' : (tuneOn ? 'tune' : (openK > .35 ? 'const' : (overview ? 'overview' : 'room'))); },
+    padOpen: function () { return padOn; },
+    openPad: openPad,
+    closePad: closePad,
+    moon: function () { return ui.moon; },
     env: envNow,
     dial: function () { return ui.dial; },
     orb: function () { return ui.orb; },

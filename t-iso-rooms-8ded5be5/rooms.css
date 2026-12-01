@@ -10,16 +10,36 @@
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink);
   font: 300 14px/1.4 Poppins, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; touch-action: none; }
-html.red { --ink: #d23a2a; --ground: #3a0806; --glass: rgba(58, 8, 6, .42); }
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); }
 
 #mark, #reddot { position: fixed; z-index: 4; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
 #mark { top: calc(8px + var(--sat)); left: 10px; }
 #mark svg { width: 28px; height: 28px; fill: currentColor; opacity: .72; }
-#reddot { top: calc(12px + var(--sat)); right: 12px; }
+#reddot { top: calc(12px + var(--sat)); right: 12px; touch-action: none; }
 #reddot::before { content: ""; position: absolute; left: 16px; top: 16px; width: 11px; height: 11px; border-radius: 50%;
-  background: #55daa1; box-shadow: 0 0 0 1px rgba(3, 5, 11, .4); }
-html.red #reddot::before { box-shadow: 0 0 0 1px rgba(58, 8, 6, .5); }
+  background: #d23a2a; box-shadow: 0 0 6px rgba(210, 58, 42, .4); }
+html.red #reddot::before, html.rose #reddot::before, html.full #reddot::before {
+  background: #55daa1; box-shadow: 0 0 7px 1px rgba(85, 218, 161, .65); }
+#reddot .holdring { position: absolute; inset: 0; width: 44px; height: 44px; pointer-events: none; }
+#reddot .holdring circle { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round;
+  stroke-dasharray: 100.53; stroke-dashoffset: 100.53; opacity: 0; transform: rotate(-90deg); transform-origin: 22px 22px; }
+#reddot.holding .holdring circle { opacity: .5; }
+#modepad { position: fixed; z-index: 6; top: calc(58px + var(--sat)); right: 12px; width: min(210px, calc(100% - 28px));
+  padding: 8px 12px 6px; border-radius: 16px; background: var(--glass); color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(232, 228, 220, .1);
+  opacity: 0; transform: translateY(-6px) scale(.94); transform-origin: calc(100% - 18px) -28px;
+  pointer-events: none; transition: opacity .5s ease, transform .55s cubic-bezier(.22, .7, .2, 1); }
+#modepad.on { opacity: 1; transform: none; pointer-events: auto; }
+#modepad button { display: block; width: 100%; text-align: left; color: inherit; background: none; border: 0;
+  font: 400 11px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  padding: 9px 2px; opacity: .48; }
+#modepad button.on { opacity: .95; }
+#modepad button:disabled { opacity: .28; }
+html.red, html.rose, html.full { --ground: #3a0806; --glass: rgba(58, 8, 6, .42); }
+html.red { --ink: #d23a2a; }
+html.rose { --ink: #ffb0b8; }
+html.full { --ink: #ff4457; }
+html.red #modepad, html.rose #modepad, html.full #modepad { box-shadow: inset 0 0 0 1px rgba(210, 58, 42, .2); }
 
 #tune { position: fixed; z-index: 5; left: 50%; bottom: calc(22px + var(--sab)); transform: translateX(-50%);
   width: min(420px, calc(100% - 28px)); max-height: min(62vh, 520px); overflow: auto; padding: 16px 16px 12px;
@@ -48,5 +68,5 @@ input[type=range]::-moz-range-track { height: 1px; background: transparent; bord
 input[type=range]::-moz-range-thumb { width: 7px; height: 7px; border: 0; border-radius: 50%; background: currentColor; opacity: .35; }
 input[type=range]:active::-moz-range-track { background: color-mix(in srgb, currentColor 18%, transparent); }
 @media (prefers-reduced-motion: reduce) {
-  #tune { transition: none; }
+  #tune, #modepad { transition-duration: .16s; }
 }

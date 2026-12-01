@@ -14,7 +14,14 @@
 <body>
 <canvas id="sky"></canvas>
 <button id="mark" type="button" aria-label="rooms"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="21" r="1.15"/><circle cx="16" cy="12" r="1.35"/><circle cx="23" cy="19" r="1.05"/></svg></button>
-<button id="reddot" type="button" aria-label="red mode" aria-pressed="false"></button>
+<button id="reddot" type="button" aria-label="red mode, tap to switch, hold for its dial" aria-pressed="false"><svg class="holdring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16"/></svg></button>
+<div id="modepad" aria-hidden="true">
+  <button type="button" data-look="night">night</button>
+  <button type="button" data-look="red">red</button>
+  <button type="button" data-look="rose">rose</button>
+  <button type="button" data-look="full">full safelight</button>
+  <button type="button" data-look="1bit" disabled>1bit</button>
+</div>
 <aside id="tune" hidden></aside>
 <script src="app.js"></script>
 </body>
