@@ -536,7 +536,7 @@
       [0, .14, .28].forEach(function (lag, i) {
         var u = clamp(((now - d.t) / 1500 - lag) / (1 - lag), 0, 1); if (u <= 0) return;
         var r = 9 * (1 + (1 - Math.pow(1 - u, 3)) * 15) * d.s * (.5 + depth * .7);
-        cx.lineWidth = 1; cx.strokeStyle = col([232, 228, 220], (1 - u) * .45 * (1 - i * .22) * (.5 + depth * .5) * (e.sink > .5 ? .3 : 1));
+        cx.lineWidth = 1 + bitK * 2; cx.strokeStyle = col([232, 228, 220], (1 - u) * (.45 + bitK * .4) * (1 - i * .22) * (.5 + depth * .5) * (e.sink > .5 ? .3 : 1));
         cx.beginPath(); cx.ellipse(d.x, d.y, r, r * sq, 0, 0, 6.283); cx.stroke();
       });
     });
@@ -789,7 +789,7 @@
     return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
   }
   var BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  var bitSmall = null, bitSX = null, gridTile = null;
+  var bitSmall = null, bitSX = null, gridTile = null, bitMean = -1, gridX = 0, gridY = 0, gridT = 0;
   var FLECKS = (function () {
     var r = rndf(21), a = [], i;
     for (i = 0; i < 56; i++) a.push({ u: r(), v: r(), s: r() < .72 ? 2 : 3, rose: r() < .45 ? [179, 60, 52] : (r() < .5 ? [176, 92, 98] : [214, 156, 158]), ph: r() * 6.28, sp: .12 + r() * .38 });
@@ -829,21 +829,29 @@
     bitSX.imageSmoothingEnabled = false;
     bitSX.drawImage(cv, 0, 0, sw, sh);
     var img = bitSX.getImageData(0, 0, sw, sh), d = img.data, n = sw * sh, p, i, x, y, lum, v, ink;
-    var contrast = .45 + bitCx * 1.4, bright = .34 + bitBx * .42, thr = .22 + bitTh * .5, gAmt = bitGrain;
-    var phase = reduced ? 0 : (tAcc * 2.2) | 0;
+    /* level the dither to the room itself, so mist, rain and water print as ink */
+    var contrast = 1.6 + bitCx * 4.4, bright = .5 + bitBx * .3, thr = .22 + bitTh * .5, gAmt = bitGrain;
+    var mean = bitMean < 0 ? .2 : bitMean, sum = 0, rowThr = thr, clearRows = 170 * DPR / cell, inkA = 210;
     for (p = 0, i = 0; p < n; p++, i += 4) {
       x = p % sw; y = (p / sw) | 0;
+      /* a slow swell in the threshold: the ink edge breathes, row by row */
+      if (x === 0) { rowThr = thr + (reduced ? 0 : Math.sin(tAcc * .45 + y * .035) * .022); inkA = 210 * smooth(clearRows * .45, clearRows, y) * (1 - .8 * smooth(sh - clearRows * .7, sh - clearRows * .2, y)); }
       lum = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
-      v = lum * contrast + bright;
+      sum += lum;
+      v = (lum - mean) * contrast + bright;
       v += (BAYER4[(x & 3) + ((y & 3) << 2)] / 16 - .5) * (.18 + gAmt * .45);
-      v += (hash2(x + phase, y) - .5) * gAmt * .35;
-      ink = v < thr;
-      if (ink) { d[i] = 42; d[i + 1] = 40; d[i + 2] = 38; d[i + 3] = 210; }
+      v += (hash2(x, y) - .5) * gAmt * .35;
+      ink = v < rowThr;
+      if (ink) { d[i] = 42; d[i + 1] = 40; d[i + 2] = 38; d[i + 3] = inkA; }
       else d[i + 3] = 0;
     }
+    bitMean = bitMean < 0 ? sum / n : bitMean + (sum / n - bitMean) * .05;
     bitSX.putImageData(img, 0, 0);
     cx.save();
     cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalAlpha = k * .9;
+    cx.fillStyle = rgba(bitPaper(), 1);
+    cx.fillRect(0, 0, cv.width, cv.height);
     cx.imageSmoothingEnabled = false;
     cx.globalAlpha = Math.min(1, k * .92);
     cx.drawImage(bitSmall, 0, 0, cv.width, cv.height);
@@ -851,19 +859,17 @@
     cx.imageSmoothingEnabled = true;
     cx.globalAlpha = 1;
   }
-  function drawBitLayer(k) {
+  function drawBitLayer(k, e) {
     ui.jmoon = null;
     if (k < .012) return;
-    var paper = bitPaper();
-    cx.globalAlpha = k * .9;
-    cx.fillStyle = rgba(paper, 1);
-    cx.fillRect(0, 0, W, H);
-    cx.globalAlpha = 1;
     ditherScene(k);
     var tile = ensureGrid(), ts = 96;
     var drift = reduced ? 0 : tAcc;
-    var ox = ((drift * 7 + lookX * 16) % ts + ts) % ts;
-    var oy = ((drift * 3.4 + lookY * 10) % ts + ts) % ts;
+    /* the dot field moves with the room's wind, and nearly rests where there is none */
+    var gdt = clamp(drift - gridT, 0, .05), wind = e ? e.wind : .2; gridT = drift;
+    gridX += gdt * (1.2 + wind * 14); gridY += gdt * (.6 + wind * 3);
+    var ox = ((gridX + lookX * 16) % ts + ts) % ts;
+    var oy = ((gridY + lookY * 10) % ts + ts) % ts;
     var x, y;
     cx.save();
     cx.globalAlpha = bitGrid * .62 * k;
