@@ -1,0 +1,55 @@
+/* the MEDIA page: the project archive in ii style (ink on paper, hairlines, eased). Pictures keep their own colours. */
+#archive #mediab { color: var(--paper); }
+#archive #media { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px calc(28px + var(--safe-b)); background: var(--ink); color: var(--paper); opacity: 0; transition: opacity 700ms cubic-bezier(.45, .05, .25, 1); }
+#archive #media[hidden] { display: none; }
+#archive #media.on { opacity: 1; }
+#archive #media .mhead { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 0 10px; background: linear-gradient(var(--ink) 75%, transparent); }
+#archive #media .mlab { font-size: 14px; letter-spacing: .3em; text-transform: lowercase; }
+#archive #media .msub { flex: 1 1 100%; order: 5; font-size: 12px; letter-spacing: .12em; color: var(--dim); }
+#archive #media .mdeep, #archive #media .mclose, #archive #media .madd button, #archive #media .selbtns button { min-height: 36px; padding: 0 14px; font-size: 12px; letter-spacing: .14em; border: 1px solid var(--faint); border-radius: 18px; color: var(--paper); background: transparent; transition: border-color 500ms, background 500ms; }
+#archive #media .mdeep { margin-left: auto; }
+#archive #media .mdeep[aria-pressed="true"], #archive #media .selgo { border-color: var(--paper); }
+#archive #media .mfilters { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+#archive #media .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#archive #media .fl { width: 58px; font-size: 11px; letter-spacing: .14em; color: var(--dim); }
+#archive #media .fchip { min-height: 30px; padding: 0 11px; font-size: 12px; letter-spacing: .08em; border: 1px solid var(--faint); border-radius: 15px; color: var(--paper); background: transparent; transition: background 400ms, color 400ms; }
+#archive #media .fchip.on { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+#archive #media .madd { padding-bottom: 12px; }
+#archive #media .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+#archive #media .mcard { position: relative; animation: layerin 700ms cubic-bezier(.45, .05, .25, 1) both; }
+#archive #media .mf { display: block; position: relative; width: 100%; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; background: #060505; border: 1px solid var(--faint); border-radius: 2px; }
+#archive #media .mf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; -webkit-touch-callout: none; user-select: none; }
+#archive #media .mf.none::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(235, 227, 209, .06) 0 6px, transparent 6px 12px); }
+#archive #media .mtc { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 1; font-size: 11px; letter-spacing: .16em; color: var(--dim); }
+#archive #media .mt { display: block; margin-top: 6px; font-size: 13px; line-height: 1.3; letter-spacing: .05em; text-transform: lowercase; overflow-wrap: anywhere; }
+#archive #media .mk { display: block; font-size: 11px; letter-spacing: .1em; color: var(--dim); }
+#archive #media .mcard.holding .mf { transform: scale(.975); border-color: var(--paper); }
+#archive #media .mx { position: absolute; right: 6px; top: 6px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; background: rgba(10, 8, 7, .86); border: 1px solid var(--paper); color: var(--paper); font-size: 20px; line-height: 1; display: none; align-items: center; justify-content: center; }
+#archive #media.editing-x .mcard.armed .mx, #archive.editing #media .mcard.armed .mx { display: flex; }
+#archive #media .mnone { grid-column: 1 / -1; font-size: 13px; letter-spacing: .06em; color: var(--dim); line-height: 1.5; }
+#archive #media .msel { position: relative; margin-top: 14px; padding: 12px; border: 1px solid var(--faint); border-radius: 2px; animation: layerin 700ms cubic-bezier(.45, .05, .25, 1) both; }
+#archive #media.picking .mgrid { opacity: .35; pointer-events: none; transition: opacity 500ms; }
+#archive #media .selt { margin: 0 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: lowercase; }
+#archive #media .selpv { aspect-ratio: 4 / 3; background: #060505; margin-bottom: 8px; }
+#archive #media .selpv img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#archive #media .selstrip { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 8px; }
+#archive #media .selstrip img { flex: 0 0 auto; height: 44px; width: auto; opacity: .35; transition: opacity 300ms; border: 1px solid transparent; }
+#archive #media .selstrip img.in { opacity: 1; border-color: var(--faint); }
+#archive #media .sell { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .14em; padding: 4px 0; }
+#archive #media .sell input { flex: 1; min-height: 32px; accent-color: var(--paper); }
+#archive #media .selinfo { margin: 6px 0 10px; font-size: 12px; letter-spacing: .1em; color: var(--dim); }
+#archive #media .selbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+#archive #media .mtoast { position: sticky; bottom: 4px; margin: 14px auto 0; width: max-content; max-width: 100%; padding: 8px 14px; border-radius: 18px; background: rgba(10, 8, 7, .92); border: 1px solid var(--faint); font-size: 12px; letter-spacing: .08em; opacity: 0; pointer-events: none; transition: opacity 500ms; }
+#archive #media .mtoast.on { opacity: 1; pointer-events: auto; }
+#archive #media .mtoast button { margin-left: 12px; min-height: 30px; padding: 0 12px; border: 1px solid var(--paper); border-radius: 15px; font-size: 12px; letter-spacing: .12em; color: var(--paper); }
+@media (min-width: 560px) { #archive #media .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html.bit #archive #media { background: #8E8E8C; color: #2a2926; --paper: #2a2926; --ink: #8E8E8C; --dim: #2a2926; --faint: rgba(42, 41, 38, .6); font-family: ui-monospace, "DejaVu Sans Mono", monospace; text-transform: lowercase; }
+html.bit #archive #media .mhead { background: linear-gradient(#8E8E8C 75%, transparent); }
+html.bit #archive #media .fchip, html.bit #archive #media .mdeep, html.bit #archive #media .mclose { border-radius: 0; }
+html.bit #archive #media .fchip.on { background: #2a2926; color: #8E8E8C; }
+
+#archive #media .mfd { margin-bottom: 10px; }
+#archive #media .mfd summary { display: inline-block; min-height: 34px; line-height: 34px; padding: 0 14px; border: 1px solid var(--faint); border-radius: 17px; font-size: 12px; letter-spacing: .14em; cursor: pointer; list-style: none; }
+#archive #media .mfd summary::-webkit-details-marker { display: none; }
+#archive #media .mfd[open] summary { border-color: var(--paper); }
+#archive #media .mfd .mfilters { padding-top: 10px; }

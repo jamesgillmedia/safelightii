@@ -1,0 +1,91 @@
+/* the library editor and the order button. Same two tones as the player, so the page's own look carries through. */
+#archive #ord, #archive #editb { color: var(--paper); position: relative; }
+#archive #editb[aria-pressed="true"] { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+#archive .holdb { position: relative; overflow: hidden; }
+#archive .holdb::after, #archive #editb::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 160ms var(--ease); }
+#archive .holdb.holding::after, #archive #editb.holding::after { transform: scaleX(1); transition: transform 650ms linear; }
+#tune .holdb { position: relative; overflow: hidden; }
+#tune .holdb::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 160ms ease; }
+#tune .holdb.holding::after { transform: scaleX(1); transition: transform 650ms linear; }
+#tune details.lib .togs button { margin-right: 0; }
+
+#libed { position: absolute; z-index: 20; top: 0; right: 0; bottom: 0; width: min(380px, 100%); display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--ink) 94%, transparent); color: var(--paper); border-left: 1px solid var(--hair);
+  padding-top: calc(48px + var(--safe-t)); transform: translateX(104%); opacity: 0; pointer-events: none;
+  transition: transform 800ms var(--ease), opacity 800ms var(--ease); font: 300 12px/1.45 "Poppins", sans-serif; letter-spacing: .04em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#libed.on { transform: none; opacity: 1; pointer-events: auto; }
+#libed header { display: flex; align-items: center; gap: 8px; padding: 6px 14px 8px; flex: none; }
+#libed header b { font-weight: 300; font-size: 11px; letter-spacing: .22em; text-transform: lowercase; }
+#libed header .ed { flex: 1; color: var(--dim); font-size: 10px; letter-spacing: .16em; }
+#libed button, #libed select, #libed input[type="text"] { font: inherit; letter-spacing: inherit; color: var(--paper); }
+#libed header button, #libed .btns button, #libed .drop button { min-height: 34px; padding: 0 12px; font-size: 11px; letter-spacing: .12em; border: 1px solid var(--hair); border-radius: 17px; }
+#libed .scroll { flex: 1 1 auto; overflow-y: auto; padding: 4px 14px calc(18px + var(--safe-b)); overscroll-behavior: contain; scrollbar-width: thin; }
+#libed .drop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px; border: 1px dashed var(--faint); border-radius: 14px; color: var(--dim); font-size: 11px; letter-spacing: .12em; transition: border-color 500ms var(--ease), background 500ms var(--ease); }
+#libed .drop.over { border-color: var(--paper); background: color-mix(in srgb, var(--paper) 8%, transparent); }
+#libed .drop > span { flex: 1 1 100%; }
+#libed .drop label { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--dim); }
+#libed select { max-width: 150px; background: var(--ink); border: 1px solid var(--hair); border-radius: 14px; min-height: 30px; padding: 0 8px; }
+#libed .hint { margin: 8px 2px; color: var(--dim); font-size: 11px; letter-spacing: .08em; }
+#libed .hint:empty { display: none; }
+#libed .lmsg { margin: 10px 2px 0; min-height: 18px; color: var(--paper); font-size: 11px; letter-spacing: .08em; }
+#libed .liblist { list-style: none; margin: 10px 0; padding: 0; }
+#libed .liblist li.empty { color: var(--faint); font-size: 11px; padding: 8px 2px; letter-spacing: .1em; }
+#libed .liblist li.it { border-bottom: 1px solid var(--hair); position: relative; transition: background 600ms var(--ease); background: transparent; }
+#libed .liblist li.it.dragging { z-index: 3; background: color-mix(in srgb, var(--paper) 12%, var(--ink)); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); transition: none; }
+#libed .liblist li.it.dropbefore { box-shadow: inset 0 2px 0 0 var(--paper); }
+#libed .liblist.dropend::after { content: ""; display: block; height: 2px; background: var(--paper); }
+#libed .liblist .rowm { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 0; }
+#libed .liblist .grab { flex: none; width: 28px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--dim); cursor: grab; touch-action: none; user-select: none; font-size: 16px; }
+#libed .liblist .rowm img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 5px; background: color-mix(in srgb, var(--paper) 10%, var(--ink)); cursor: pointer; }
+#libed .liblist .tt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#libed .liblist .tt .ttl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#libed .liblist input.t, .liblist input.c, .liblist input.newtag { width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; font-size: 13px; transition: border-color 500ms var(--ease); }
+#libed .liblist input.t:hover, .liblist input.c:hover, .liblist input.newtag:hover { border-bottom-color: var(--hair); }
+#libed .liblist input.t:focus, .liblist input.c:focus, .liblist input.newtag:focus { outline: none; border-bottom-color: var(--paper); }
+#libed .liblist .pl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; font-size: 10px; letter-spacing: .12em; color: var(--dim); }
+#libed .liblist .rowm button { flex: none; min-width: 32px; min-height: 36px; padding: 0 6px; font-size: 10px; letter-spacing: .12em; color: var(--dim); border-radius: 8px; }
+#libed .liblist .rowm button.rm, .liblist .rowm button.back, .liblist .rowm button.del { border: 1px solid var(--hair); border-radius: 15px; padding: 0 10px; min-height: 30px; }
+#libed .liblist .rowm button.del { border-style: dashed; }
+#libed .liblist .more { display: none; padding: 2px 0 12px 34px; }
+#libed .liblist li.open .more { display: block; }
+#libed .liblist .fld { display: block; margin: 8px 0; }
+#libed .liblist .fld > span { display: block; color: var(--dim); font-size: 10px; letter-spacing: .14em; margin-bottom: 3px; }
+#libed .liblist .fld.inl { display: flex; align-items: center; gap: 8px; }
+#libed .liblist .fld.inl > span { margin: 0; }
+#libed .liblist .tagc, .liblist .lk { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+#libed .liblist .chip { min-height: 28px; padding: 0 10px; font-size: 10px; letter-spacing: .12em; border: 1px solid var(--hair); border-radius: 14px; color: var(--dim); transition: color 500ms var(--ease), border-color 500ms var(--ease), background 500ms var(--ease); }
+#libed .liblist .chip.on { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+#libed .liblist .places { margin: 6px 0 0; font-size: 10px; letter-spacing: .08em; color: var(--faint); }
+#libed details { margin: 12px 0; }
+#libed summary { cursor: pointer; font-size: 11px; letter-spacing: .16em; color: var(--dim); min-height: 30px; display: flex; align-items: center; }
+#libed .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#libed button:focus-visible, #libed select:focus-visible, #libed summary:focus-visible, #libed .grab:focus-visible { outline: 1px solid var(--faint); outline-offset: 2px; }
+
+/* the 1-bit chrome: grey paper, mono capitals. images keep their own colours */
+html.bit #libed { background: #8E8E8C; color: #2a2926; border-left-color: #2a2926; --ink: #8E8E8C; --paper: #2a2926; --dim: #2a2926; --faint: rgba(42, 41, 38, .55); --hair: rgba(42, 41, 38, .45); font-family: ui-monospace, "DejaVu Sans Mono", monospace; text-transform: uppercase; letter-spacing: .12em; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.bit #libed button, html.bit #libed select, html.bit #libed input { font-family: ui-monospace, "DejaVu Sans Mono", monospace; color: #2a2926; }
+html.bit #libed input[type="text"] { text-transform: none; }
+html.bit #libed select { background: #8E8E8C; }
+html.bit #libed .liblist .chip.on { background: #2a2926; color: #8E8E8C; }
+
+@media (max-width: 640px) {
+  #libed { top: auto; left: 0; right: 0; width: 100%; height: 66%; padding-top: 6px; border-left: 0; border-top: 1px solid var(--hair); border-radius: 18px 18px 0 0; transform: translateY(104%); }
+  #libed.on { transform: none; }
+  #archive #ord, #archive #editb { padding: 0 9px; letter-spacing: .08em; }
+  #libed .liblist .pl { white-space: normal; }
+  #archive .top { padding-left: 100px; flex-wrap: wrap; row-gap: 6px; }
+  #archive .line { white-space: nowrap; }
+  #archive .top-btns { margin-left: auto; }
+  #libed .liblist .rowm button.up, #libed .liblist .rowm button.dn { min-width: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { #libed { transition-duration: .2s; } }
+
+#libed .prev { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 10px 0 0; }
+#libed .prev .lab { color: var(--dim); font-size: 12px; letter-spacing: .14em; margin-right: 4px; }
+#libed .prev .chip { min-height: 30px; padding: 0 10px; font-size: 12px; letter-spacing: .1em; border: 1px solid var(--hair); border-radius: 15px; color: var(--dim); }
+#libed .prev .chip.on { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+html.bit #libed .prev .chip.on { background: #2a2926; color: #8E8E8C; }
+#libed .liblist .bd { display: block; font-style: normal; font-size: 12px; letter-spacing: .08em; color: var(--dim); }
+#libed .liblist .bd:empty { display: none; }
+#libed .liblist .bd.off { color: var(--paper); text-decoration: underline dotted; text-underline-offset: 3px; }
+#libed .liblist .tierc { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }

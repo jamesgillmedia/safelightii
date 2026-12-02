@@ -1,0 +1,10 @@
+#jurors { position: fixed; inset: 0; z-index: 27; background: #8E8E8C; color: #2a2926; overflow-y: auto; padding: calc(20px + env(safe-area-inset-top)) 18px calc(90px + env(safe-area-inset-bottom)); opacity: 0; transition: opacity 700ms cubic-bezier(.45, .05, .25, 1); font-family: ui-monospace, "DejaVu Sans Mono", monospace; text-transform: lowercase; }
+#jurors[hidden] { display: none; }
+#jurors.on { opacity: 1; }
+#jurors .jt { margin: 0 0 18px; text-align: center; font-weight: 600; font-size: 15px; letter-spacing: .5em; text-indent: .5em; }
+#jurors .jp { margin-bottom: 26px; border-top: 1px solid #2a2926; padding-top: 10px; }
+#jurors h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; }
+#jurors .jg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+#jurors .jg img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: #060505; display: block; }
+#jurors .jq { margin: 0; font-size: 12px; letter-spacing: .2em; opacity: .65; }
+#jurors .jc { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 40px; padding: 0 20px; background: #2a2926; color: #8E8E8C; border: 0; font: 600 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }

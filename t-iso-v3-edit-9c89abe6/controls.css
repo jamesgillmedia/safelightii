@@ -1,0 +1,142 @@
+/* the simplest controls (two vertical sliders) and the settings bar behind the ii mark. 9:16, phone first, eased. */
+#vsliders { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity 1100ms cubic-bezier(.45,.05,.25,1); }
+#vsliders.on { opacity: 1; }
+#vsliders.on .vsl { pointer-events: auto; }
+.vsl { position: absolute; top: 54%; width: 52px; height: 24%; display: flex; flex-direction: column; align-items: center; touch-action: none; user-select: none; color: #e8e4dc; font: 400 12px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .16em; text-transform: lowercase; cursor: ns-resize; }
+.vsl.l { left: 2px; } .vsl.r { right: 2px; }
+.vsl .lb { order: 3; margin-top: 8px; opacity: .85; white-space: nowrap; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,.65); }
+.vsl .tr { order: 1; position: relative; flex: 1 1 auto; width: 2px; margin-top: 6px; background: rgba(232,228,220,.5); border-radius: 2px; }
+.vsl .fl { position: absolute; left: 0; right: 0; bottom: 0; background: #e8e4dc; border-radius: 2px; }
+.vsl .th { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #e8e4dc; box-shadow: 0 0 0 6px rgba(232,228,220,.16), 0 0 18px rgba(232,228,220,.45); transition: box-shadow 500ms ease, transform 500ms ease; }
+.vsl.act .th { transform: scale(1.18); box-shadow: 0 0 0 10px rgba(232,228,220,.2), 0 0 26px rgba(232,228,220,.7); }
+.vsl .vv { order: 2; margin-top: 4px; opacity: .8; font-size: 12px; min-height: 12px; text-shadow: 0 1px 6px rgba(0,0,0,.65); }
+.vsl:focus-visible { outline: 1px solid rgba(232,228,220,.6); outline-offset: 4px; border-radius: 10px; }
+html.bit .vsl { color: #2a2926; } html.bit .vsl .tr { background: rgba(42,41,38,.6); } html.bit .vsl .fl, html.bit .vsl .th { background: #2a2926; box-shadow: 0 0 0 6px rgba(42,41,38,.14); } html.bit .vsl .lb, html.bit .vsl .vv { text-shadow: none; font-family: ui-monospace, "DejaVu Sans Mono", monospace; text-transform: uppercase; }
+html.red .vsl { color: #d9625b; } html.red .vsl .tr { background: rgba(217,98,91,.55); } html.red .vsl .fl, html.red .vsl .th { background: #d9625b; box-shadow: 0 0 0 6px rgba(217,98,91,.16), 0 0 18px rgba(217,98,91,.4); }
+
+#iimark { position: fixed; z-index: 30; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(232,228,220,.38); background: rgba(8,10,16,.5); color: #e8e4dc; font: 400 14px/1 "Julius Sans One", Poppins, sans-serif; letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 600ms ease, border-color 600ms ease; padding: 0; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#iimark:hover, #iimark[aria-expanded="true"] { background: rgba(232,228,220,.16); border-color: rgba(232,228,220,.7); }
+#iimark:focus-visible { outline: 1px solid rgba(232,228,220,.7); outline-offset: 3px; }
+#ibar { position: fixed; z-index: 29; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); width: min(392px, calc(100% - 20px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 14px; border-radius: 22px; background: rgba(8,10,16,.82); border: 1px solid rgba(232,228,220,.22); color: #e8e4dc; font: 400 13px/1.35 "Julius Sans One", Poppins, sans-serif; letter-spacing: .1em; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: opacity 800ms cubic-bezier(.45,.05,.25,1), transform 800ms cubic-bezier(.45,.05,.25,1); }
+#ibar.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#ibar .main { display: flex; align-items: center; gap: 14px; }
+#ibar .pads { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; margin-top: 0; }
+#ibar > .pads { margin-top: 10px; }
+#ibar .pads.wide { margin-top: 0; }
+#ibar .pad { min-height: 44px; padding: 0 14px; font: inherit; letter-spacing: inherit; text-transform: lowercase; color: #e8e4dc; border: 1px solid rgba(232,228,220,.34); border-radius: 22px; background: transparent; cursor: pointer; position: relative; overflow: hidden; transition: background 500ms ease, color 500ms ease, border-color 500ms ease; -webkit-tap-highlight-color: transparent; }
+#ibar .pad:hover { border-color: rgba(232,228,220,.7); }
+#ibar .pad.on { background: #e8e4dc; color: #0b0d12; border-color: #e8e4dc; }
+#ibar .pad::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 160ms ease; }
+#ibar .pad.holding::after { transform: scaleX(1); transition: transform 650ms linear; }
+#ibar .pad:focus-visible, #ibar .dial:focus-visible { outline: 1px solid rgba(232,228,220,.7); outline-offset: 3px; }
+#ibar .note { margin: 10px 2px 0; font-size: 12px; letter-spacing: .08em; opacity: .8; }
+#ibar .dial { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; touch-action: none; cursor: grab; border-radius: 50%; }
+#ibar .dial svg { display: block; overflow: visible; }
+#ibar .dtr { fill: none; stroke: rgba(232,228,220,.28); stroke-width: 3; stroke-linecap: round; }
+#ibar .dfl { fill: none; stroke: #e8e4dc; stroke-width: 3; stroke-linecap: round; }
+#ibar .dkn { stroke: #e8e4dc; stroke-width: 3; stroke-linecap: round; }
+#ibar .dcore { fill: rgba(232,228,220,.08); stroke: rgba(232,228,220,.35); stroke-width: 1; }
+#ibar .dl { font-size: 12px; letter-spacing: .14em; opacity: .85; }
+#ibar[data-layer="style"], #ibar[data-layer="order"], #ibar[data-layer="deep"] { padding-bottom: 12px; }
+/* each look of the bar */
+html.bit #iimark, html.bit #ibar { background: #8E8E8C; color: #2a2926; border-color: #2a2926; font-family: ui-monospace, "DejaVu Sans Mono", monospace; text-transform: uppercase; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.bit #ibar .pad { color: #2a2926; border-color: rgba(42,41,38,.6); } html.bit #ibar .pad.on { background: #2a2926; color: #8E8E8C; }
+html.bit #ibar .dtr { stroke: rgba(42,41,38,.35); } html.bit #ibar .dfl, html.bit #ibar .dkn { stroke: #2a2926; } html.bit #ibar .dcore { stroke: rgba(42,41,38,.5); }
+html.red #iimark, html.red #ibar { background: rgba(26,4,4,.86); color: #d9625b; border-color: rgba(217,98,91,.5); }
+html.red #ibar .pad { color: #d9625b; border-color: rgba(217,98,91,.5); } html.red #ibar .pad.on { background: #d9625b; color: #1a0404; }
+html.red #ibar .dtr { stroke: rgba(217,98,91,.3); } html.red #ibar .dfl, html.red #ibar .dkn { stroke: #d9625b; }
+html[data-style="golden"] #iimark, html[data-style="golden"] #ibar { background: rgba(24,15,6,.86); color: #f0dcae; border-color: rgba(240,220,174,.4); }
+html[data-style="golden"] #ibar .pad { color: #f0dcae; border-color: rgba(240,220,174,.4); } html[data-style="golden"] #ibar .pad.on { background: #f0dcae; color: #1a1006; }
+html[data-style="lofi"] #iimark, html[data-style="lofi"] #ibar { font-family: ui-monospace, "DejaVu Sans Mono", monospace; border-radius: 6px; }
+html[data-style="lofi"] #ibar .pad { border-radius: 3px; }
+html[data-style="eighties"] #iimark, html[data-style="eighties"] #ibar { background: rgba(10,0,20,.9); color: #ffd6f6; border-color: #ff3cc8; font-family: ui-monospace, "DejaVu Sans Mono", monospace; box-shadow: 0 0 22px rgba(255,60,200,.35); }
+html[data-style="eighties"] #ibar .pad { color: #ffd6f6; border-color: #00f0ff; } html[data-style="eighties"] #ibar .pad.on { background: #ff3cc8; color: #0a0014; border-color: #ff3cc8; }
+@media (min-width: 640px) { #ibar { width: 392px; } }
+@media (prefers-reduced-motion: reduce) { #ibar, #vsliders { transition-duration: .2s; } }
+
+/* ---- legible text: bigger, with more contrast, everywhere the visitor reads ---- */
+#archive { --dim: color-mix(in srgb, var(--paper) 82%, transparent); --faint: color-mix(in srgb, var(--paper) 52%, transparent); }
+#archive #app { font-size: 15px; }
+#archive .line { font-size: 13px; letter-spacing: .1em; }
+#archive .top-btns button { font-size: 13px; min-height: 40px; letter-spacing: .1em; color: var(--paper); }
+#archive .tabs button { font-size: 14px; letter-spacing: .2em; }
+#archive .roomnav button { font-size: 13px; min-height: 36px; letter-spacing: .1em; }
+#archive .cap-t { font-size: 24px; }
+#archive .cap-s { font-size: 13px; letter-spacing: .06em; color: var(--dim); }
+#archive .modes button { font-size: 13px; letter-spacing: .12em; }
+#archive .pace { font-size: 13px; letter-spacing: .08em; }
+#archive .ctl .play { font-size: 13px; }
+#archive .slot span { font-size: 13px; }
+#slideName { font-size: 13px; opacity: .8; }
+#slideTitle { font-size: 13px; }
+#slideHint { font-size: 15px; opacity: .92; }
+#tune h2 { font-size: 13px; } #tune .row span, #tune .togs button, #tune .who button, #tune summary { font-size: 12px; opacity: .9; }
+#quick button, #roomlist button, #back, #navpill button { font-size: 14px; }
+
+/* ---- the looks of the style toggle. The chrome changes; the pictures keep their own colours. ---- */
+html[data-style="golden"] #archive #app { --ink: #140e07; --paper: #f0dcae; }
+html[data-style="golden"] #archive #wall { background: radial-gradient(120% 55% at 0% 100%, rgba(240, 190, 90, .22), rgba(240, 190, 90, 0) 62%), #100a04; }
+html[data-style="lofi"] #archive #app { --ink: #0c0c0b; --paper: #d8d4c8; font-family: ui-monospace, "DejaVu Sans Mono", monospace; background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 3px); }
+html[data-style="lofi"] #archive .tabs button, html[data-style="lofi"] #archive .top-btns button, html[data-style="lofi"] #archive .roomnav button, html[data-style="lofi"] #archive .cap-t { font-family: ui-monospace, "DejaVu Sans Mono", monospace; border-radius: 3px; }
+html[data-style="lofi"] #archive .stage, html[data-style="lofi"] #archive .cf { image-rendering: pixelated; }
+html[data-style="eighties"] #archive #app { --ink: #0a0014; --paper: #ffd6f6; font-family: ui-monospace, "DejaVu Sans Mono", monospace; background-image: linear-gradient(rgba(255, 60, 200, .10) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 240, 255, .08) 1px, transparent 1px); background-size: 34px 34px; }
+html[data-style="eighties"] #archive .stage { box-shadow: inset 0 0 0 1px #00f0ff, 0 0 26px rgba(255, 60, 200, .35); }
+html[data-style="eighties"] #archive .tabs button[aria-current="true"] { color: #00f0ff; }
+html[data-style="eighties"] #archive #wall { background: radial-gradient(120% 55% at 0% 100%, rgba(255, 60, 200, .28), rgba(255, 60, 200, 0) 62%), #0a0014; }
+html.red #archive #app { --ink: #090203; --paper: #d9625b; }
+html.red #archive #wall { background: radial-gradient(120% 55% at 0% 100%, rgba(210, 58, 42, .3), rgba(210, 58, 42, 0) 62%), #080202; }
+/* the lighting dial lights the room behind the picture: a soft pool of light under the stage. The picture itself is never touched. */
+#archive #app { background-image: radial-gradient(90% 46% at 50% 102%, color-mix(in srgb, var(--paper) calc(var(--lamp, 0) * 22%), transparent), transparent 72%); }
+#archive .stage { background: transparent; }
+
+/* ---- the player opens dead simple: the picture, the caption, two side sliders, touch and swipe. more shows itself layer by layer. ---- */
+#archive #app.simple #mediab, #archive #app.simple .modes, #archive #app.simple .pace, #archive #app.simple .roomnav, #archive #app.simple #tr, #archive #app.simple #ord, #archive #app.simple #snd, #archive #app.simple .strip, #archive #app.simple #editb, #archive #app.simple .ctl, #archive #app.simple .rail, #archive #app.simple .reels { display: none !important; }
+#archive #app.more:not(.all) #mediab, #archive #app.more:not(.all) .pace, #archive #app.more:not(.all) .roomnav, #archive #app.more:not(.all) #tr, #archive #app.more:not(.all) #ord, #archive #app.more:not(.all) #snd, #archive #app.more:not(.all) .strip, #archive #app.more:not(.all) #editb { display: none !important; }
+#archive #app, #archive #app * { scrollbar-width: thin; }
+#archive #app .modes, #archive #app .pace, #archive #app .ctl, #archive #app .rail { animation: layerin 900ms cubic-bezier(.45,.05,.25,1) both; }
+#archive #app.all .pace, #archive #app.all .roomnav, #archive #app.all #tr, #archive #app.all #ord, #archive #app.all .strip, #archive #app.all #editb { animation: layerin 900ms cubic-bezier(.45,.05,.25,1) both; }
+@keyframes layerin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html.arch-on #vsliders { z-index: 9; }
+#iimark { opacity: .45; transition: opacity 1200ms cubic-bezier(.45,.05,.25,1), background 600ms ease, border-color 600ms ease; }
+#iimark.warm, #iimark:hover, #iimark[aria-expanded="true"], #iimark:focus-visible { opacity: 1; }
+
+#ibar .markpad { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(232,228,220,.45); background: transparent; color: #e8e4dc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; cursor: pointer; position: relative; overflow: hidden; transition: background 600ms ease, color 600ms ease, transform 500ms ease; -webkit-tap-highlight-color: transparent; }
+#ibar .markpad .glyph { font: 700 22px/1 Syl, sans-serif; letter-spacing: .04em; }
+#ibar .markpad .ml { font-size: 10px; letter-spacing: .08em; opacity: .85; }
+#ibar .markpad::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 0 currentColor; transition: box-shadow 160ms ease; }
+#ibar .markpad.holding { transform: scale(.96); }
+#ibar .markpad.holding::after { box-shadow: inset 0 0 0 5px currentColor; transition: box-shadow 650ms linear; }
+#ibar .markpad.on { background: #e8e4dc; color: #0b0d12; }
+#ibar .markpad:focus-visible { outline: 1px solid rgba(232,228,220,.7); outline-offset: 3px; }
+html.bit #ibar .markpad { color: #2a2926; border-color: #2a2926; } html.bit #ibar .markpad.on { background: #2a2926; color: #8E8E8C; }
+html.red #ibar .markpad { color: #d9625b; border-color: rgba(217,98,91,.55); }
+html.red #ibar .markpad.on { background: #d9625b; color: #1a0404; }
+#ibar .main { flex-wrap: wrap; }
+
+/* the lighting behind the archive eases when the dimmer moves */
+@property --lamp { syntax: "<number>"; inherits: true; initial-value: .5; }
+html { transition: --lamp 650ms cubic-bezier(.45, .05, .25, 1); }
+#tune .row span[data-v]::after { content: " " attr(data-v); opacity: .7; font-variant-numeric: tabular-nums; }
+
+/* ---- the J moon is the menu dial: it can be held, turned and dragged. Its chrome is always 1-bit. ---- */
+#bitbtn { z-index: 31 !important; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 380ms cubic-bezier(.45, .05, .25, 1), opacity 380ms; cursor: grab; }
+#bitbtn.pressing { transform: scale(1.14); }
+#bitbtn.dragging { transform: scale(1.22); cursor: grabbing; }
+#bitbtn.menuing { transform: scale(1.3); }
+#moonmenu { position: fixed; z-index: 40; width: 240px; height: 240px; margin: -120px 0 0 -120px; pointer-events: none; opacity: 0; transform: scale(.78); transition: opacity 300ms cubic-bezier(.45, .05, .25, 1), transform 380ms cubic-bezier(.3, 1.2, .4, 1); }
+#moonmenu.on { opacity: 1; transform: none; }
+#moonmenu .mmring { position: absolute; inset: 0; width: 240px; height: 240px; overflow: visible; }
+#moonmenu .mmc { fill: rgba(142, 142, 140, .9); stroke: #2a2926; stroke-width: 1; stroke-dasharray: 2 4; }
+#moonmenu .mml { stroke: #2a2926; stroke-width: 2; stroke-linecap: square; transition: opacity 200ms; }
+#moonmenu .mmi { position: absolute; transform: translate(-50%, -50%); min-width: 54px; padding: 8px 10px; text-align: center; background: #8E8E8C; color: #2a2926; border: 1px solid #2a2926; font: 600 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .14em; text-transform: uppercase; transition: background 160ms, color 160ms, transform 240ms cubic-bezier(.3, 1.2, .4, 1); }
+#moonmenu .mmi.sel { background: #2a2926; color: #8E8E8C; transform: translate(-50%, -50%) scale(1.18); }
+html.bit #bitbtn { color: #2a2926; }
+
+#moonring { position: fixed; z-index: 32; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; opacity: 0; transform: rotate(-90deg); transition: opacity 300ms cubic-bezier(.45, .05, .25, 1); overflow: visible; }
+#moonring.on { opacity: 1; }
+#moonring .mrc { fill: none; stroke: #2a2926; stroke-width: 3; stroke-linecap: butt; filter: drop-shadow(0 0 0 #8E8E8C); }
+
+.vsl.l .lb { align-self: flex-start; margin-left: 2px; } .vsl.r .lb { align-self: flex-end; margin-right: 2px; }
+
+/* the corner nav options belong to the sky; inside the archive, the media page and the rest they step aside */
+html.arch-on #navpill { opacity: 0; pointer-events: none; transition: opacity 500ms cubic-bezier(.45, .05, .25, 1); }
