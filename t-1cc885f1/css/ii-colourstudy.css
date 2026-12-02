@@ -1,0 +1,104 @@
+/* Colour Study in motion: a looping companion beside safelightii (Photo Lab).
+   Not a counted work or a star of its own. Album-art size, same 640px cap as
+   the Lost in Time cover. Source is media/av/cup-rim-720.mp4 (728×720); never
+   upscaled past that. Stays in motion, muted, no poster-only still, no white
+   flash, no blur. In red mode the clip stays true colour. Hover/focus is only
+   a quiet ring — it does not navigate or change the piece. */
+
+#photo-lab .ii-cs-row{min-width:0}
+#photo-lab .ii-cs{
+  flex:0 0 auto;margin:0;padding:0;min-width:0;
+  background:#04070b;border-radius:3px;
+  -webkit-tap-highlight-color:transparent;
+  cursor:default;outline:none;
+  box-shadow:0 0 0 0 transparent;
+  transition:box-shadow .35s ease;
+}
+#photo-lab .ii-cs-frame{
+  position:relative;display:block;
+  width:min(100%,var(--ii-cs-size,640px));
+  max-width:min(100%,640px);
+  aspect-ratio:728 / 720;
+  height:auto;
+  max-height:min(var(--ii-cs-size,640px),640px,calc(var(--vh,100vh)*0.72));
+  background:#04070b;border-radius:3px;overflow:hidden;
+}
+#photo-lab .ii-cs-frame video,
+#photo-lab .ii-cs video.ii-cs-vid,
+#photo-lab .ii-cs video.ii-cs-vid.clip-wait,
+#photo-lab .ii-cs video.ii-cs-vid.clip-go,
+#photo-lab .ii-cs video.ii-cs-vid[hidden]{
+  position:absolute;inset:0;display:block!important;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain;background:#04070b;border-radius:3px;
+  border:0;box-shadow:none;filter:none!important;
+  visibility:visible!important;pointer-events:auto;
+  opacity:0;
+}
+#photo-lab .ii-cs video.ii-cs-vid.ii-cs-ready{opacity:1;transition:opacity .4s ease}
+#photo-lab .ii-cs img.clipstill,
+#photo-lab .ii-cs .vidplay,
+#photo-lab .ii-cs .vidmute,
+#photo-lab .ii-cs .vidctl{display:none!important}
+#photo-lab .ii-cs-lab{
+  display:block;margin:8px 0 0;
+  color:var(--dim,#93a1a6);
+  font:300 13px/1.35 Poppins,sans-serif;
+  letter-spacing:.04em;text-align:center;
+}
+#photo-lab .ii-cs:hover,
+#photo-lab .ii-cs:focus-visible{
+  box-shadow:0 0 0 1px rgba(232,214,176,.48),0 0 16px rgba(168,130,72,.22);
+}
+html.red #photo-lab .ii-cs:hover,
+html.red #photo-lab .ii-cs:focus-visible{
+  box-shadow:0 0 0 1px rgba(255,68,87,.5),0 0 16px rgba(255,68,87,.22);
+}
+/* safelightii rule: the clip itself stays true colour in red mode */
+html.red #photo-lab .ii-cs :is(video,img,canvas),
+html.red #photo-lab .ii-cs-frame,
+html.red #photo-lab .ii-cs video.ii-cs-vid{
+  filter:none!important;
+  background:#04070b;
+}
+html.red #photo-lab .ii-cs-lab{color:var(--ink,#ff4457)}
+
+@media (min-width:900px){
+  #photo-lab .ii-cs-row{
+    grid-row:1/3;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;
+    gap:28px;min-width:0;height:calc(var(--vh)*.78);
+  }
+  #photo-lab .ii-cs-row .stage{
+    grid-row:auto;height:100%;flex:1 1 0;min-width:0;
+  }
+  #photo-lab .ii-cs-frame{
+    max-height:min(var(--ii-cs-size,640px),640px,calc(var(--vh)*.78));
+  }
+}
+@media (max-width:899px){
+  #photo-lab .ii-cs-row{
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+    width:100%;
+  }
+  #photo-lab .ii-cs{width:min(100%,var(--ii-cs-size,640px))}
+  #photo-lab .ii-cs-frame{width:min(100%,var(--ii-cs-size,640px))}
+}
+
+/* Tune off: unwrap so the Photo Lab card sits as it did before */
+html.ii-cs-off #photo-lab .ii-cs{display:none!important}
+html.ii-cs-off #photo-lab .ii-cs-row{display:contents}
+html.ii-cs-off #photo-lab .ii-cs-row .stage{grid-row:1/3;height:calc(var(--vh)*.78);flex:none}
+@media (max-width:899px){
+  html.ii-cs-off #photo-lab .ii-cs-row .stage{grid-row:auto;height:calc(var(--vh)*var(--stage,.56))}
+}
+
+#tune .ii-cs-tune .tune-sec-b{display:flex;flex-direction:column;gap:2px}
+#tune .ii-cs-tune .ii-cs-rowctl,
+#pistudy .ii-cs-tune .ii-cs-rowctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tune .ii-cs-tune .ii-cs-rowctl .tl{min-width:6em}
+#tune .ii-cs-tune .ii-cs-rowctl input[type=range]{flex:1;min-width:8em}
+#tune .ii-cs-tune .ii-cs-rowctl output{min-width:3em;opacity:.8}
+#tune .ii-cs-tune .tune-sub,
+#pistudy .ii-cs-tune .tune-sub{margin:6px 0 0;opacity:.7;font-size:.85em;letter-spacing:.02em}

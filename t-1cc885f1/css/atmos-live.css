@@ -1,0 +1,50 @@
+/* Opening atmosphere, weather, foreground and whispers. The canvas never takes a tap.
+   No blur on photographs, stills, clips or film: softness is drawn as gradients on this canvas only. */
+#alive{position:fixed;inset:0;z-index:1;pointer-events:none;background:transparent;overflow:hidden;filter:none}
+#alive canvas{display:block;width:100%;height:100%;pointer-events:none;background:transparent;filter:none}
+#tune .alive-slot label{grid-template-columns:118px 1fr 36px}
+#tune .alive-bed{margin:8px 0 12px;padding:2px 0 4px 10px;border-left:2px solid rgba(212,168,90,.55)}
+#tune .alive-bed .tune-sub{margin:8px 0 4px;font:300 11px/1.3 Poppins,sans-serif;letter-spacing:.14em;text-transform:lowercase;color:rgba(228,196,140,.82)}
+html.red #tune .alive-bed{border-left-color:rgba(255,68,87,.75)}
+html.red #tune .alive-bed .tune-sub{color:rgba(255,68,87,.82)}
+#whispers{position:fixed;z-index:3;left:max(16px,6vw);bottom:18vh;max-width:min(42vw,220px);pointer-events:none;
+  font:300 11px/1.35 Poppins,system-ui,sans-serif;letter-spacing:.16em;text-transform:lowercase;color:rgba(228,221,210,.92)}
+html.red #whispers{color:#ff4457}
+#room a.st img.orb{transition:box-shadow 1.6s ease}
+#room a.st.alive-near img.orb{box-shadow:0 0 22px rgba(232,196,140,.2)}
+html.red #room a.st.alive-near img.orb{box-shadow:0 0 22px rgba(255,68,87,.22)}
+@media (prefers-reduced-motion:reduce){
+  #room a.st img.orb{transition:none}
+}
+
+/* visitor atmosphere: a thin edge arc, gold tick, fades about a second after release */
+#vtune .vt-alive{border-top:.5px solid rgba(228,221,210,.1);padding:8px 0 2px;margin-top:4px}
+#vtune .vt-arc{position:relative;height:54px;margin:2px 0 4px;cursor:pointer;touch-action:none}
+#vtune .vt-arc svg{width:100%;height:54px;display:block;overflow:visible}
+#vtune .vt-arc .track{fill:none;stroke:rgba(228,221,210,.28);stroke-width:1}
+#vtune .vt-arc .tick{stroke:#e4c48a;stroke-width:1.25;stroke-linecap:round;opacity:0;transition:opacity 1s ease}
+#vtune .vt-arc.hot .tick{opacity:1;transition:opacity .12s ease}
+html.red #vtune .vt-arc .track{stroke:rgba(255,68,87,.28)}
+html.red #vtune .vt-arc .tick{stroke:#ff4457}
+#vtune .vt-arc-l{position:absolute;left:0;right:0;bottom:0;text-align:center;pointer-events:none;color:rgba(228,221,210,.55);letter-spacing:.14em;font-size:10px}
+html.red #vtune .vt-arc-l{color:rgba(255,68,87,.62)}
+#vtune .vt-flip{appearance:none;background:none;border:0;color:rgba(228,221,210,.45);font:inherit;letter-spacing:.08em;cursor:pointer;min-height:30px;padding:4px 2px}
+#vtune .vt-flip.on{color:rgba(228,221,210,.92)}
+html.red #vtune .vt-flip{color:rgba(255,68,87,.45)}
+html.red #vtune .vt-flip.on{color:#ff4457}
+#vtune .vt-reset{appearance:none;background:none;border:0;color:rgba(228,221,210,.45);font:inherit;letter-spacing:.12em;cursor:pointer;min-height:32px;padding:6px 0;margin-top:2px}
+html.red #vtune .vt-reset{color:rgba(255,68,87,.55)}
+
+/* Project panels and the every-piece boards. The tint sits behind the pictures. Blur is the glass behind the panel, never a filter on a photograph, still, clip, or film. */
+html.in .plate.is-cur,
+#all .ab,
+#all .acover{
+  background:
+    linear-gradient(rgba(238,243,245, calc(var(--bd-frost, 0) * .28)), rgba(238,243,245, calc(var(--bd-frost, 0) * .28))),
+    rgba(var(--bd-r, 0), var(--bd-g, 0), var(--bd-b, 0), var(--bd-opac, 1));
+  -webkit-backdrop-filter: blur(var(--bd-blur, 0px));
+  backdrop-filter: blur(var(--bd-blur, 0px));
+  transition: background 1.8s ease, backdrop-filter 1.8s ease;
+}
+#all .ag button{background:rgba(var(--bd-r, 0), var(--bd-g, 0), var(--bd-b, 0), var(--bd-opac, 1))}
+#all .acover{border-radius:8px}

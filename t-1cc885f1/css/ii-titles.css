@@ -1,0 +1,33 @@
+/* staggered title cards on the permanent impermanence top screen (scroll-tied).
+   Own file on purpose: css/ii-titles.css + js/ii-titles.js + two hooks in index.html.
+   Warm gold type on the night; safelight red in red mode; never mint; never a white flash.
+   Casing is as written, no uppercase transform. */
+#ii-titles{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;visibility:hidden}
+#ii-titles.ii-on{opacity:1;visibility:visible}
+html.pi-space #ii-titles,html.in #ii-titles{opacity:0!important;visibility:hidden!important}
+#ii-titles .ii-tcard{position:absolute;left:8vw;right:8vw;top:32%;text-align:center;opacity:0;will-change:opacity;pointer-events:none}
+#ii-titles .ii-tline{display:inline;font-family:Poppins,system-ui,sans-serif;font-weight:200;font-size:calc(clamp(20px,4.8vw,34px) * var(--type,1));letter-spacing:.14em;line-height:1.3;color:rgba(232,214,176,.92);text-shadow:0 0 28px rgba(168,130,72,.22),0 1px 2px rgba(0,0,0,.45);cursor:text;outline:none;caret-color:rgba(232,214,176,.95);-webkit-tap-highlight-color:transparent;background-image:linear-gradient(rgba(232,214,176,.45),rgba(232,214,176,.45));background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;transition:text-shadow .5s ease,background-size .5s ease;border-radius:0}
+#ii-titles .ii-tline:hover{text-shadow:0 0 28px rgba(168,130,72,.32),0 1px 2px rgba(0,0,0,.45)}
+#ii-titles .ii-tline:focus-visible:not([data-editing]){text-shadow:0 0 28px rgba(168,130,72,.32),0 1px 2px rgba(0,0,0,.45)}
+#ii-titles .ii-tline[data-editing]{color:rgba(242,230,210,.96);text-shadow:0 0 28px rgba(168,130,72,.4),0 1px 2px rgba(0,0,0,.45);background-size:100% 1px}
+#ii-titles .ii-tline::selection{background:rgba(232,214,176,.22);color:inherit}
+#ii-titles .ii-treset{margin:0 0 0 .45em;padding:0 .15em;border:0;background:none;font:inherit;line-height:1;color:inherit;opacity:.45;cursor:pointer;vertical-align:baseline}
+#ii-titles .ii-treset:hover,#ii-titles .ii-treset:focus-visible{opacity:.85;outline:none}
+#ii-titles .ii-treset[hidden]{display:none}
+#ii-titles .ii-tcard.ii-vis .ii-tline,#ii-titles .ii-tcard.ii-vis .ii-treset,#ii-titles .ii-tcard.ii-vis .ii-tmid{pointer-events:auto}
+#ii-titles .ii-tmid{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;opacity:0}
+#ii-titles .ii-tcard.ii-vis .ii-tmid{opacity:.86}
+#ii-titles .ii-tmid button{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid rgba(232,214,176,.28);border-radius:999px;color:rgba(232,214,176,.62);font:300 10px/1 Poppins,sans-serif;letter-spacing:.08em;padding:7px 11px;min-height:28px;cursor:pointer}
+#ii-titles .ii-tmid button.on{color:rgba(232,214,176,.92);border-color:currentColor;box-shadow:0 0 10px rgba(232,214,176,.16)}
+html.red #ii-titles .ii-tline{color:rgba(255,90,107,.92);text-shadow:0 0 28px rgba(255,68,87,.32),0 1px 2px rgba(0,0,0,.5);caret-color:#ff4457;background-image:linear-gradient(rgba(255,68,87,.45),rgba(255,68,87,.45))}
+html.red #ii-titles .ii-tline:hover,html.red #ii-titles .ii-tline:focus-visible,html.red #ii-titles .ii-tline[data-editing]{color:rgba(255,106,85,.96);text-shadow:0 0 28px rgba(255,68,87,.42),0 1px 2px rgba(0,0,0,.5)}
+html.red #ii-titles .ii-tline::selection{background:rgba(255,68,87,.25)}
+html.red #ii-titles .ii-tmid button{border-color:rgba(255,68,87,.34);color:rgba(255,90,107,.7)}
+html.red #ii-titles .ii-tmid button.on{color:rgba(255,90,107,.95);box-shadow:0 0 10px rgba(255,68,87,.25)}
+#ii-tset-study{margin:6px 0 2px}
+#ii-tset-study .pis{margin:8px 0 2px}
+@media (prefers-reduced-motion:reduce){#ii-titles .ii-tline{transition:none}}
+
+#tune #ii-titles-tune .abc{align-items:flex-start}
+#tune #ii-titles-tune .abc>span{flex:0 0 96px;color:var(--meta);font-size:12px;letter-spacing:.02em;padding-top:8px}
+#tune #ii-titles-tune .tune-sub{margin:8px 0 2px;color:var(--meta);font:300 11px/1.4 Poppins,sans-serif;letter-spacing:.02em;max-width:36em}

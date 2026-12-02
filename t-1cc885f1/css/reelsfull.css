@@ -1,0 +1,80 @@
+/* Full-screen video immersion for CKS clips.
+   CSS takeover (not the browser Fullscreen API). Dark plate only — never a white flash.
+   Safelight red may colour the chrome; it never tints the picture or the overlay canvas. */
+#reels{
+  position:fixed;inset:0;z-index:80;display:none;background:#04070b;color:var(--ink,#eef3f5);
+  touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;
+}
+#reels.on{display:block}
+#reels .rf-plate{
+  position:absolute;inset:0;background:#04070b;overflow:hidden;
+}
+#reels .rf-poster,#reels video.rf-v,#reels canvas.rf-viz{
+  position:absolute;inset:0;width:100%;height:100%;
+  background:transparent;
+  filter:none !important;-webkit-filter:none !important;
+}
+#reels .rf-poster{
+  object-fit:contain;opacity:1;pointer-events:none;
+  transition:opacity .35s ease;
+}
+#reels.is-fill .rf-poster,#reels.is-fill video.rf-v{object-fit:cover}
+#reels.is-fit .rf-poster,#reels.is-fit video.rf-v{object-fit:contain}
+#reels video.rf-v{
+  object-fit:contain;opacity:0;background:#04070b;
+}
+#reels.is-live video.rf-v{opacity:1;transition:opacity .4s ease}
+#reels.is-live .rf-poster{opacity:0}
+#reels canvas.rf-viz{
+  pointer-events:none;opacity:0;z-index:2;
+}
+#reels.viz-on canvas.rf-viz{opacity:1}
+/* picture stays true-colour in red mode */
+html.red #reels .rf-plate,html.red #reels video.rf-v,html.red #reels .rf-poster,html.red #reels canvas.rf-viz{
+  filter:none !important;-webkit-filter:none !important;mix-blend-mode:normal !important;
+}
+html.red #reels{background:#04070b}
+#reels .rf-ui{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+}
+#reels .rf-ui button{
+  pointer-events:auto;position:absolute;margin:0;padding:0;cursor:pointer;
+  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;
+  border:1px solid var(--chip-line,rgba(238,243,245,.1));
+  background:var(--chip-fill,rgba(12,18,24,.08));
+  color:var(--ink,#eef3f5);
+  font:300 13px/1 Poppins,sans-serif;
+  backdrop-filter:blur(var(--chip-blur,4px)) saturate(1.04);
+  -webkit-backdrop-filter:blur(var(--chip-blur,4px)) saturate(1.04);
+  box-shadow:var(--chip-shadow,none);
+}
+#reels .rf-back{left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + var(--st,0px));font:300 28px/1 "Julius Sans One",Poppins,sans-serif}
+#reels .rf-sound{right:calc(14px + env(safe-area-inset-right,0px));top:calc(10px + var(--st,0px))}
+#reels .rf-vizbtn{right:calc(14px + env(safe-area-inset-right,0px));top:calc(62px + var(--st,0px));letter-spacing:.08em;font-size:10px}
+#reels .rf-fit{right:calc(14px + env(safe-area-inset-right,0px));top:calc(114px + var(--st,0px));letter-spacing:.08em;font-size:10px}
+#reels .rf-prev,#reels .rf-next{
+  top:50%;transform:translateY(-50%);font:300 28px/1 "Julius Sans One",Poppins,sans-serif;
+}
+#reels .rf-prev{left:calc(14px + env(safe-area-inset-left,0px))}
+#reels .rf-next{right:calc(14px + env(safe-area-inset-right,0px))}
+#reels.one-clip .rf-prev,#reels.one-clip .rf-next{display:none}
+#reels.is-silent .rf-sound{display:none}
+#reels .rf-title{
+  position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);pointer-events:none;
+  font:300 11px/1.3 Poppins,sans-serif;letter-spacing:.12em;text-transform:none;
+  color:var(--ink,#eef3f5);text-shadow:0 0 10px rgba(4,7,11,.9);white-space:nowrap;
+  max-width:80vw;overflow:hidden;text-overflow:ellipsis;opacity:.85;
+}
+#reels .rf-ui button[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(238,243,245,.28)}
+html.red #reels .rf-ui button,html.red #reels .rf-title{color:var(--ink,#ffd6d8)}
+/* a quiet way in, on a work that has a clip, once you are on the place */
+.plate.has-reels .rf-enter{
+  position:absolute;right:calc(14px + env(safe-area-inset-right,0px));
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  z-index:5;width:44px;height:44px;margin:0;padding:0;border-radius:50%;
+  border:1px solid var(--chip-line,rgba(238,243,245,.1));
+  background:var(--chip-fill,rgba(12,18,24,.08));color:var(--ink,#eef3f5);
+  font:300 18px/1 "Julius Sans One",Poppins,sans-serif;cursor:pointer;
+  backdrop-filter:blur(var(--chip-blur,4px));
+}

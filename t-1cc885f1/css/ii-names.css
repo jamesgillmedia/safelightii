@@ -1,0 +1,48 @@
+/* text-edit mode for generated naming captions. Off by default: no rules apply, so
+   the page looks and behaves as it does now. On, only the caption words are editable;
+   the small "1 of 9" line is left alone. Red mode stays red; no mint. */
+html.ii-names .ii-name{
+  cursor:text;outline:none;border-radius:0;-webkit-tap-highlight-color:transparent;
+  caret-color:rgba(228,221,210,.9);
+  transition:text-shadow .5s ease,background-size .5s ease;
+  background:linear-gradient(rgba(228,221,210,.32),rgba(228,221,210,.32)) left 100%/0 1px no-repeat;
+  padding-bottom:2px
+}
+html.ii-names .ii-name:hover{text-shadow:0 0 10px rgba(228,221,210,.18)}
+html.ii-names .ii-name:focus-visible:not([data-editing]){text-shadow:0 0 10px rgba(228,221,210,.25)}
+html.ii-names .ii-name[data-editing]{
+  color:rgba(228,221,210,.92)!important;
+  text-shadow:0 0 14px rgba(228,221,210,.28);
+  background-size:100% 1px
+}
+html.ii-names .ii-name::selection{background:rgba(228,221,210,.22);color:inherit}
+html.ii-names .ii-reset{
+  margin:0 0 0 .45em;padding:0 .15em;border:0;background:none;font:inherit;line-height:1;
+  color:inherit;opacity:.45;cursor:pointer;vertical-align:baseline
+}
+html.ii-names .ii-reset:hover,html.ii-names .ii-reset:focus-visible{opacity:.85;outline:none;text-shadow:0 0 8px rgba(228,221,210,.3)}
+html.ii-names .ii-reset[hidden]{display:none}
+html.red.ii-names .ii-name{caret-color:#ff4457;background-image:linear-gradient(rgba(255,68,87,.4),rgba(255,68,87,.4))}
+html.red.ii-names .ii-name:hover,html.red.ii-names .ii-name:focus-visible,html.red.ii-names .ii-reset:hover{text-shadow:0 0 10px rgba(255,68,87,.3)}
+html.red.ii-names .ii-name[data-editing]{color:rgba(255,68,87,.9)!important;text-shadow:0 0 14px rgba(255,68,87,.35)}
+html.red.ii-names .ii-name::selection{background:rgba(255,68,87,.25)}
+
+#tune .ii-names-pad,#pistudy .ii-names-pad{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:10px 0 14px}
+#tune .ii-names-pad .abc,#pistudy .ii-names-pad .abc{margin:0}
+#tune .ii-names-row,#pistudy .ii-names-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tune .ii-names-row .tl,#pistudy .ii-names-row .tl{min-width:6em}
+#tune .ii-names-row input[type=range],#pistudy .ii-names-row input[type=range]{flex:1;min-width:8em}
+#tune .ii-names-row output,#pistudy .ii-names-row output{min-width:3em;opacity:.8}
+#tune .ii-names-pad .ii-ceo{align-self:flex-start}
+#tune .ii-names-pad > span,#pistudy .ii-names-pad > span{margin-right:4px}
+#tune .ii-ceo-ok,#pistudy .ii-ceo-ok{opacity:.85;letter-spacing:.06em}
+#tune .ii-ceo-ok[hidden],#pistudy .ii-ceo-ok[hidden]{display:none}
+
+#tune .ii-send-dot,#pistudy .ii-send-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:currentColor;opacity:.35;margin:0 0 0 .55em;
+  vertical-align:middle;flex:none
+}
+#tune .ii-send-dot[data-ii-send="sent"],#pistudy .ii-send-dot[data-ii-send="sent"]{opacity:.95}
+#tune .ii-send-dot[data-ii-send="offline"],#pistudy .ii-send-dot[data-ii-send="offline"]{opacity:.35}
+#tune .ii-send-dot[data-ii-send="off"],#pistudy .ii-send-dot[data-ii-send="off"]{opacity:.18}

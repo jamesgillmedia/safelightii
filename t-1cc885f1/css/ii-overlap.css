@@ -1,0 +1,172 @@
+/* Lost in Time snowy-water field over the bottom of the safelight ii clip.
+   The field canvas never steals gestures. Play and volume live on .ii-ov-ui
+   and drive the existing Lost in Time player only.
+   Do not set position on #room a.st — those stars are already absolute. */
+.ii-overlap{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:var(--iiovh,42%);
+  z-index:2;
+  pointer-events:none !important;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity .35s ease;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
+  mask-image:linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
+}
+.ii-overlap.is-on{opacity:var(--iiovop,.85)}
+/* sky orb: same footprint as img.orb, clipped to the disc, field only in the lower part */
+#room a.st[data-k="colour-field"] .ii-overlap{
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  width:var(--os,0px);
+  height:var(--os,0px);
+  margin:calc(var(--os,0px)/-2);
+  border-radius:50%;
+  z-index:3;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 99%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, transparent calc(100% - var(--iiovh,42%)), #000 calc(100% - var(--iiovh,42%) + 14%), #000 100%);
+  mask-image:radial-gradient(circle at 50% 50%, #000 99%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, transparent calc(100% - var(--iiovh,42%)), #000 calc(100% - var(--iiovh,42%) + 14%), #000 100%);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect;
+}
+.ii-overlap-cv{
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none !important;
+}
+html.red .ii-overlap{mix-blend-mode:normal}
+
+/* —— Mark + now-player-style play / volume on the safelight ii plate —— */
+#colour-field .stage .ii-ov-ui{
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .35s ease;
+}
+#colour-field .stage .ii-ov-ui.is-on{opacity:1}
+#colour-field .stage .ii-ov-mark{
+  position:absolute;
+  top:12px;
+  left:14px;
+  z-index:5;
+  font:700 var(--iimarksize,16px)/1 Syl,"Noto Sans Canadian Aboriginal",sans-serif;
+  letter-spacing:0;
+  color:#e2c57a;
+  opacity:var(--iimarkop,.72);
+  text-shadow:0 0 10px rgba(226,197,122,.4);
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+/* gold by default; safelight red in red mode; never mint, never the cyan fringe */
+html.red #colour-field .stage .ii-ov-mark{
+  color:#ff4457;
+  text-shadow:0 0 12px rgba(255,68,87,.6),0 0 2px rgba(255,68,87,.85);
+}
+#colour-field .stage .ii-ov-ctrls{
+  position:absolute;
+  left:var(--iictlx,50%);
+  top:var(--iictly,82%);
+  transform:translate(-50%,-50%) scale(var(--iictlsize,1));
+  transform-origin:center center;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  pointer-events:none;
+  z-index:5;
+}
+#colour-field .stage .ii-ov-pp,
+#colour-field .stage .ii-ov-vol{pointer-events:auto}
+/* same disc as #now .now-pp */
+#colour-field .stage .ii-ov-pp{
+  flex:none;
+  width:36px;
+  height:36px;
+  min-width:36px;
+  min-height:36px;
+  padding:0;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(16,20,26,.45);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 2px 16px rgba(0,0,0,.25);
+  display:grid;
+  place-items:center;
+  font-size:0;
+  color:transparent;
+  line-height:0;
+  cursor:pointer;
+}
+#colour-field .stage .ii-ov-pp:not(.is-playing)::after{
+  content:"";
+  display:block;
+  width:0;height:0;margin:0;
+  border-style:solid;
+  border-width:6px 0 6px 10px;
+  border-color:transparent transparent transparent #eef3f5;
+  transform:translateX(1.5px);
+}
+#colour-field .stage .ii-ov-pp.is-playing::after{
+  content:"";
+  display:block;
+  width:10px;height:12px;margin:0;
+  border:0;
+  border-left:3px solid #eef3f5;
+  border-right:3px solid #eef3f5;
+  background:transparent;
+  transform:none;
+  box-sizing:border-box;
+}
+html.red #colour-field .stage .ii-ov-pp:not(.is-playing)::after{border-left-color:#ff4457}
+html.red #colour-field .stage .ii-ov-pp.is-playing::after{border-color:#ff4457}
+/* same slim dial as #now .now-vol */
+#colour-field .stage .ii-ov-vol{
+  flex:none;
+  position:relative;
+  width:64px;
+  height:28px;
+  touch-action:none;
+  cursor:pointer;
+}
+#colour-field .stage .ii-ov-vol::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:50%;
+  height:2px;margin-top:-1px;
+  background:rgba(238,243,245,.28);
+  border-radius:1px;
+}
+#colour-field .stage .ii-ov-vol i{
+  position:absolute;
+  left:0;top:50%;
+  height:2px;margin-top:-1px;
+  width:var(--vol,40%);
+  background:#eef3f5;
+  border-radius:1px;
+  pointer-events:none;
+}
+#colour-field .stage .ii-ov-vol b{
+  position:absolute;
+  left:var(--vol,40%);
+  top:50%;
+  width:12px;height:12px;
+  margin:-6px 0 0 -6px;
+  border-radius:50%;
+  background:#eef3f5;
+  pointer-events:none;
+}
+html.red #colour-field .stage .ii-ov-vol::before{background:rgba(255,68,87,.35)}
+html.red #colour-field .stage .ii-ov-vol i,
+html.red #colour-field .stage .ii-ov-vol b{background:#ff4457}
+#colour-field .stage .ii-ov-ui.vol-locked .ii-ov-vol{cursor:pointer}
+
+#ii-overlap-tune .tune-sub{margin:.6em 0 0;opacity:.72;font:300 12px/1.45 Poppins,sans-serif}
+#ii-overlap-tune.is-off input[data-iiov]{opacity:.45}
