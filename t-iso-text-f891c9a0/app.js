@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var STORE = 'tisotext:v3', MODE_KEY = 'tisotext:mode', HOLD_MS = 1000;
+  var STORE = 'tisotext:v4', MODE_KEY = 'tisotext:mode', HOLD_MS = 1000;
   var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
   var C = null, sections = [], byId = {};
@@ -364,7 +364,7 @@
   els.saved = $('saved'); els.toast = $('toast'); els.file = $('file'); els.changes = $('changes'); els.sections = $('sections');
   var seed = readSeed();
   if (seed) boot(seed);
-  fetch('content.json?v=' + ((seed && seed.version) || 3), { cache: 'no-store' }).then(function (r) {
+  fetch('content.json?v=' + ((seed && seed.version) || 4), { cache: 'no-store' }).then(function (r) {
     if (!r.ok) throw new Error(String(r.status));
     return r.json();
   }).then(function (c) {
