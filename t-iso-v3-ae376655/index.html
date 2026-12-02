@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03050b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="data:,">
+<title>silent sounds of the in between</title>
+<style>html,body{margin:0;height:100%;background:#03050b;color:#e8e4dc}</style>
+<script>if(/[?&]look=1bit(?:&|$)/.test(location.search)){var s=document.createElement('style');s.textContent='html,body{background:#8E8E8C}';document.head.appendChild(s);}</script>
+<link rel="stylesheet" href="rooms.css">
+<link rel="stylesheet" href="player.css">
+<style id="gj-dev-mark-style">#gj-dev-mark{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:20;margin:0;padding:0;border:0;background:none;pointer-events:none;color:var(--ink,currentColor);font:400 8px/1 "Julius Sans One",Poppins,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;opacity:.4;-webkit-font-smoothing:antialiased}
+html.bit #gj-dev-mark{font-family:ui-monospace,"DejaVu Sans Mono",monospace;letter-spacing:.16em}
+@media (max-width:700px){#gj-dev-mark .gj-dev-rest{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<button id="bitbtn" type="button" aria-label="1bit" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="jmoon"><rect width="32" height="32" fill="#fff"/><circle cx="12.2" cy="17" r="7.1" fill="#000"/></mask></defs><circle cx="17.2" cy="16" r="7" fill="currentColor" mask="url(#jmoon)"/></svg></button>
+<button id="back" type="button">back</button>
+<nav id="navpill" aria-label="nav options">
+  <button type="button" data-nav="A" aria-pressed="false">a</button>
+  <button type="button" data-nav="B" aria-pressed="false">b</button>
+  <button type="button" data-nav="C" aria-pressed="false">c</button>
+  <button type="button" data-nav="D" aria-pressed="false">d</button>
+</nav>
+<button id="mark" type="button" aria-label="rooms"><span class="vis"><b lang="cr" class="glyph">ᑕᐣᓯ</b></span></button>
+<button id="reddot" type="button" aria-label="red mode, tap to switch, hold for its dial" aria-pressed="false"><svg class="holdring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16"/></svg></button>
+<div id="bitdials" aria-hidden="true">
+  <button type="button" class="rdial" data-bit="bright" role="slider" aria-label="bright" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.46"></button>
+  <button type="button" class="rdial" data-bit="contrast" role="slider" aria-label="contrast" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.62"></button>
+</div>
+<div id="modepad" aria-hidden="true">
+  <button type="button" data-look="night">night</button>
+  <button type="button" data-look="red">red</button>
+  <button type="button" data-look="rose">rose</button>
+  <button type="button" data-look="full">full safelight</button>
+  <button type="button" data-look="1bit">1bit</button>
+</div>
+<button id="roomnow" type="button" hidden></button>
+<div id="roomlist" hidden></div>
+<div id="arrows" aria-hidden="true">
+  <button type="button" class="prev" data-dir="-1" aria-label="previous">‹</button>
+  <button type="button" class="next" data-dir="1" aria-label="next">›</button>
+</div>
+<div id="dots" hidden></div>
+<div id="quick" hidden>
+  <button type="button" data-open="photos">photos</button>
+  <button type="button" data-open="films">films</button>
+  <button type="button" data-open="clips">clips</button>
+  <button type="button" data-open="tune">tune</button>
+</div>
+<p id="hint" hidden></p>
+<div id="slideCap">
+  <p id="slideTitle"></p>
+  <p id="slideName"></p>
+  <p id="slideHint"></p>
+</div>
+<aside id="tune" hidden></aside>
+<div id="archive" aria-hidden="true">
+<main id="app" aria-label="field rooms player">
+  <header class="top">
+    <p class="line"><span class="mark" aria-hidden="true"></span><span id="line"></span></p>
+    <div class="top-btns">
+      <button id="snd" type="button" hidden aria-pressed="false">sound off</button>
+      <button id="tr" type="button" aria-label="treatment: next">original</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="sets"></nav>
+  <nav class="roomnav" id="roomnav" aria-label="environment rooms" hidden></nav>
+  <section class="stage" id="stage" aria-label="frame">
+    <canvas class="layer"></canvas>
+    <canvas class="layer"></canvas>
+    <div class="slot" id="slot" aria-hidden="true"><span></span></div>
+    <div class="dzone" id="dzone" role="group" aria-label="depth" hidden>
+      <i class="dz-line"></i><i class="dz-dot" id="ddot"></i><span class="dz-grab" id="dgrab"></span>
+    </div>
+    <div class="slots" id="slots" hidden aria-label="sound slots"></div>
+    <div class="gzone" id="gzone" role="group" aria-label="treatment dial" hidden>
+      <i class="gz-line"></i><i class="gz-dot" id="gdot"></i>
+      <svg class="gsvg" id="gsvg" width="150" height="150" aria-hidden="true"></svg>
+      <b class="gz-lab" id="glab" aria-hidden="true"></b>
+      <span class="gz-grab"></span>
+    </div>
+  </section>
+  <section class="panel" id="panel">
+    <div class="reels" id="reels" role="group" aria-label="clips" hidden></div>
+    <div class="strip" id="strip" role="group" aria-label="frames" hidden></div>
+    <div class="cap" aria-live="polite">
+      <p class="cap-t" id="cap-t"></p>
+      <p class="cap-s" id="cap-s"></p>
+    </div>
+    <input class="rail" id="rail" type="range" min="0" max="0" step="1" value="0" aria-label="scrub">
+    <div class="row">
+      <div class="ctl">
+        <button type="button" data-a="prev" aria-label="previous">‹</button>
+        <button type="button" data-a="play" class="play">play</button>
+        <button type="button" data-a="next" aria-label="next">›</button>
+      </div>
+      <div class="modes" role="group" aria-label="mode">
+        <button type="button" data-m="watch">watch</button>
+        <button type="button" data-m="step">step</button>
+        <button type="button" data-m="present">present</button>
+      </div>
+    </div>
+    <label class="pace"><span id="pace-l"></span><input id="pace" type="range" aria-label="pace"></label>
+  </section>
+  <p class="msg" id="msg" hidden></p>
+</main>
+</div>
+<script src="copy.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+<p id="gj-dev-mark">IN DEVELOPMENT<span class="gj-dev-rest"> · NOT FOR PUBLIC RELEASE</span></p>
+</body>
+</html>
