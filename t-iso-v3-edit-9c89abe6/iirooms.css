@@ -1,0 +1,29 @@
+/* ii rooms: a small constellation of eight. Space is the lead and the biggest; light is second. Stars are crisp squares; words are 1-bit mono. */
+#iirooms { position: fixed; inset: 0; z-index: 26; background: #0e0d0b; color: #ebe3d1; opacity: 0; transition: opacity 700ms cubic-bezier(.45, .05, .25, 1); touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#iirooms[hidden] { display: none; }
+#iirooms.on { opacity: 1; }
+#iirooms .irl { position: absolute; left: 0; top: 0; pointer-events: none; }
+#iirooms .irline { stroke: rgba(214, 226, 236, .26); stroke-width: 1; stroke-dasharray: 1 5; }
+#iirooms .irt { position: absolute; left: 0; right: 0; top: calc(18px + env(safe-area-inset-top)); margin: 0; text-align: center; font: 600 15px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .5em; text-indent: .5em; text-transform: lowercase; }
+#iirooms .irs { position: absolute; left: 0; right: 0; top: calc(42px + env(safe-area-inset-top)); margin: 0; text-align: center; font: 400 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .3em; text-indent: .3em; color: rgba(235, 227, 209, .7); }
+#iirooms .irf { position: absolute; inset: 0; }
+#iirooms .irs-star { position: absolute; transform: translate(-50%, -50%); width: 68px; height: 68px; padding: 0; background: none; border: 0; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 600ms, transform 500ms cubic-bezier(.3, 1.2, .4, 1); }
+#iirooms .irs-star .dot { width: 9px; height: 9px; background: #ebe3d1; box-shadow: 0 0 0 1px #0e0d0b, 0 0 0 2px rgba(235, 227, 209, .5); transition: transform 400ms cubic-bezier(.3, 1.2, .4, 1), background 400ms; }
+#iirooms .irs-star.big1 { width: 150px; height: 150px; }
+#iirooms .irs-star.big1 .dot { width: 34px; height: 34px; box-shadow: 0 0 0 2px #0e0d0b, 0 0 0 3px #ebe3d1, 0 0 0 9px rgba(235, 227, 209, .12); }
+#iirooms .irs-star.big2 { width: 104px; height: 104px; }
+#iirooms .irs-star.big2 .dot { width: 20px; height: 20px; }
+#iirooms .nm { margin-top: 8px; font: 600 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+#iirooms .big1 .nm { font-size: 15px; }
+#iirooms .ct { margin-top: 4px; font: 400 11px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .12em; color: rgba(235, 227, 209, .72); }
+#iirooms .irs-star.focus .dot { transform: scale(1.35); background: #fff; }
+#iirooms .irs-star.holding { transform: translate(-50%, -50%) scale(1.12); }
+#iirooms .irs-star.ready { opacity: .55; }
+#iirooms .irs-star.ready .dot { background: transparent; }
+#iirooms .irs-star:focus-visible { outline: 1px solid #ebe3d1; outline-offset: 2px; }
+#iirooms .irp { position: absolute; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font: 400 12px/1.5 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .1em; opacity: 0; transition: opacity 500ms; }
+#iirooms .irp.on { opacity: 1; }
+#iirooms .irc { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 40px; padding: 0 20px; background: #8E8E8C; color: #2a2926; border: 1px solid #2a2926; font: 600 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+html.red #iirooms { background: #100303; color: #d9625b; }
+html.red #iirooms .irs-star .dot { background: #d9625b; box-shadow: 0 0 0 1px #100303, 0 0 0 2px rgba(217, 98, 91, .5); }
+html.red #iirooms .irs-star.ready .dot { background: transparent; }
