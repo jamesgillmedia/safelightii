@@ -128,6 +128,7 @@
   }
   var grainC = null;
   function grain(ctx, W, H, density, cell, tr) {   // single-cell specks, drawn small and scaled up unsmoothed
+    if (!(W > 0 && H > 0 && cell > 0)) return;   // not laid out yet
     var cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), i, k, mapped = tr._lut && (tr.kind === 'dither' || tr.kind === 'ramp');
     if (!grainC) grainC = document.createElement('canvas');
     if (grainC.width !== cols || grainC.height !== rows) { grainC.width = cols; grainC.height = rows; }
