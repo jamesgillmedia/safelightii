@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="bit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="data:,">
+<title>silent sounds of the in between</title>
+<style>
+  html { background: #0e0d0b; color: #ebe3d1; }
+  html:where([data-mode="red"]) { background: #090203; color: #d9625b; }
+</style>
+<script>
+  (function () {
+    var m = 'bit';
+    try { if (localStorage.getItem('tisotext:mode') === 'red') m = 'red'; } catch (e) {}
+    document.documentElement.setAttribute('data-mode', m);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', m === 'red' ? '#090203' : '#0e0d0b');
+  })();
+  window.onerror = function () {
+    var app = document.getElementById('app');
+    if (app) { app.classList.add('ready'); app.style.opacity = '1'; }
+  };
+</script>
+<link rel="preload" href="fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="haze" aria-hidden="true"></div>
+<div class="grainwrap" aria-hidden="true"><div class="grain" id="grain"></div></div>
+
+<main id="app">
+  <header class="bar">
+    <p class="saved" id="saved" role="status" aria-live="polite">Saved</p>
+    <div class="modes" role="group" aria-label="Look">
+      <button type="button" data-mode="bit" aria-pressed="true"><span class="lab">1bit <span class="syl" lang="crj">ᑕᐣᓯ</span></span></button>
+      <button type="button" data-mode="red" aria-pressed="false"><span class="lab">red mode</span><i class="rdot" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <div class="page">
+    <div id="title-slot">
+      <h1 id="title">silent sounds of the in between</h1>
+      <p class="lead">Gill James (he/him) · Indigenous Screen Office · Interactive &amp; Immersive · Development</p>
+    </div>
+
+    <div class="tools" role="group" aria-label="Whole application">
+      <button type="button" class="pill" id="copy-all">Copy all</button>
+      <button type="button" class="pill" id="dl-txt">Download .txt</button>
+      <button type="button" class="pill" id="dl-md">Download .md</button>
+      <button type="button" class="pill" id="import">Import</button>
+      <button type="button" class="pill" id="changes" aria-pressed="false">Changes</button>
+      <button type="button" class="pill" id="all-visuals" aria-pressed="false" aria-controls="overview">all visuals</button>
+    </div>
+
+    <div id="overview" class="overview" hidden></div>
+    <div id="sections"></div>
+  </div>
+</main>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<p class="msg" id="msg" hidden></p>
+<input type="file" id="file" accept=".md,.txt,text/plain,text/markdown" hidden>
+<noscript><p style="font:300 15px sans-serif;padding:24px">This page needs scripts on.</p></noscript>
+<script type="application/json" id="seed">{
+  "version": 4,
+  "title": "silent sounds of the in between",
+  "subtitle": "Gill James (he/him) · Indigenous Screen Office · Interactive & Immersive · Development",
+  "sections": [
+    {
+      "id": "title-block",
+      "title": "silent sounds of the in between",
+      "body": "Gill James (he/him) · Indigenous Screen Office · Interactive & Immersive · Development",
+      "role": "title"
+    },
+    {
+      "id": "one-line",
+      "title": "1. One line",
+      "body": "An app of rooms made from field recordings of places near home. You open it and that's all there is, and it just makes sense."
+    },
+    {
+      "id": "format",
+      "title": "2. Format and length",
+      "body": "silent sounds of the in between is an interactive, immersive audio-visual on-phone experience. Also to be made available for the web and desktop. Headphones, sound on always. One seamless space: six rooms planned (four built in this development stage), visual and sound bed. The six: misty forest, rain on the window, wind, shoreline and water, night and moon-water, and white noise, where the rooms fall away. A visit runs about 20 to 40 minutes, and it can stay open as long as you like in any room, and you can go back anytime. The weather drifts. Nothing changes unless the visitor chooses. It is not a video. It is an immersive experience that you can go back to and use to lock in. Or rest.\n\nIt's all about the silence of the in between."
+    },
+    {
+      "id": "story",
+      "title": "3. Story and creative approach",
+      "body": "I record places near home: a local forest, a calm meadow, a misty mountain top, a burbling brook, a silent city morning, the same ground captured from first light to night. Misty forest in the morning. Rain on the window. Wind and open light. The shoreline. Water at dusk, from the surface to under. Moon-water at night. The soundtrack of the place becomes the silence that holds you, captured in the White Noise unique to each place. Where the rooms fall away and only a soft bed is left. The user can choose to increase or decrease different levels of atmosphere to tune the rooms to a level they need in that moment.\n\nThe rooms are made of real audio field recordings and captured environment that we make in software to be our rooms. Each room is an audio-visual environment: field recordings, real or composed from real recordings, plus the place itself, captured with my own capture tools, 3D scans or motion capture. You move through it and shape it. Full immersion.\n\nEvery room has our environmental controls: environment, lighting, atmosphere (rain, clouds, haze, dust), foreground, light and the sound bed. One light dial moves the day.\n\nAnd every room has the magic: ripples you feel when you touch, slow eased ramps, the sky player and the feel of the sound sky, and our three modes, 1bit, night and red mode.\n\nEach room is its own place. Nothing in a room is borrowed from somewhere else: the ground, the trees, the water and the sound are the real ones, captured and recorded there.\n\nIt's about the silent sounds of the in between: the quiet before rain, the hush under water, the space between one sound and the next. Water interests me greatly. Its presence is felt in all of our planned environments: mist, rain, fog, ripples, snow, flowing streams, sink tap. The project is the land, the people and the place."
+    },
+    {
+      "id": "vision",
+      "title": "4. Creative vision and what is new",
+      "body": "Real or not at all. Every sound is a field recording I make on this land. Every picture comes from my own photography and capture of the same place. This is markrealism, a category-defining art style.\n\nThe app has three looks: 1bit ᑕᐣᓯ (two tones of one colour, hand-made), night mode and red mode (safelight red on top of night or 1bit).\n\nWhat is new: field recordings of real local land, and captured environment, made in software into rooms you can tune for environment, light and atmosphere, with our magic in every room, in one seamless app, with my own capture tools behind it."
+    },
+    {
+      "id": "relationality",
+      "title": "5. Relationality, context and accountability",
+      "body": "I'm Gill James, a Canadian, Two-Spirit, Cree and Métis artist. I live in Vancouver as a guest on Musqueam, Squamish and Tsleil-Waututh lands.\n\nI'm a Status member of Norway House Cree Nation (Kinosao Sipi) in Manitoba, with Cree and Red River Métis roots on my mother's side. My grandfather was taken from Norway House as a child, and our family's connection to community was broken for a long time. He found his way back through art, and I grew up in his studio. This project is part of my own way back.\n\nThis work is about deepening connection to the land and my people, and integrating with local community and place. I listen first. I record as a guest, and I ask my ancestors and community before I record on any land. Where a place has knowledge keepers, I work with them, and I credit and pay for knowledge that is shared.\n\nBIDC's Public Art Intensive with Krystal Paraboo and Sierra Tasi Baker is where I really learned protocol, by doing it. For Spirit Eye of Skwácháýs, with Joshua Ngenda, we built the acknowledgement into the work itself, naming each Nation in its own language and setting the piece in the supernatural tunnels of Sínulhķaý, the two-headed serpent, where our people shall live as guests. So before I record on Musqueam, Squamish or Tsleil-Waututh land, I'll ask first. I'll reach out to each Nation, ideally through someone they already know, tell them what I'm recording and where it'll be heard, and pay them for their time. Nothing from their land goes out until they've heard it and said yes. If the answer is no, or not yet, I don't record there. That room moves somewhere I do have permission. Each room stands on its own, so the project still holds.\n\nMy grandfather was a fine artist who worked in pencil and graphite. His mask sketch is a quiet reference for the texture and tone of these rooms. Made to be silenced, he never looked back. And in between the silence he found the work had waited. In time, it was there."
+    },
+    {
+      "id": "community",
+      "title": "6. Community engagement and benefit",
+      "body": "Local people shape it.\n\nI invite community members, including Indigenous testers, to listen and test at two points in the work, and they are paid an honorarium. I share the recordings back with the people and places they come from. When development is done, people here can open the app for free on their phones."
+    },
+    {
+      "id": "audience",
+      "title": "7. Audience and where it goes",
+      "body": "SSIB is for anyone who wants a quiet place to listen: on a phone, with headphones, on a desktop, or in small listening sessions. After development, the plan is a public release of the app and an installed listening room at a local venue or festival."
+    },
+    {
+      "id": "exists",
+      "title": "8. What already exists (proof, not costed)",
+      "body": "Already built, as past work, and not costed here: atmosphere with live tune controls, moon-water light, a sound sky, White Noise (my earlier sound work), and an archival player from my film work. My film work as a cinematographer is the proof that I'm capable: I've led camera, light and crews on location in the harshest of conditions, in forest, rain and snow. Together these show I can build what I'm proposing. Everything else here is the art: the rooms, their sound, light, atmosphere, controls and magic. This is its own project, with its own deliverables and its own weeks, separate from my Canada Council work. No part of this budget pays for work already done or funded elsewhere.\n\nThe prototype is conceptual only. It shows proof of concept and holds supporting materials. It is a shell to present the concept, not finished work. Its sound is a stand-in bed from White Noise, and its trees and water are drawn in code. The field recordings and captured places are what this request builds."
+    },
+    {
+      "id": "builds",
+      "title": "9. What this request builds",
+      "body": "One room engine. Four of the six planned rooms, recorded and built to test in this development stage: misty forest, rain on the window, shoreline and water, and night and moon-water, each with our environmental controls and magic. One motion capture and 3D scan test, inside a room. Two rounds of testing. A walkthrough video and a production plan."
+    },
+    {
+      "id": "team",
+      "title": "10. Team",
+      "body": "Gill James: Producer, lead artist, field recordist, director and builder. Jack Taylor: developer, 12 days. A sound assistant for field recording, 55 hours. Paid testers. Roles are hired Indigenous-first."
+    },
+    {
+      "id": "budget",
+      "title": "11. Budget · $49,924",
+      "body": "- Gill James, producer fee (10%). $4,990\n- Gill James, lead artist, field recordist, director and builder, 176 h at $125/h: room engine 37 h, misty forest and rain rooms 49 h, shoreline and water room 26 h, night and moon-water room 26 h, capture test 16 h, testing 12 h, documentation 10 h. $22,000\n- Developer, 9 days build and 3 days QA at $519 a day. $6,228\n- Sound assistant, field recording only, 55 h at $60/h. $3,300\n- Testers and community honoraria. $2,760\n- Software and test devices. $2,770\n- Local transport to recording sites. $1,380\n- Field-recording gear, $4,000: Sound Devices MixPre-6 II recorder $1,685; RØDE NT-SF1 ambisonic microphone $1,599; Aquarian H2a-XLR hydrophone about $400; cables, cards and wind protection about $316.\n- Subtotal $47,428. Contingency $2,496 (under 5%). Total $49,924."
+    },
+    {
+      "id": "schedule",
+      "title": "12. Schedule · nine months from contract signing",
+      "body": "Planned start June 1, 2027. No costs before the contract.\n\n- Month 1: permissions, gear, room engine\n- Months 2 to 3: shoreline and water room (summer recording)\n- Month 4: misty forest at first light (late-summer mornings), capture test\n- Months 5 to 6: rain on the window (rain season), first round of testing\n- Month 7: night and moon-water room\n- Month 8: hardening, QA, second round of testing\n- Month 9: walkthrough video and production plan"
+    },
+    {
+      "id": "rights",
+      "title": "13. Rights and AI",
+      "body": "I own my field recordings, audio, film, stills, photographs and code. Everything shown is my own work. All art, footage, sound, sketches and story are my own. AI tools helped only with editing text and building code for the prototype and site."
+    },
+    {
+      "id": "bio",
+      "title": "14. Bio",
+      "body": "Gill James is an artist based in Vancouver. Canadian Crəə-Métis voice rising, he blends visual storytelling with nature-focused design and thought-provoking imagery and movement. His artful eye and practical nature create immersive work that fuses art, natural materials and function, redefining spaces and experiences from a culturally resonant, human-centred perspective.\n\nA graduate of UBC Film Production with a design and advertising foundation from OCAD, Gill has spent more than two decades behind the camera, with an innate sense of story and an uncanny fluency in visual language. He's known for music videos for Allan Rayman ft. Jessie Reyez, Old Man Canyon, Hey Ocean! and Kiesza. His cinematography on One With the Devil earned the Leo Award for Best Cinematography in a Short Drama and a Canadian Society of Cinematographers Award.\n\nSpirit Eye of skwácháýs, a public art concept co-created with Joshua Ngenda, was recognized with Best Public Art Concept and Council's Choice within the BIDC Public Art Intensive. His love of coffee, food and natural materials becomes artful coffee accessories, kitchen paddles and other unexpected objects within the public realm of usefulness.\n\nAll my relations, in all my creations."
+    }
+  ]
+}</script>
+<script src="visuals.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
