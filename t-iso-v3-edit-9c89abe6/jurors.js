@@ -17,7 +17,7 @@
     body.textContent = '';
     PARTS.forEach(function (p) {
       var s = el('section', { class: 'jp', 'data-part': p.id }, [el('h2', { text: p.label })]);
-      var items = p.pick ? L.visibleItems().filter(function (it) { return p.pick(it) && p.rooms.some(function (r) { return it.rooms.indexOf(r) >= 0; }) && L.repSrc(it); }).slice(0, 6) : [];
+      var seen = {}, items = p.pick ? L.visibleItems().filter(function (it) { return p.pick(it) && p.rooms.some(function (r) { return it.rooms.indexOf(r) >= 0; }) && L.repSrc(it); }).filter(function (it) { var k = L.repSrc(it); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6) : [];
       if (items.length) { var g = el('div', { class: 'jg' }); items.forEach(function (it) { var im = el('img', { alt: it.title, loading: 'lazy', decoding: 'async' }); im.src = L.media.url(L.repSrc(it)); g.appendChild(im); }); s.appendChild(g); }
       s.appendChild(el('p', { class: 'jq', text: 'to come' }));
       body.appendChild(s);

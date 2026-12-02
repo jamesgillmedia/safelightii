@@ -34,7 +34,7 @@
     var g = geom(), p = {};
     p.space = [g.cx, g.cy]; p.light = [g.cx + Math.cos(ang - .95) * g.R * .62, g.cy + Math.sin(ang - .95) * g.R * .62];
     ORBIT.forEach(function (id, i) { var a = ang + i * Math.PI * 2 / ORBIT.length - Math.PI / 2 + .3; p[id] = [g.cx + Math.cos(a) * g.R * 1.28, g.cy + Math.sin(a) * g.R * 1.28]; });
-    CATS.forEach(function (c) { var s = stars[c.id], q = p[c.id]; s.style.left = q[0] + 'px'; s.style.top = q[1] + 'px'; });
+    CATS.forEach(function (c) { var s = stars[c.id], q = p[c.id], hw = Math.min(g.w / 2, Math.max(s.offsetWidth || 0, (s.querySelector('.nm') || s).scrollWidth || 0) / 2 + 8); s.style.left = Math.max(hw, Math.min(g.w - hw, q[0])) + 'px'; s.style.top = q[1] + 'px'; });
     svg.setAttribute('viewBox', '0 0 ' + g.w + ' ' + g.h); svg.setAttribute('width', g.w); svg.setAttribute('height', g.h);
     lines.forEach(function (l) { var q = p[l[0]]; l[1].setAttribute('x1', g.cx); l[1].setAttribute('y1', g.cy); l[1].setAttribute('x2', q[0]); l[1].setAttribute('y2', q[1]); });
   }

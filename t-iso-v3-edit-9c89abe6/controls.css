@@ -97,6 +97,7 @@ html.red #archive #wall { background: radial-gradient(120% 55% at 0% 100%, rgba(
 #archive #app.all .pace, #archive #app.all .roomnav, #archive #app.all #tr, #archive #app.all #ord, #archive #app.all .strip, #archive #app.all #editb { animation: layerin 900ms cubic-bezier(.45,.05,.25,1) both; }
 @keyframes layerin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 html.arch-on #vsliders { z-index: 9; }
+html.arch-on .vsl { top: 38%; height: 24%; transition: top 700ms cubic-bezier(.45,.05,.25,1); }   /* clear of the title in the player */
 #iimark { opacity: .45; transition: opacity 1200ms cubic-bezier(.45,.05,.25,1), background 600ms ease, border-color 600ms ease; }
 #iimark.warm, #iimark:hover, #iimark[aria-expanded="true"], #iimark:focus-visible { opacity: 1; }
 
