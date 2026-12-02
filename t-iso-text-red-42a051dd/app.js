@@ -495,7 +495,9 @@
           html += '<div class="tune-row hue-row"><div class="hue-compass">' + marks.map(function (m) {
             return '<span class="hue-lab" style="--p:' + ang(m.v, -14, 24) + 'deg">' + m.n + '</span>';
           }).join('') + dial + '</div></div>';
-        } else html += '<div class="tune-row"><div>' + dial + '<span class="dial-name">' + s[0] + '</span></div></div>';
+        } else {
+          html += '<label class="tune-row sl"><span>' + s[0] + '</span><input type="range" data-k="' + s[1] + '" min="' + s[2] + '" max="' + s[3] + '" step="1" value="' + tune[s[1]] + '" aria-label="' + s[0] + '"></label>';
+        }
       });
       html += '</div>';
     });
@@ -544,9 +546,20 @@
         if (!dir) return; e.preventDefault(); setDial(dial, tune[dial.dataset.k] + dir * step);
       });
     });
+    [].forEach.call(tuneEl.querySelectorAll('input[type="range"]'), function (input) {
+      var row = input.closest('.tune-row');
+      function hot(on) { tuneEl.classList.toggle('tuning', on); row.classList.toggle('hot', on); }
+      input.addEventListener('pointerdown', function () { hot(true); });
+      function cold() { hot(false); }
+      input.addEventListener('pointerup', cold);
+      input.addEventListener('pointercancel', cold);
+      window.addEventListener('pointerup', cold);
+      input.addEventListener('input', function () { tune[input.dataset.k] = +input.value; saveTune(); applyTune(); });
+    });
     holdButton(tuneEl.querySelector('.tune-reset'), function () {
       Object.keys(TUNE0).forEach(function (k) { tune[k] = TUNE0[k]; });
       [].forEach.call(tuneEl.querySelectorAll('.cb-dial'), paintDial);
+      [].forEach.call(tuneEl.querySelectorAll('input[type="range"]'), function (input) { input.value = tune[input.dataset.k]; });
       saveTune(); applyTune();
     }, 'Hold to reset');
     function swallow(e) {

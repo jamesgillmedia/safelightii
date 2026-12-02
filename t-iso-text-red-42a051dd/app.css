@@ -285,11 +285,19 @@ button:disabled { opacity: .48; cursor: default; }
   mask: radial-gradient(circle, transparent 0 62%, #000 63% 98%, transparent 99%); }
 .cb-dial .dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 6px rgba(232, 228, 220, .8); transform: rotate(var(--ang, 0deg)) translateY(-47px); }
 .cb-dial .set { position: absolute; inset: 36%; border-radius: 50%; display: grid; place-items: center; font-size: 9px; letter-spacing: .14em; color: #cfd6d9; background: #121517; box-shadow: inset 0 1px 2px rgba(255, 255, 255, .06); }
-.tune-row .dial-name { display: block; margin: 6px 0 0; text-align: center; font-size: 9.5px; letter-spacing: .3em; color: #9aa6aa; }
+.tune-row.sl { align-items: stretch; width: 100%; gap: 8px; margin-top: 14px; }
+.tune-row.sl span { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+.tune-row.sl input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+.tune-row.sl input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--hair); }
+.tune-row.sl input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 11px; height: 11px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--accent-bright); }
+.tune-row.sl input[type="range"]::-moz-range-track { height: 1px; background: var(--hair); border: 0; }
+.tune-row.sl input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--accent-bright); }
 .tune.tuning { background: transparent; border-color: transparent; box-shadow: none; }
 .tune.tuning button, .tune.tuning .tune-row:not(.hot) { opacity: 0; }
-.tune.tuning .tune-row.hot { opacity: .18; }
-.tune.tuning .tune-row.hot .hue-lab, .tune.tuning .tune-row.hot .set, .tune.tuning .tune-row.hot .dial-name { opacity: 0; }
+.tune.tuning .tune-row.hot.hue-row { opacity: .18; }
+.tune.tuning .tune-row.hot.hue-row .hue-lab, .tune.tuning .tune-row.hot.hue-row .set { opacity: 0; }
+.tune.tuning .tune-row.hot.sl span { opacity: 0; }
+.tune.tuning .tune-row.hot.sl input { opacity: .18; }
 @media (orientation: portrait) { .cb-dial, .hue-compass .cb-dial { width: 128px; height: 128px; } .hue-compass .cb-dial { left: 41px; top: 41px; } .cb-dial .dot { transform: rotate(var(--ang, 0deg)) translateY(-52px); } }
 @media (min-width: 900px) { .tune { top: 72px; right: 28px; } }
 .devmark { position: fixed; left: 14px; bottom: calc(10px + var(--safe-b)); z-index: 4; margin: 0; font-size: 9px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
