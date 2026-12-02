@@ -6,7 +6,7 @@
 .hze .rf { position: absolute; top: 66%; background-size: cover; background-position: center; transform: scaleY(-1); transform-origin: 50% 50%; opacity: .22; -webkit-mask-image: linear-gradient(to top, #000, transparent 70%); mask-image: linear-gradient(to top, #000, transparent 70%); }
 .hze-cap { margin-top: 1.6cqw; font-size: max(8px, 1.9cqw); }
 
-.hz { position: fixed; z-index: 60; overflow: hidden; background: var(--paper); color: var(--ink); font-family: 'Poppins', system-ui, sans-serif; font-weight: 300; --ex: 1; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: background-color 1.2s ease; }
+.hz { position: fixed; z-index: 60; overflow: hidden; background: var(--paper); color: var(--ink); font-family: 'Poppins', system-ui, sans-serif; font-weight: 300; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: background-color 1.2s ease; }
 .hz[hidden] { display: none; }
 .hz-grid { position: absolute; inset: 0; background-image: radial-gradient(circle, var(--gridc) 0 1.05px, transparent 1.5px); background-size: 12.5px 12.5px; background-position: 3px 3px; opacity: var(--gk, 1); pointer-events: none; }
 .hz button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -31,8 +31,9 @@
 .hz-ln { position: absolute; left: 0; right: 0; border-top: 1px solid var(--ink); pointer-events: none; }
 .hz-e { position: absolute; top: 0; font-size: 9px; }
 .hz-p { position: absolute; left: 0; top: 0; will-change: transform, opacity; transform-origin: 50% 100%; }
-.hz-p img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--ex)); pointer-events: none; -webkit-user-drag: none; }
-.hz-p .rf { position: absolute; left: 0; top: 100%; width: 100%; height: 100%; transform: scaleY(-1); transform-origin: 50% 50%; opacity: .24; -webkit-mask-image: linear-gradient(to top, #000, transparent 62%); mask-image: linear-gradient(to top, #000, transparent 62%); pointer-events: none; }
+.hz-pics { --ex: 1; }
+.hz-p img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--ex)); pointer-events: none; -webkit-user-drag: none; isolation: isolate; }
+.hz-p .rf { position: absolute; left: 0; top: 100%; width: 100%; height: 100%; transform: scaleY(-1); transform-origin: 50% 50%; opacity: .28; mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(to top, #000, transparent 62%); mask-image: linear-gradient(to top, #000, transparent 62%); pointer-events: none; }
 .hz-p .rf img { filter: brightness(var(--ex)); }
 .hz-p.fav::after { content: ''; position: absolute; right: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
 .hz-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; z-index: 4; border-top: 1px solid var(--ink); background: var(--paper); display: flex; align-items: center; gap: 10px; padding: 0 12px; transition: background-color 1.2s ease; }
@@ -48,17 +49,25 @@
 .hz.sheetv .hz-st { display: none; }
 .hz-gr { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 8px; }
 .hz .hz-c { position: relative; aspect-ratio: 1; border: 1px solid rgba(var(--ink-rgb), .6); overflow: hidden; padding: 0; }
-.hz-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--ex)); }
+.hz-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--ex)); isolation: isolate; }
 .hz-c b { position: absolute; left: 0; top: 0; padding: 3px 5px 3px 6px; background: var(--paper); color: var(--ink); font-weight: 400; font-size: 9px; letter-spacing: .12em; line-height: 1; }
 .hz-c.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .hz-c.fav::after { content: ''; position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
 .hz.land .hz-gr { --cols: 6; }
-.hz-full { position: absolute; inset: 0; z-index: 5; background: var(--paper); display: none; touch-action: none; }
-.hz-full.on { display: block; }
-.hz-full img { position: absolute; left: 0; top: 54px; width: 100%; height: calc(100% - 54px); object-fit: contain; filter: brightness(var(--ex)); }
+.hz-full { position: absolute; inset: 0; z-index: 200; background: var(--paper); display: none; touch-action: none; }
+.hz-full.on { display: flex; flex-direction: column; }
+.hz-full .hz-full-top { flex: none; height: 54px; display: flex; align-items: center; padding: 0 12px; }
+.hz-full .hz-full-pic { flex: 1; min-height: 0; position: relative; }
+.hz-full .hz-full-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(var(--ex)); isolation: isolate; }
+.hz-full .hz-full-rail { flex: none; height: 86px; border-top: 1px solid var(--ink); background: var(--paper); overflow-x: auto; overflow-y: hidden; display: flex; align-items: center; gap: 6px; padding: 8px 12px; -webkit-overflow-scrolling: touch; }
+.hz-full .hz-full-rail button { flex: none; height: 70px; width: auto; aspect-ratio: auto; padding: 0; border: 1px solid rgba(var(--ink-rgb), .55); background: transparent; overflow: hidden; }
+.hz-full .hz-full-rail button img { display: block; height: 70px; width: auto; max-width: 110px; object-fit: cover; filter: brightness(var(--ex)); }
+.hz-full .hz-full-rail button.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.hz.land .hz-full .hz-full-rail { height: 72px; }
+.hz.land .hz-full .hz-full-rail button, .hz.land .hz-full .hz-full-rail button img { height: 56px; }
 @media (prefers-reduced-motion: reduce) { .hz, .hz-bot { transition-duration: .01s !important; } }
 @media (max-width: 460px) {
   .hz .hz-top { gap: 5px; padding: 0 8px; }
   .hz .hz-chip { padding: 9px 7px 9px 8px; font-size: 9px; letter-spacing: .16em; }
 }
-body[data-red="1"] .hz-p.fav::after, body[data-red="1"] .hz-c.fav::after { background: var(--ink); }
+body[data-red="1"], body[data-safe="1"] .hz-p.fav::after, body[data-red="1"], body[data-safe="1"] .hz-c.fav::after { background: var(--ink); }

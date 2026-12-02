@@ -43,3 +43,30 @@ Reel tune: dither, flecks, grid, text (mirrors the page), drift speed, rail size
 
 ## Tests
 `tools/qa.py` (needs `tools/serve.py`, which serves HTTP Range for video seeking): `python3 tools/serve.py 8931 &` then `python3 tools/qa.py`. Results in `qa-shots/results.json`.
+
+
+## In-development mark (reusable snippet)
+
+A tiny, low-contrast, spaced-caps corner label. No banner. Copy into any page of this build:
+
+```html
+<div class="devmark caps" aria-hidden="true">in development</div>
+```
+
+```css
+.devmark { position: fixed; right: 10px; bottom: 8px; z-index: 80; font-family: 'Poppins', system-ui, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .3em; font-size: 8px; color: var(--ink); opacity: .4; pointer-events: none; }
+```
+
+## Horizons paper washout (cause and fix)
+
+The exposure slider set a brightness filter on the whole Horizons layer's prints *and* on the reflections under the horizon line. Those reflections sat as ordinary transparent copies on the paper, so when you moved toward lighter pictures (or turned exposure up) the reflected light bleached the ground. The paper itself was never meant to change.
+
+Fix: exposure now lives on a pictures-only wrapper (`.hz-pics`), never on the layer or the paper. Reflections use `mix-blend-mode: multiply`, so they can only darken the paper, never wash it out.
+
+## Five looks (mist field room)
+
+Switcher: the J moon still chooses the base (1bit / night). The red dot is only a red-accent toggle on top of that base — it no longer replaces the paper with a red ground. Hold the red dot (550ms), or use **full safelight** in the tune panel, for the fifth look.
+
+Tune keeps the four existing sliders and adds **contrast**, **brightness** (paper and chrome only, never the pictures) and a labelled **red hue** dial. The day dial stays.
+
+The "Three looks, one room" heading and its paragraph were left as they are (wording change proposed in the report, not applied). The three old figures were replaced with five stills of the mist field room, one for each look, in `looks/`.

@@ -51,11 +51,15 @@
         '<button class="hz-chip hz-caps" data-a="sort">by light</button><button class="hz-chip hz-caps" data-a="view" aria-pressed="false">sheet</button>' +
         '<button class="hz-chip hz-caps" data-a="favs" aria-pressed="false">♥ <span class="n">0</span></button><button class="hz-chip hz-caps" data-a="tune" aria-expanded="false" aria-controls="hz-tune">tune</button></div>' +
       '<div class="hz-tune" id="hz-tune" role="group" aria-label="Live tune"></div>' +
+      '<div class="hz-pics">' +
       '<div class="hz-st" tabindex="0" aria-label="The horizon. Slide sideways to move along the line; tap a print to pick it; tap the standing print for the whole picture."><i class="hz-ln"></i><span class="hz-e hz-caps e0"></span><span class="hz-e hz-caps e1"></span></div>' +
       '<div class="hz-sheet"><div class="hz-gr"></div></div>' +
       '<div class="hz-bot"><div class="hz-info"><div class="hz-caps n"></div><div class="t"></div></div>' +
         '<button class="hz-heart" data-a="heart" aria-pressed="false" aria-label="Heart this picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 3 12 3 8.8 3 6.2 5 4.3 7.4 4.3c1.9 0 3.5 1 4.6 2.7 1.1-1.7 2.7-2.7 4.6-2.7C19 4.3 21 6.2 21 8.8 21 12 19 15.5 12 21z"/></svg></button></div>' +
-      '<div class="hz-full" role="img" aria-label="The whole picture"><img alt=""><button class="hz-chip hz-caps" data-a="closefull" style="position:absolute;left:12px;top:12px">‹ back</button></div>';
+      '<div class="hz-full" role="dialog" aria-label="The whole picture">' +
+        '<div class="hz-full-top"><button class="hz-chip hz-caps" data-a="closefull" aria-label="Back to the horizon">‹ back</button></div>' +
+        '<div class="hz-full-pic"><img alt=""></div>' +
+        '<div class="hz-full-rail" aria-label="Pictures, along the bottom"></div></div></div>';
     document.body.appendChild(root);
     var tp = $('.hz-tune', root), th = '';
     [['t-dith', 'dither'], ['t-fleck', 'flecks'], ['t-grid', 'grid'], ['t-text', 'text']].forEach(function (p) {
@@ -156,7 +160,7 @@
     $('.hz-tune', root).addEventListener('input', function (e) {
       var inp = e.target, pg = inp.getAttribute('data-page'), h = inp.getAttribute('data-h');
       if (pg) { var s = document.getElementById(pg); s.value = inp.value; s.dispatchEvent(new Event('input', { bubbles: true })); if (pg === 't-grid') root.style.setProperty('--gk', (inp.value / 55).toFixed(2)); if (pg === 't-text') root.style.fontSize = (inp.value / 100) + 'em'; }
-      else if (h === 'ex') root.style.setProperty('--ex', (1 + inp.value / 160).toFixed(3));
+      else if (h === 'ex') { var box = root.querySelector('.hz-pics') || root; box.style.setProperty('--ex', (1 + inp.value / 160).toFixed(3)); }
       else if (h === 'sp') { SP = inp.value / 100; layout(); }
     });
     // slide along the line; tap a print to pick it, tap the standing print for the whole picture
@@ -172,7 +176,7 @@
       var el = document.elementFromPoint(e.clientX, e.clientY), pr = el && el.closest && el.closest('.hz-p');
       if (!pr) return; var f = pr.getAttribute('data-f'), i = L.findIndex(function (p) { return p.f === f; });
       if (i < 0) return;
-      if (i === Math.round(pos)) { var fu = $('.hz-full', root); $('img', fu).src = BASE + 'img/' + f; fu.classList.add('on'); }
+      if (i === Math.round(pos)) openFull(i);
       else target = i;
     });
     st.addEventListener('wheel', function (e) { e.preventDefault(); var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (e.deltaMode === 1) d *= 32; setTarget(target + d / 160); clearTimeout(wheel.t); wheel.t = setTimeout(function () { target = Math.round(target); }, 140); }, { passive: false });
@@ -186,7 +190,33 @@
     });
     addEventListener('resize', function () { if (opened) { geom(); layout(); } });
   }
+
+  function fillRail(curF) {
+    var rail = $('.hz-full-rail', root); if (!rail) return;
+    rail.innerHTML = '';
+    L.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; if (p.f === curF) b.className = 'on';
+      b.setAttribute('aria-label', p.t);
+      b.innerHTML = '<img alt="" src="' + BASE + 'img/' + p.f + '">';
+      b.addEventListener('click', function () { pos = target = i; ui(); layout(); openFull(i); });
+      rail.appendChild(b);
+    });
+    var on = rail.querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  function openFull(i) {
+    var p = L[i]; if (!p) return;
+    var tp = $('.hz-tune', root), tb = $('[data-a=tune]', root);
+    if (tp) tp.classList.remove('open');
+    if (tb) tb.setAttribute('aria-expanded', 'false');
+    var fu = $('.hz-full', root);
+    $('.hz-full-pic img', fu).src = BASE + 'img/' + p.f;
+    $('.hz-full-pic img', fu).alt = p.t;
+    fillRail(p.f);
+    fu.classList.add('on');
+  }
   function toggleHeart() {
+
     var p = L[Math.round(pos)]; if (!p) return;
     if (hearts[p.f]) delete hearts[p.f]; else hearts[p.f] = 1;
     saveH(); ui(); layout();

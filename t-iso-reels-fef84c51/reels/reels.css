@@ -69,4 +69,4 @@
   .rl .rl-count { padding: 9px 6px 9px 7px; font-size: 9px; letter-spacing: .08em; }
 }
 /* in red mode the page's --dot is the mint red dot; it stays the only mint, so our own markers use the ink there */
-body[data-red="1"] .rle-ln::after, body[data-red="1"] .rl-rail .ph::before { background: var(--ink); }
+body[data-red="1"], body[data-safe="1"] .rle-ln::after, body[data-red="1"], body[data-safe="1"] .rl-rail .ph::before { background: var(--ink); }
